@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مركز الحرس الملكي - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --guard-red: #8b0000; --gold: #FFD700; --bg: #050505; --glass: rgba(255, 255, 255, 0.02); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); 
+            min-height: 100vh; overflow-x: hidden; color: #fff;
+            background-image: linear-gradient(135deg, #050505 0%, #1a0505 100%);
+        }
+
+        /* الهيدر الأمني */
+        .header { 
+            padding: 60px 20px; text-align: center; border-bottom: 2px solid var(--guard-red);
+            background: linear-gradient(to bottom, rgba(139, 0, 0, 0.1), transparent);
+        }
+        .header i { font-size: 50px; color: var(--gold); filter: drop-shadow(0 0 15px var(--guard-red)); margin-bottom: 20px; }
+        .header h1 { font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 0 10px var(--guard-red); }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 30px 20px; }
+
+        /* نموذج إرسال البلاغ */
+        .support-card { 
+            background: var(--glass); border: 1.5px solid rgba(139, 0, 0, 0.3); 
+            border-radius: 35px; padding: 35px; backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5); margin-bottom: 40px;
+        }
+        .support-card h3 { color: var(--gold); margin-bottom: 25px; font-weight: 900; text-align: center; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 12px; color: #aaa; margin-bottom: 8px; font-weight: 700; }
+        
+        select, input, textarea { 
+            width: 100%; background: #000; border: 1px solid #333; 
+            border-radius: 15px; padding: 15px; color: #fff; outline: none; 
+            font-size: 14px; transition: 0.3s;
+        }
+        select:focus, input:focus, textarea:focus { border-color: var(--guard-red); box-shadow: 0 0 15px rgba(139,0,0,0.2); }
+
+        .btn-send { 
+            width: 100%; padding: 18px; background: linear-gradient(135deg, var(--guard-red), #600); 
+            color: #fff; border: none; border-radius: 15px; font-weight: 900; cursor: pointer; 
+            font-size: 16px; box-shadow: 0 10px 25px rgba(139, 0, 0, 0.3); transition: 0.3s;
+        }
+        .btn-send:hover { transform: scale(1.02); filter: brightness(1.2); }
+
+        /* قائمة التذاكر الخاصة بي */
+        .my-tickets { margin-top: 20px; }
+        .ticket-item { 
+            background: rgba(255,255,255,0.01); border: 1px solid #222; 
+            border-radius: 20px; padding: 20px; margin-bottom: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .status-badge { padding: 5px 12px; border-radius: 8px; font-size: 10px; font-weight: 900; }
+        .status-pending { background: rgba(255, 215, 0, 0.1); color: gold; border: 1px solid gold; }
+        .status-resolved { background: rgba(46, 213, 115, 0.1); color: #2ed573; border: 1px solid #2ed573; }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: var(--guard-red); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <i class="fas fa-shield-halved"></i>
+        <h1>ديوان الحرس الملكي</h1>
+        <p>إحقاقُ الحقِّ ونصرةُ الرعية.. هنا يُسمع صوتُك 🛡️⚖️</p>
+    </div>
+
+    <div class="container">
+        <div class="support-card">
+            <h3>تقديم مظلمة أو طلب مساعدة</h3>
+            <div class="input-group">
+                <label>نوع البلاغ</label>
+                <select id="reportType">
+                    <option value="abuse">إساءة من رعية آخر</option>
+                    <option value="bug">مشكلة تقنية في الديوان</option>
+                    <option value="rank">استفسار عن الرتب والسيادة</option>
+                    <option value="other">أمر آخر..</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>تفاصيل المظلمة</label>
+                <textarea id="reportText" rows="4" placeholder="اشرح لنا ما حدث بالتفصيل يا رعية الملك.."></textarea>
+            </div>
+            <button class="btn-send" onclick="sendTicket()">إرسال للمقام السامي 🚀</button>
+        </div>
+
+        <h3 style="margin-bottom:20px; color:gold;">سجل طلباتك السابقة</h3>
+        <div id="ticketsList" class="my-tickets">
+            <!-- تظهر هنا تذاكر المستخدم بجدارة -->
+        </div>
+    </div>
+
+    <a href="rooms.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        let myUid;
+        let userData = {};
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) { 
+                myUid = user.uid; 
+                db.ref(`users/${myUid}`).once('value', snap => { userData = snap.val() || {}; });
+                listenToMyTickets();
+            } else { location.href = 'login.html'; }
+        });
+
+        function sendTicket() {
+            const type = document.getElementById('reportType').value;
+            const text = document.getElementById('reportText').value.trim();
+            if (!text) return alert("يا رعية الملك، اشرح المظلمة أولاً!");
+
+            const ticketData = {
+                uid: myUid,
+                username: userData.username || "عضو",
+                type: type,
+                message: text,
+                status: 'pending',
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            };
+
+            db.ref('supportTickets').push().set(ticketData).then(() => {
+                document.getElementById('reportText').value = '';
+                new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+                alert("تم رفع مظلمتك للحرس الملكي.. سيتم الإنصاف قريباً! ⚖️✨");
+            });
+        }
+
+        function listenToMyTickets() {
+            db.ref('supportTickets').orderByChild('uid').equalTo(myUid).on('value', snap => {
+                const list = document.getElementById('ticketsList');
+                list.innerHTML = '';
+                if (!snap.exists()) {
+                    list.innerHTML = '<p style="text-align:center; color:#444;">ليس لديك بلاغات سابقة.. المملكة بخير ✨</p>';
+                    return;
+                }
+
+                snap.forEach(child => {
+                    const t = child.val();
+                    const statusText = t.status === 'pending' ? 'قيد المراجعة ⏳' : 'تم الإنصاف ✅';
+                    const statusClass = t.status === 'pending' ? 'status-pending' : 'status-resolved';
+                    
+                    list.innerHTML = `
+                        <div class="ticket-item">
+                            <div>
+                                <div style="font-weight:900; font-size:13px; margin-bottom:5px;">${t.message.substring(0, 30)}...</div>
+                                <small style="color:#666;">التاريخ: ${new Date(t.timestamp).toLocaleDateString('ar-EG')}</small>
+                            </div>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                    ` + list.innerHTML;
+                });
+            });
+        }
+    </script>
+</body>
+</html>

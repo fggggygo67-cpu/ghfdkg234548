@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان الألعاب الملكي - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --gold-dark: #b8860b; --bg: #050505; --card: rgba(255,255,255,0.03); --border: rgba(255,215,0,0.2); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: radial-gradient(circle at top, #111, #000); color: #fff; min-height: 100vh; padding: 20px; overflow-x: hidden; position: relative; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1.5px solid var(--border); padding-bottom: 15px; }
+        .points-box { background: linear-gradient(135deg, gold, orange); color: #000; padding: 10px 25px; border-radius: 25px; font-weight: 900; box-shadow: 0 0 20px rgba(255,215,0,0.4); }
+
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 20px; max-width: 900px; margin: 0 auto; z-index: 5; position: relative; }
+        
+        .game-icon-card { 
+            background: var(--card); border: 2px solid var(--border); border-radius: 35px; 
+            padding: 35px 15px; text-align: center; cursor: pointer; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; align-items: center; gap: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        .game-icon-card:hover { border-color: var(--gold); transform: translateY(-10px) scale(1.05); background: rgba(255,215,0,0.05); }
+        .game-icon-card i { font-size: 45px; color: var(--gold); filter: drop-shadow(0 0 10px var(--gold)); transition: 0.3s; }
+        .game-icon-card b { font-size: 14px; font-weight: 900; color: #fff; }
+
+        /* شاشة التحميل السينمائية بجدارة */
+        #gameLoader {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 10000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            backdrop-filter: blur(15px); animation: fadeIn 0.5s;
+        }
+        .loader-bar-track { width: 200px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; margin-top: 25px; border: 1px solid rgba(255,215,0,0.2); }
+        .loader-bar-fill { width: 0%; height: 100%; background: var(--gold); box-shadow: 0 0 15px var(--gold); transition: 0.1s; }
+        .loader-text { color: var(--gold); font-weight: 900; font-size: 16px; margin-top: 15px; text-shadow: 0 0 10px var(--gold); }
+
+        /* منطقة لعبة الفواكه المدمجة بجدارة */
+        #fruitGameArea { display: none; margin-top: 30px; animation: fadeIn 0.5s; }
+        .fruit-machine { display: flex; gap: 10px; justify-content: center; background: #000; padding: 20px; border-radius: 30px; border: 3px solid gold; box-shadow: 0 0 30px rgba(255,215,0,0.2); }
+        .reel { width: 70px; height: 100px; background: #111; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 45px; border: 1px solid #333; }
+        .reel.spinning { animation: reelSpin 0.1s infinite linear; }
+        @keyframes reelSpin { 0% { transform: translateY(-5px); } 50% { transform: translateY(5px); } 100% { transform: translateY(-5px); } }
+
+        .footer-back { margin-top: 50px; text-align: center; }
+        .back-btn { padding: 12px 40px; border-radius: 20px; background: none; border: 1px solid gold; color: gold; font-weight: 900; cursor: pointer; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="gameLoader">
+        <i id="loaderIcon" class="fas fa-crown" style="font-size: 60px; color: gold; filter: drop-shadow(0 0 20px gold);"></i>
+        <div class="loader-text" id="loaderMsg">جاري تحضير الميدان...</div>
+        <div class="loader-bar-track"><div class="loader-bar-fill" id="fill"></div></div>
+    </div>
+
+    <div class="header">
+        <div onclick="window.location.href='rooms.html'" style="cursor:pointer; color:gold; font-weight:900;"><i class="fas fa-arrow-right"></i> الديوان</div>
+        <h2 style="color:var(--gold); font-weight:900; letter-spacing:1px;">ديوان الألعاب الملكي</h2>
+        <div id="uPoints" class="points-box">0 🪙</div>
+    </div>
+
+    <div id="gamesMenu" class="games-grid">
+        <div class="game-icon-card" onclick="startLoading('bet-cars.html', 'fa-camel', 'جاري تجهيز الهجن...')">
+            <i class="fas fa-camel"></i><b>سباق الهجن</b>
+        </div>
+        <div class="game-icon-card" onclick="startLoading('royal-war.html', 'fa-shield-alt', 'جاري حشد الجيوش...')">
+            <i class="fas fa-shield-alt"></i><b>حرب السيادة</b>
+        </div>
+        <div class="game-icon-card" onclick="startLoading('lucky-egg.html', 'fa-egg', 'جاري صب الذهب...')">
+            <i class="fas fa-egg"></i><b>بيضة الحظ</b>
+        </div>
+        <div class="game-icon-card" onclick="openFruitGame()">
+            <i class="fas fa-apple-alt"></i><b>ديوان الفواكه</b>
+        </div>
+    </div>
+
+    <!-- لعبة الفواكه المدمجة -->
+    <div id="fruitGameArea">
+        <div class="fruit-machine">
+            <div id="f1" class="reel">🍒</div><div id="f2" class="reel">🍋</div><div id="f3" class="reel">🍉</div>
+        </div>
+        <input type="number" id="betFruit" class="points-box" style="background:#000; color:#fff; border:2px solid gold; margin-top:30px; width:150px; text-align:center;" value="1000">
+        <br><button id="spinBtn" class="back-btn" style="background:gold; color:#000; margin-top:20px; padding:15px 50px;" onclick="spinReels()">تدوير الفواكه 🚀</button>
+        <button class="back-btn" style="margin-top:20px;" onclick="location.reload()">العودة للأيقونات</button>
+        <div id="resFruit" style="margin-top:20px; font-size:20px; font-weight:900;"></div>
+    </div>
+
+    <div class="footer-back">
+        <button class="back-btn" onclick="window.location.href='rooms.html'">العودة للمملكة</button>
+    </div>
+
+    <script>
+        let userData = { points: 0 }, isPlaying = false;
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref('users/' + user.uid).on('value', snap => {
+                    userData = snap.val() || { points: 0 };
+                    document.getElementById('uPoints').textContent = userData.points.toLocaleString() + " 🪙";
+                });
+            } else { window.location.href = 'login.html'; }
+        });
+
+        function startLoading(url, iconClass, msg) {
+            const loader = document.getElementById('gameLoader');
+            loader.style.display = 'flex';
+            document.getElementById('loaderIcon').className = `fas ${iconClass}`;
+            document.getElementById('loaderMsg').textContent = msg;
+            new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+            let p = 0;
+            const iv = setInterval(() => {
+                p += 15; document.getElementById('fill').style.width = p + "%";
+                if(p >= 100) { clearInterval(iv); window.location.href = url; }
+            }, 100);
+        }
+
+        function openFruitGame() {
+            const loader = document.getElementById('gameLoader');
+            loader.style.display = 'flex';
+            document.getElementById('loaderMsg').textContent = "جاري تلميع الفواكه الملكية...";
+            setTimeout(() => {
+                loader.style.display = 'none';
+                document.getElementById('gamesMenu').style.display = 'none';
+                document.getElementById('fruitGameArea').style.display = 'block';
+            }, 1500);
+        }
+
+        async function spinReels() {
+            const bet = parseInt(document.getElementById('betFruit').value);
+            if(bet > userData.points || isPlaying) return alert("النقاط غير كافية!");
+            isPlaying = true;
+            await db.ref(`users/${firebase.auth().currentUser.uid}/points`).transaction(p => (p||0) - bet);
+            const r = [document.getElementById('f1'), document.getElementById('f2'), document.getElementById('f3')];
+            r.forEach(el => el.classList.add('spinning'));
+            setTimeout(() => {
+                r.forEach(el => el.classList.remove('spinning'));
+                const fruits = ['🍎', '🍋', '🍉', '🍇', '🍒', '7️⃣'];
+                const res = [fruits[Math.floor(Math.random()*6)], fruits[Math.floor(Math.random()*6)], fruits[Math.floor(Math.random()*6)]];
+                r.forEach((el, i) => el.textContent = res[i]);
+                let win = (res[0] === res[1] && res[1] === res[2]) ? bet * 10 : (res[0] === res[1] ? bet * 2 : 0);
+                if(win > 0) db.ref(`users/${firebase.auth().currentUser.uid}/points`).transaction(p => (p||0) + win);
+                document.getElementById('resFruit').innerHTML = win > 0 ? `<span style="color:#2ed573">ربحت ${win}! ✨</span>` : `<span style="color:#ff4757">خسرت الرهان</span>`;
+                isPlaying = false;
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

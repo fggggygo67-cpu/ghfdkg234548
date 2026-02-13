@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان الرفيق الملكي - ابن هادي</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --silver: #C0C0C0; --bronze: #CD7F32; --bg: #050505; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%);
+            padding-bottom: 80px;
+        }
+
+        .header { padding: 50px 20px; text-align: center; border-bottom: 2px solid var(--gold); background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent); margin-bottom: 30px; }
+        .header h1 { font-size: 30px; font-weight: 900; color: var(--gold); text-shadow: 0 0 20px gold; }
+
+        .balance-bar { background: rgba(0,0,0,0.8); border: 1px solid var(--gold); padding: 10px 25px; border-radius: 50px; display: inline-flex; align-items: center; gap: 10px; margin-top: 15px; font-weight: 900; color: gold; box-shadow: 0 0 15px rgba(255,215,0,0.2); }
+
+        .category-section { width: 100%; max-width: 1200px; margin: 0 auto 50px; padding: 0 20px; }
+        .cat-title { font-size: 20px; font-weight: 900; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; border-right: 4px solid var(--gold); padding-right: 15px; }
+
+        .companions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+
+        .pet-card { 
+            background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,215,0,0.1); 
+            border-radius: 30px; padding: 20px; text-align: center; transition: 0.3s;
+            backdrop-filter: blur(15px); position: relative; overflow: hidden;
+        }
+        .pet-card:hover { transform: translateY(-8px); border-color: var(--gold); box-shadow: 0 10px 30px rgba(255,215,0,0.2); }
+        
+        .pet-img { width: 120px; height: 120px; object-fit: contain; margin-bottom: 15px; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5)); border-radius: 15px; image-rendering: auto; }
+        .pet-name { font-size: 14px; font-weight: 900; display: block; margin-bottom: 10px; color: #fff; height: 35px; overflow: hidden; }
+        .pet-price { font-size: 13px; color: var(--gold); font-weight: 900; margin-bottom: 15px; display: block; }
+
+        .btn-buy { width: 100%; padding: 12px; border-radius: 15px; border: none; background: linear-gradient(135deg, #b8860b, gold); color: #000; font-weight: 900; cursor: pointer; font-size: 12px; transition: 0.3s; }
+        .btn-buy:disabled { background: #333; color: #666; cursor: not-allowed; }
+        .btn-buy.owned { background: #2ed573; color: #fff; }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid #fff; }
+
+        .bronze-cat { color: var(--bronze); border-color: var(--bronze); }
+        .silver-cat { color: var(--silver); border-color: var(--silver); }
+        .gold-cat { color: var(--gold); border-color: var(--gold); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>ديوان الرفيق الـمتحرك</h1>
+        <p style="color:#888;">جيشك مـن الـرفقاء الأسطوريين بـانتظارك يا ملك ✨</p>
+        <div class="balance-bar"><i class="fas fa-gem"></i> <span id="userPoints">0</span></div>
+    </div>
+
+    <div class="category-section">
+        <h2 class="cat-title bronze-cat"><i class="fas fa-shield-cat"></i> رفقاء الـبداية (25,000)</h2>
+        <div class="companions-grid" id="bronzeGrid"></div>
+    </div>
+
+    <div class="category-section">
+        <h2 class="cat-title silver-cat"><i class="fas fa-dragon"></i> وحـوش الـنخبة (40,000)</h2>
+        <div class="companions-grid" id="silverGrid"></div>
+    </div>
+
+    <div class="category-section">
+        <h2 class="cat-title gold-cat"><i class="fas fa-crown"></i> الأساطير الـخالدة (60,000)</h2>
+        <div class="companions-grid" id="goldGrid"></div>
+    </div>
+
+    <a href="koml.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        let userData = {};
+        const database = firebase.database();
+
+        // معالجة الروابط بـدقة لـضمان عمل الـ GIF بجدارة
+        function fixPath(path) {
+            return path.split('/').map(segment => encodeURIComponent(segment)).join('/');
+        }
+
+        const companions = [
+            { id: 'p1', name: 'الـقط الـودود', price: 25000, category: 'bronze', img: 'رفيق الشخصي/Cat Love Sticker by TutoTOONS - Find & Share on GIPHY.gif' },
+            { id: 'p2', name: 'الـكلب الـضاحك', price: 25000, category: 'bronze', img: 'رفيق الشخصي/Happy Dog Sticker by TutoTOONS - Find & Share on GIPHY.gif' },
+            { id: 'p3', name: 'الـجرو الـمرح', price: 25000, category: 'bronze', img: 'رفيق الشخصي/Play Time Dog Sticker by Little Tikes - Find & Share on GIPHY.gif' },
+            { id: 'p4', name: 'رفيق الترحيب', price: 25000, category: 'bronze', img: 'رفيق الشخصي/Im Here Hello Sticker - Find & Share on GIPHY.gif' },
+            { id: 'p5', name: 'الـقط الأبيض الـملكـي', price: 40000, category: 'silver', img: 'رفيق الشخصي/White Cat Love Sticker by TutoTOONS - Find & Share on GIPHY.gif' },
+            { id: 'p6', name: 'تـوم وجيري الـمشاكس', price: 40000, category: 'silver', img: 'رفيق الشخصي/Happy Tom And Jerry Sticker by Cartoon Network Asia - Find & Share on GIPHY.gif' },
+            { id: 'p7', name: 'الـرفيق الـمنعش', price: 40000, category: 'silver', img: 'رفيق الشخصي/Mimmo Papel Higiênico Folha Dupla e Tripla.gif' },
+            { id: 'p8', name: 'الـمرافق الـذكي', price: 40000, category: 'silver', img: 'رفيق الشخصي/تنزيل (10).gif' },
+            { id: 'p9', name: 'الـوحش الـصغير', price: 40000, category: 'silver', img: 'رفيق الشخصي/تنزيل (11).gif' },
+            { id: 'p10', name: 'الـثعلب الأسطوري', price: 60000, category: 'gold', img: 'رفيق الشخصي/Лисенок - Анимационные картинки - Краسيвые картинки анимации - Открытки لـلتهنئة.gif' },
+            { id: 'p11', name: 'الـتنين الـمتوهج', price: 60000, category: 'gold', img: 'رفيق الشخصي/15404186_gif (500×500).gif' },
+            { id: 'p12', name: 'الـرفيق الـنادر', price: 60000, category: 'gold', img: 'رفيق الشخصي/تنزيل (13).gif' },
+            { id: 'p13', name: 'الـحارس الـخالد', price: 60000, category: 'gold', img: 'رفيق الشخصي/تنزيل (14).gif' }
+        ];
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                database.ref(`users/${user.uid}`).on('value', snap => {
+                    userData = snap.val() || {};
+                    document.getElementById('userPoints').textContent = (userData.points || 0).toLocaleString();
+                    renderCompanions();
+                });
+            } else { location.href = 'login.html'; }
+        });
+
+        function renderCompanions() {
+            const grids = { bronze: document.getElementById('bronzeGrid'), silver: document.getElementById('silverGrid'), gold: document.getElementById('goldGrid') };
+            Object.values(grids).forEach(g => g.innerHTML = '');
+
+            companions.forEach(pet => {
+                const isOwned = userData.companions && userData.companions[pet.id];
+                const isActive = userData.activeCompanion === pet.id;
+                const card = `
+                    <div class="pet-card">
+                        <img src="${fixPath(pet.img)}" class="pet-img">
+                        <span class="pet-name">${pet.name}</span>
+                        <span class="pet-price">${pet.price.toLocaleString()} عملة</span>
+                        <button class="btn-buy ${isOwned ? 'owned' : ''}" onclick="${isOwned ? `setActivePet('${pet.id}')` : `buyPet('${pet.id}', ${pet.price})`}">
+                            ${isOwned ? (isActive ? 'مـفعل حالياً ✨' : 'تـفعيل الرفيق') : 'شراء الـرفيق'}
+                        </button>
+                    </div>`;
+                grids[pet.category].insertAdjacentHTML('beforeend', card);
+            });
+        }
+
+        async function buyPet(petId, price) {
+            if (userData.points < price) return alert("يا ملك، عملاتك لا تكفي لـهذا الرفيق!");
+            if (confirm(`هل تـريد شراء هذا الرفيق مقابل ${price.toLocaleString()} عملة؟`)) {
+                const uid = firebase.auth().currentUser.uid;
+                await database.ref(`users/${uid}`).update({ points: userData.points - price, [`companions/${petId}`]: true });
+                alert("تـم الشراء بـنجاح! ✨");
+            }
+        }
+
+        async function setActivePet(petId) {
+            const uid = firebase.auth().currentUser.uid;
+            await database.ref(`users/${uid}/activeCompanion`).set(petId);
+            alert("تـم تـفعيل الرفيق لـيصاحبك فـي أرجاء المملكة! 🦁");
+        }
+    </script>
+    <script src="companion-engine.js"></script>
+</body>
+</html>

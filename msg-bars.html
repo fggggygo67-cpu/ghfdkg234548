@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>أطياف الرسائل - 25+ طيف 3D ومميز</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { 
+            --gold: #FFD700; 
+            --bg: #050105; 
+            --glass: rgba(255, 255, 255, 0.03);
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-green: #00ff00;
+            --neon-purple: #bf00ff;
+            --crystal: rgba(255,255,255,0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a0515 0%, #000 100%);
+            display: flex; flex-direction: column; align-items: center; padding-bottom: 50px;
+        }
+
+        #mainContent { display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+        .header { 
+            padding: 40px 20px 30px; 
+            text-align: center; 
+            border-bottom: 2px solid var(--gold); 
+            background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent); 
+            width: 100%; 
+            margin-bottom: 20px; 
+        }
+        .header h1 { 
+            font-size: 32px; 
+            font-weight: 900; 
+            color: var(--gold); 
+            text-shadow: 0 0 30px var(--gold), 0 0 60px rgba(255,215,0,0.5);
+            animation: royalGlow 3s infinite;
+        }
+        .header p { 
+            color: #ffd700; 
+            font-size: 16px; 
+            margin-top: 10px; 
+            background: rgba(0,0,0,0.5); 
+            padding: 8px 20px; 
+            border-radius: 50px; 
+            display: inline-block;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+
+        .balance-pill { 
+            background: rgba(0,0,0,0.8); 
+            border: 2px solid var(--gold); 
+            padding: 8px 25px; 
+            border-radius: 50px; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 12px; 
+            margin-top: 15px; 
+            font-weight: 900; 
+            color: gold; 
+            font-size: 16px; 
+            backdrop-filter: blur(10px);
+        }
+
+        .bars-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 15px; 
+            padding: 15px; 
+            max-width: 800px; 
+            width: 100%; 
+            margin: 0 auto;
+        }
+        
+        .bar-card { 
+            background: var(--glass); 
+            border: 1.5px solid rgba(255,255,255,0.1); 
+            border-radius: 25px; 
+            padding: 20px 15px; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: 0.4s; 
+            position: relative; 
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .bar-card:hover { 
+            transform: translateY(-5px); 
+            border-color: var(--gold); 
+            box-shadow: 0 10px 30px rgba(255,215,0,0.3);
+        }
+
+        .preview-bubble { 
+            width: 100%; 
+            height: 50px; 
+            border-radius: 15px; 
+            margin-bottom: 15px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 12px; 
+            font-weight: 900; 
+            border: 2px solid rgba(255,255,255,0.2);
+            background-size: 200% 200% !important;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        .bar-name { 
+            font-size: 15px; 
+            font-weight: 900; 
+            color: #fff; 
+            margin-bottom: 12px; 
+            display: block;
+            text-shadow: 0 0 10px rgba(255,215,0,0.5);
+        }
+        
+        .btn-buy { 
+            width: 100%; 
+            padding: 12px; 
+            border-radius: 15px; 
+            border: none; 
+            background: rgba(0,0,0,0.8); 
+            color: #fff; 
+            font-weight: 900; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            font-size: 13px; 
+            border: 1px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .bar-card:hover .btn-buy { 
+            background: var(--gold); 
+            color: #000; 
+            border-color: #fff;
+            box-shadow: 0 0 20px gold;
+        }
+
+        /* ============ 30+ طيف 3D ومميز ============ */
+        
+        /* الأطياف الأساسية - محسنة */
+        .bar-gold { 
+            background: linear-gradient(45deg, #8b6b00, #ffd700, #8b6b00, #ffd700); 
+            color: #000; 
+            animation: shimmer 3s infinite;
+        }
+        .bar-ruby { 
+            background: linear-gradient(45deg, #600, #ff4757, #600, #ff6b81); 
+            color: #fff; 
+            animation: shimmer 3s infinite;
+        }
+        .bar-emerald { 
+            background: linear-gradient(45deg, #004d22, #2ed573, #004d22, #7bed9f); 
+            color: #fff; 
+            animation: shimmer 3s infinite;
+        }
+        .bar-ocean { 
+            background: linear-gradient(45deg, #00008b, #1e90ff, #00008b, #70a1ff); 
+            color: #fff; 
+            animation: shimmer 3s infinite;
+        }
+        .bar-purple { 
+            background: linear-gradient(45deg, #4b0082, #bc13fe, #4b0082, #d980fa); 
+            color: #fff; 
+            animation: shimmer 3s infinite;
+        }
+        .bar-sunset { 
+            background: linear-gradient(45deg, #ff4500, #ff0080, #ff4500, #ff6b6b); 
+            color: #fff; 
+            animation: shimmer 3s infinite;
+        }
+        .bar-diamond { 
+            background: linear-gradient(45deg, #777, #ffffff, #777, #e6e6e6); 
+            color: #000; 
+            animation: shimmer 3s infinite;
+        }
+        .bar-midnight { 
+            background: linear-gradient(45deg, #000, #333, #000, #1e272e); 
+            color: #fff; 
+            animation: shimmer 3s infinite;
+        }
+        .bar-lava { 
+            background: linear-gradient(45deg, #8b0000, #ff4500, #8b0000, #ff6348); 
+            color: #fff; 
+            animation: shimmer 3s infinite;
+        }
+        .bar-electric { 
+            background: linear-gradient(45deg, #00008b, #00ffff, #00008b, #4bcffa); 
+            color: #000; 
+            animation: shimmer 3s infinite;
+        }
+
+        /* ===== أطياف 3D ===== */
+        .bar-3d-neon { 
+            background: conic-gradient(from 90deg at 50% 50%, #ff0000, #ff00ff, #00ffff, #ff0000);
+            color: white; 
+            animation: rotate3d 4s linear infinite;
+            text-shadow: 0 0 10px white;
+        }
+        .bar-3d-hologram { 
+            background: repeating-linear-gradient(45deg, rgba(0,255,255,0.3) 0px, rgba(255,0,255,0.3) 10px, rgba(0,255,255,0.3) 20px);
+            color: white; 
+            animation: hologram 2s linear infinite;
+            border: 2px solid cyan;
+        }
+        .bar-3d-crystal { 
+            background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.8), rgba(0,255,255,0.3), rgba(255,0,255,0.3));
+            color: black; 
+            backdrop-filter: blur(5px);
+            border: 2px solid white;
+        }
+        .bar-3d-galaxy { 
+            background: radial-gradient(circle at 50% 50%, #000, #4a00e0, #8e2de2);
+            color: white; 
+            animation: galaxySpin 20s linear infinite;
+            border: 2px solid purple;
+        }
+        .bar-3d-fire { 
+            background: radial-gradient(circle at 50% 50%, #ff0000, #ff8c00, #ffd700);
+            color: black; 
+            animation: fireFlicker 0.5s ease infinite;
+        }
+        .bar-3d-ice { 
+            background: radial-gradient(circle at 50% 50%, #00ffff, #4169e1, #00008b);
+            color: white; 
+            animation: iceGlow 2s ease infinite;
+            border: 2px solid #00ffff;
+        }
+        .bar-3d-thunder { 
+            background: linear-gradient(45deg, #000, #ffd700, #000, #ffd700);
+            color: white; 
+            animation: thunder 1s linear infinite;
+        }
+        .bar-3d-rainbow { 
+            background: linear-gradient(90deg, red, orange, yellow, green, blue, indigo, violet);
+            color: black; 
+            animation: rainbow 3s linear infinite;
+        }
+        .bar-3d-space { 
+            background: radial-gradient(circle at 50% 50%, #0f2027, #203a43, #2c5364);
+            color: white; 
+            position: relative;
+            overflow: hidden;
+        }
+        .bar-3d-space::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-radial-gradient(circle at 50% 50%, white 0px, transparent 2px);
+            opacity: 0.3;
+            animation: stars 3s linear infinite;
+        }
+        .bar-3d-matrix { 
+            background: radial-gradient(circle at 50% 50%, #000, #0f0);
+            color: #0f0; 
+            border: 2px solid #0f0;
+            text-shadow: 0 0 10px #0f0;
+        }
+        .bar-3d-royal { 
+            background: radial-gradient(circle at 50% 50%, #ffd700, #b8860b, #8b4513);
+            color: white; 
+            animation: royalPulse 2s ease infinite;
+            border: 2px solid gold;
+        }
+
+        /* ===== أطياف عادية مميزة ===== */
+        .bar-rose { background: linear-gradient(45deg, #ff9a9e, #fad0c4); color: #000; }
+        .bar-mint { background: linear-gradient(45deg, #a8edea, #fed6e3); color: #000; }
+        .bar-coral { background: linear-gradient(45deg, #f78ca0, #fe9a8b); color: #000; }
+        .bar-lavender { background: linear-gradient(45deg, #c471f5, #fa71cd); color: #fff; }
+        .bar-peach { background: linear-gradient(45deg, #ffecd2, #fcb69f); color: #000; }
+        .bar-forest { background: linear-gradient(45deg, #134e5e, #71b280); color: #fff; }
+        .bar-sky { background: linear-gradient(45deg, #89f7fe, #66a6ff); color: #000; }
+        .bar-blood { background: linear-gradient(45deg, #cb2d3e, #ef473a); color: #fff; }
+        .bar-neon-pink { background: #ff00ff; color: #fff; animation: neonBlink 1s infinite; }
+        .bar-neon-blue { background: #00ffff; color: #000; animation: neonBlink 1s infinite; }
+        .bar-neon-green { background: #00ff00; color: #000; animation: neonBlink 1s infinite; }
+        .bar-chocolate { background: linear-gradient(45deg, #3e1c00, #6b3e00); color: #fff; }
+        .bar-ocean-deep { background: linear-gradient(45deg, #2c3e50, #3498db); color: #fff; }
+        .bar-silver { background: linear-gradient(45deg, #bdc3c7, #ecf0f1); color: #000; }
+        .bar-valentine { background: linear-gradient(45deg, #ff6b6b, #ff8e8e); color: #fff; }
+
+        /* أنيميشنات 3D ومتقدمة */
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes rotate3d {
+            from { background-position: 0% 0%; }
+            to { background-position: 200% 0%; }
+        }
+        
+        @keyframes hologram {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+        
+        @keyframes galaxySpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes fireFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        @keyframes iceGlow {
+            0%, 100% { box-shadow: 0 0 20px cyan; }
+            50% { box-shadow: 0 0 40px blue; }
+        }
+        
+        @keyframes thunder {
+            0%, 100% { opacity: 1; }
+            90% { opacity: 0.5; background: #ffd700; }
+        }
+        
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+        
+        @keyframes stars {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+        
+        @keyframes royalPulse {
+            0%, 100% { box-shadow: 0 0 20px gold; }
+            50% { box-shadow: 0 0 50px gold; }
+        }
+        
+        @keyframes neonBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes royalGlow {
+            0%, 100% { text-shadow: 0 0 30px gold, 0 0 60px rgba(255,215,0,0.5); }
+            50% { text-shadow: 0 0 50px gold, 0 0 100px rgba(255,215,0,0.8); }
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .back-btn { 
+            position: fixed; 
+            bottom: 20px; 
+            right: 20px; 
+            width: 55px; 
+            height: 55px; 
+            background: var(--gold); 
+            color: #000; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 22px; 
+            text-decoration: none; 
+            z-index: 1000; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            border: 3px solid #fff;
+            transition: 0.3s;
+        }
+        
+        .back-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px gold;
+        }
+        
+        .guest-badge { 
+            background: rgba(255,215,0,0.2); 
+            padding: 8px 20px; 
+            border-radius: 50px; 
+            color: gold; 
+            font-weight: 900; 
+            margin-top: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid gold;
+            font-size: 14px;
+        }
+        
+        .loader { 
+            height:100vh; 
+            display:flex; 
+            align-items:center; 
+            justify-content:center; 
+            color:gold; 
+            font-weight:900; 
+            flex-direction: column; 
+            gap: 20px; 
+        }
+        
+        /* تصنيفات الأطياف */
+        .category-tag {
+            font-size: 11px;
+            padding: 4px 12px;
+            border-radius: 50px;
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            border: 1px solid gold;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+        
+        @media (max-width: 600px) {
+            .bars-grid { 
+                grid-template-columns: repeat(2, 1fr); 
+                gap: 12px; 
+                padding: 12px;
+            }
+            .bar-card { padding: 15px 12px; }
+            .preview-bubble { height: 45px; font-size: 11px; }
+            .bar-name { font-size: 14px; }
+            .btn-buy { padding: 10px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader" class="loader" style="display: none;">
+        <i class="fas fa-cog fa-spin fa-3x"></i>
+        <div>جاري تحميل 30+ طيف 3D ومميز...</div>
+    </div>
+
+    <div id="mainContent">
+        <div class="header">
+            <h1>🎨 أطياف الرسائل 3D</h1>
+            <p>✨ 30+ طيف 3D وعادي ومميز - للجميع مجاناً! ✨</p>
+            <div class="balance-pill">
+                <i class="fas fa-gem"></i> 
+                <span id="userPoints">1000</span> نقطة مجانية
+                <i class="fas fa-crown" style="margin-right: 5px;"></i>
+            </div>
+            <div class="guest-badge">
+                <i class="fas fa-crown"></i> 30+ طيف 3D مميز - بدون شروط ولا نقاط! <i class="fas fa-crown"></i>
+            </div>
+        </div>
+
+        <div class="bars-grid" id="barsGrid">
+            <!-- ===== الأطياف الأساسية (10) ===== -->
+            <div class="bar-card" onclick="buyBar('bar-gold', 'سبيكة الذهب')">
+                <div class="preview-bubble bar-gold">✨ سبيكة الذهب ✨</div>
+                <span class="bar-name">🏆 سبيكة الذهب</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-ruby', 'لهيب الياقوت')">
+                <div class="preview-bubble bar-ruby">🔥 لهيب الياقوت 🔥</div>
+                <span class="bar-name">💎 لهيب الياقوت</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-emerald', 'زمرد السيادة')">
+                <div class="preview-bubble bar-emerald">💚 زمرد السيادة 💚</div>
+                <span class="bar-name">🟢 زمرد السيادة</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-ocean', 'طيف المحيط')">
+                <div class="preview-bubble bar-ocean">🌊 طيف المحيط 🌊</div>
+                <span class="bar-name">💙 طيف المحيط</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-purple', 'أرجوان القصر')">
+                <div class="preview-bubble bar-purple">💜 أرجوان القصر 💜</div>
+                <span class="bar-name">🟣 أرجوان القصر</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-sunset', 'سحر الغسق')">
+                <div class="preview-bubble bar-sunset">🌅 سحر الغسق 🌅</div>
+                <span class="bar-name">🧡 سحر الغسق</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-diamond', 'الماس النقي')">
+                <div class="preview-bubble bar-diamond">💎 الماس النقي 💎</div>
+                <span class="bar-name">⚪ الماس النقي</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-midnight', 'سواد الليل')">
+                <div class="preview-bubble bar-midnight">🌑 سواد الليل 🌑</div>
+                <span class="bar-name">⚫ سواد الليل</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-lava', 'حمم البركان')">
+                <div class="preview-bubble bar-lava">🌋 حمم البركان 🌋</div>
+                <span class="bar-name">🔴 حمم البركان</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-electric', 'البرق الأزرق')">
+                <div class="preview-bubble bar-electric">⚡ البرق الأزرق ⚡</div>
+                <span class="bar-name">🔵 البرق الأزرق</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+
+            <!-- ===== أطياف 3D متقدمة (11) ===== -->
+            <div class="bar-card" onclick="buyBar('bar-3d-neon', 'نيون 3D')">
+                <div class="preview-bubble bar-3d-neon">🌈 نيون 3D دوراني 🌈</div>
+                <span class="bar-name">🌀 نيون 3D</span>
+                <button class="btn-buy"><i class="fas fa-cube"></i> تفعيل 3D</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-3d-hologram', 'هولوغرام')">
+                <div class="preview-bubble bar-3d-hologram">📀 هولوغرام متحرك 📀</div>
+                <span class="bar-name">💿 هولوغرام 3D</span>
+                <button class="btn-buy"><i class="fas fa-border-all"></i> تفعيل 3D</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-3d-crystal', 'كريستال 3D')">
+                <div class="preview-bubble bar-3d-crystal">🔮 كريستال شفاف 🔮</div>
+                <span class="bar-name">💎 كريستال 3D</span>
+                <button class="btn-buy"><i class="fas fa-gem"></i> تفعيل 3D</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-3d-galaxy', 'جالاكسي 3D')">
+                <div class="preview-bubble bar-3d-galaxy">🌌 مجرة دوارة 🌌</div>
+                <span class="bar-name">🌠 جالاكسي 3D</span>
+                <button class="btn-buy"><i class="fas fa-globe"></i> تفعيل 3D</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-3d-fire', 'نار 3D')">
+                <div class="preview-bubble bar-3d-fire">🔥 لهب ثلاثي الأبعاد 🔥</div>
+                <span class="bar-name">🔥 نار 3D</span>
+                <button class="btn-buy"><i class="fas fa-fire"></i> تفعيل 3D</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-3d-ice', 'جليد 3D')">
+                <div class="preview-bubble bar-3d-ice">❄️ جليد متجمد ❄️</div>
+                <span class="bar-name">🧊 جليد 3D</span>
+                <button class="btn-buy"><i class="fas fa-snowflake"></i> تفعيل 3D</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-3d-thunder', 'رعد 3D')">
+                <div class="preview-bubble bar-3d-thunder">⚡ رعد وصواعق ⚡</div>
+                <span class="bar-name">🌩️ رعد 3D</span>
+                <button class="btn-buy"><i class="fas fa-bolt"></i> تفعيل 3D</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-3d-rainbow', 'قوس قزح 3D')">
+                <div class="preview-bubble bar-3d-rainbow">🌈 قوس قزح متحرك 🌈</div>
+                <span class="bar-name">🌈 قزح 3D</span>
+                <button class="btn-buy"><i class="fas fa-rainbow"></i> تفعيل 3D</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-3d-space', 'فضاء 3D')">
+                <div class="preview-bubble bar-3d-space">🚀 فضاء ونجوم 🚀</div>
+                <span class="bar-name">✨ فضاء 3D</span>
+                <button class="btn-buy"><i class="fas fa-rocket"></i> تفعيل 3D</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-3d-matrix', 'ماتريكس 3D')">
+                <div class="preview-bubble bar-3d-matrix">💻 كود الماتريكس 💻</div>
+                <span class="bar-name">👨‍💻 ماتريكس 3D</span>
+                <button class="btn-buy"><i class="fas fa-code"></i> تفعيل 3D</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-3d-royal', 'رويال 3D')">
+                <div class="preview-bubble bar-3d-royal">👑 تاج ملكي 3D 👑</div>
+                <span class="bar-name">👑 رويال 3D</span>
+                <button class="btn-buy"><i class="fas fa-crown"></i> تفعيل 3D</button>
+            </div>
+
+            <!-- ===== أطياف عادية مميزة (14) ===== -->
+            <div class="bar-card" onclick="buyBar('bar-rose', 'وردة')">
+                <div class="preview-bubble bar-rose">🌹 وردة حمراء 🌹</div>
+                <span class="bar-name">🌹 وردة</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-mint', 'نعناع')">
+                <div class="preview-bubble bar-mint">🌿 نعناع منعش 🌿</div>
+                <span class="bar-name">🌱 نعناع</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-coral', 'مرجان')">
+                <div class="preview-bubble bar-coral">🪸 مرجان بحري 🪸</div>
+                <span class="bar-name">🐚 مرجان</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-lavender', 'لافندر')">
+                <div class="preview-bubble bar-lavender">🌸 لافندر بنفسجي 🌸</div>
+                <span class="bar-name">💐 لافندر</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-peach', 'خوخ')">
+                <div class="preview-bubble bar-peach">🍑 خوخ ناضج 🍑</div>
+                <span class="bar-name">🍑 خوخ</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-forest', 'غابة')">
+                <div class="preview-bubble bar-forest">🌳 غابة كثيفة 🌳</div>
+                <span class="bar-name">🌲 غابة</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-sky', 'سماء')">
+                <div class="preview-bubble bar-sky">☁️ سماء صافية ☁️</div>
+                <span class="bar-name">⛅ سماء</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-blood', 'دم')">
+                <div class="preview-bubble bar-blood">🩸 دماء 🩸</div>
+                <span class="bar-name">🩸 دم</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-neon-pink', 'نيون وردي')">
+                <div class="preview-bubble bar-neon-pink">💗 نيون وردي وامض 💗</div>
+                <span class="bar-name">💖 نيون وردي</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-neon-blue', 'نيون أزرق')">
+                <div class="preview-bubble bar-neon-blue">💙 نيون أزرق وامض 💙</div>
+                <span class="bar-name">💎 نيون أزرق</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-neon-green', 'نيون أخضر')">
+                <div class="preview-bubble bar-neon-green">💚 نيون أخضر وامض 💚</div>
+                <span class="bar-name">🍀 نيون أخضر</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-chocolate', 'شوكولاتة')">
+                <div class="preview-bubble bar-chocolate">🍫 شوكولاتة 🍫</div>
+                <span class="bar-name">🍫 شوكولاتة</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-ocean-deep', 'أعماق المحيط')">
+                <div class="preview-bubble bar-ocean-deep">🐋 أعماق المحيط 🐋</div>
+                <span class="bar-name">🌊 أعماق المحيط</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-silver', 'فضة')">
+                <div class="preview-bubble bar-silver">🥈 فضة لامعة 🥈</div>
+                <span class="bar-name">🔘 فضة</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+            
+            <div class="bar-card" onclick="buyBar('bar-valentine', 'فالنتاين')">
+                <div class="preview-bubble bar-valentine">❤️ عيد الحب ❤️</div>
+                <span class="bar-name">💕 فالنتاين</span>
+                <button class="btn-buy"><i class="fas fa-check-circle"></i> تفعيل</button>
+            </div>
+        </div>
+        
+        <div style="margin: 30px auto; text-align: center; color: #aaa; max-width: 600px; padding: 15px; background: rgba(0,0,0,0.5); border-radius: 50px; border: 1px solid gold;">
+            <i class="fas fa-crown" style="color: gold;"></i> 
+            <strong style="color: gold;">35+ طيف 3D وعادي ومميز</strong> - متاحة مجاناً للجميع!
+            <i class="fas fa-crown" style="color: gold;"></i>
+        </div>
+    </div>
+
+    <a href="koml.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        // =============================================
+        // صفحة أطياف الرسائل - 30+ طيف 3D ومميز
+        // =============================================
+        
+        // إخفاء loader فوراً
+        document.getElementById('loader').style.display = 'none';
+        
+        // بيانات المستخدم (افتراضية للزوار)
+        let userData = {
+            username: 'زائر كريم',
+            rank: 'ضيف',
+            points: 1000,
+            activeMsgBar: ''
+        };
+        
+        // محاولة جلب بيانات المستخدم إذا كان مسجل دخول
+        try {
+            firebase.auth().onAuthStateChanged(user => {
+                if (user) {
+                    db.ref(`users/${user.uid}`).on('value', snap => {
+                        const data = snap.val() || {};
+                        userData = {...userData, ...data};
+                        document.getElementById('userPoints').textContent = userData.points?.toLocaleString() || '1000';
+                    });
+                } else {
+                    document.getElementById('userPoints').textContent = '1000';
+                }
+            });
+        } catch(e) {
+            console.log('متصفح بدون تسجيل دخول - وضع الزائر');
+            document.getElementById('userPoints').textContent = '1000';
+        }
+
+        // دالة شراء/تفعيل الطيف - متاحة للجميع بدون شروط!
+        window.buyBar = async function(barClass, barName) {
+            if(confirm(`✨ هل أنت متأكد من تفعيل طيف [ ${barName} ] لرسائلك؟ ✨`)) {
+                
+                try {
+                    const user = firebase.auth().currentUser;
+                    if (user) {
+                        await db.ref(`users/${user.uid}`).update({ 
+                            activeMsgBar: barClass,
+                            lastActiveBar: Date.now()
+                        });
+                        console.log('تم حفظ التفعيل للمستخدم:', user.uid);
+                    } else {
+                        localStorage.setItem('guest_activeMsgBar', barClass);
+                        console.log('تم حفظ التفعيل للزائر في المتصفح');
+                    }
+                } catch(e) {
+                    console.log('تم التفعيل محلياً');
+                    localStorage.setItem('guest_activeMsgBar', barClass);
+                }
+                
+                alert(`✅ تم تفعيل طيف [ ${barName} ] بنجاح!\nسيظهر هذا الطيف على رسائلك الآن.`);
+                window.location.href = 'koml.html';
+            }
+        };
+
+        console.log('✅ صفحة أطياف الرسائل: 35+ طيف 3D ومميز - مفتوحة للجميع');
+        
+        // إضافة تأثيرات بصرية
+        document.querySelectorAll('.bar-card').forEach((card, index) => {
+            card.style.animation = `fadeIn 0.5s ${index * 0.05}s both`;
+        });
+        
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

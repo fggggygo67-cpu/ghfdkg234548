@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان المسابقات والذكاء - مملكـة ابن هادي</title>
+    <!-- رابط أيقونات مطور لـتجاوز الحجب والقيود بجدارة -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="backgrounds.css">
+    <link rel="stylesheet" href="gifts.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        body { background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%) !important; }
+        .competition-header { padding: 20px; text-align: center; border-bottom: 2px solid gold; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100; }
+        .bot-status { display: inline-flex; align-items: center; gap: 8px; background: rgba(46, 213, 115, 0.1); border: 1.5px solid #2ed573; padding: 5px 15px; border-radius: 20px; font-size: 10px; color: #2ed573; font-weight: 900; }
+        .msg-system-bot { background: rgba(255, 215, 0, 0.05) !important; border: 1.5px solid gold !important; border-radius: 20px !important; }
+        #giftAnimationContainer { position: fixed; inset: 0; z-index: 1000000; pointer-events: none; }
+    </style>
+</head>
+<body class="bg-default">
+
+<div class="competition-header">
+    <h2 style="color:gold; font-weight:900;">🏆 ديوان الـمسابقات الإمبراطوري</h2>
+    <div class="bot-status"><i class="fas fa-microchip"></i> وزير الـذكاء: مـتصل الآن</div>
+</div>
+
+<div id="giftAnimationContainer"></div>
+
+<div class="main-layout" style="height: calc(100vh - 150px);">
+    <div class="chat-area">
+        <div class="messages-container" id="messagesContainer"></div>
+        <div class="message-input-area">
+            <input type="text" class="message-input" id="messageInput" placeholder="أدخل إجابتك هنا يا بطل...">
+            <button class="send-btn" id="btnSend" onclick="window.sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<div id="userOptionsModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal" id="userModalContent"></div></div>
+
+<script src="chat-logic.js"></script>
+<script src="user-system.js"></script>
+<script src="gifts.js"></script>
+<script src="bots-engine.js"></script>
+<script src="app.js"></script>
+
+<script>
+    window.roomId = 'competition_hall';
+    
+    // محرك الفحص والـبدء بجدارة
+    const initInterval = setInterval(() => {
+        if (window.userData && window.db) {
+            if(window.initKingdomBots) window.initKingdomBots();
+            if(window.showNotification) window.showNotification("مرحباً بك فـي ديوان التحدي! 🏆", "success");
+            clearInterval(initInterval);
+        }
+    }, 1000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان النخبة - متجر VIP المطور</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --primary: #b8860b; --gold: #FFD700; --glass: rgba(255, 255, 255, 0.85); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; padding: 20px; color: #333; overflow-y: auto; }
+        
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; position: sticky; top: 0; background: rgba(255,255,255,0.8); padding: 10px; border-radius: 20px; z-index: 100; backdrop-filter: blur(10px); }
+        .back-btn { width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1.5px solid var(--primary); color: var(--primary); display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+
+        .points-display { background: #fff; border: 1.5px solid #eee; padding: 12px 30px; border-radius: 25px; display: inline-block; margin-bottom: 30px; font-weight: 900; color: var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.03); }
+
+        /* شبكة المميزات */
+        .vip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; max-width: 1000px; margin: 0 auto; }
+        
+        .vip-card { 
+            background: var(--glass); border: 1.5px solid #fff; 
+            border-radius: 30px; padding: 25px; text-align: center; 
+            transition: 0.4s; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .vip-card:hover { transform: translateY(-8px); border-color: var(--primary); }
+        
+        .vip-img { width: 120px; height: 120px; object-fit: contain; margin-bottom: 15px; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1)); }
+        .vip-icon { font-size: 45px; color: var(--primary); margin-bottom: 15px; }
+        .vip-title { font-weight: 900; font-size: 18px; color: #2c3e50; margin-bottom: 10px; }
+        .vip-price { background: rgba(184, 134, 11, 0.1); color: var(--primary); padding: 6px 15px; border-radius: 12px; font-weight: 900; font-size: 14px; display: inline-block; margin-bottom: 20px; }
+        
+        .buy-btn { width: 100%; padding: 15px; border-radius: 15px; border: none; background: linear-gradient(135deg, #b8860b 0%, #daa520 100%); color: #fff; font-weight: 900; cursor: pointer; box-shadow: 0 5px 15px rgba(184, 134, 11, 0.3); }
+        .buy-btn:active { transform: scale(0.97); }
+
+        @media (max-width: 600px) { .vip-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="rooms.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+        <h2 style="font-weight: 900; color: #2c3e50;">ديوان المميزات الحصرية ✨</h2>
+    </div>
+
+    <center>
+        <div class="points-display">رصيدك: <span id="userPoints">0</span> 🪙</div>
+    </center>
+
+    <div class="vip-grid">
+        <!-- حارس المجنح 1 -->
+        <div class="vip-card">
+            <img src="vip/حارس المجنح (1).gif" class="vip-img">
+            <div class="vip-title">الحارس المجنح الذهب</div>
+            <p style="font-size: 11px; color: #666; margin-bottom: 15px; height: 35px;">حارس ملكي أسطوري يظهر خلف اسمك ليعلن عن سيادتك.</p>
+            <div class="vip-price">30,000 نقطة</div>
+            <button class="buy-btn" onclick="buyVipAsset('vip/حارس المجنح (1).gif', 30000, 'guardian')">امتلاك الحارس 🛡️</button>
+        </div>
+
+        <!-- حارس المجنح 2 -->
+        <div class="vip-card">
+            <img src="vip/حارس المجنح (2).gif" class="vip-img">
+            <div class="vip-title">الحارس المجنح الفضي</div>
+            <p style="font-size: 11px; color: #666; margin-bottom: 15px; height: 35px;">قوة من الفضة الخالصة تحمي حضورك في كافة الغرف.</p>
+            <div class="vip-price">25,000 نقطة</div>
+            <button class="buy-btn" onclick="buyVipAsset('vip/حارس المجنح (2).gif', 25000, 'guardian')">امتلاك الحارس ⚔️</button>
+        </div>
+
+        <!-- دخولية حصرية -->
+        <div class="vip-card">
+            <img src="vip/دخوليه حصرية.gif" class="vip-img">
+            <div class="vip-title">الدخولية الحصرية الـ VIP</div>
+            <p style="font-size: 11px; color: #666; margin-bottom: 15px; height: 35px;">أنميشن دخول فريد يزلزل الغرفة فور حضورك الملكي.</p>
+            <div class="vip-price">40,000 نقطة</div>
+            <button class="buy-btn" onclick="buyVipAsset('vip/دخوليه حصرية.gif', 40000, 'entry')">تفعيل الدخولية 🚀</button>
+        </div>
+
+        <!-- العضوية الكاملة -->
+        <div class="vip-card">
+            <div class="vip-icon"><i class="fas fa-gem"></i></div>
+            <div class="vip-title">العضوية الملكية VIP</div>
+            <p style="font-size: 11px; color: #666; margin-bottom: 15px; height: 35px;">رتبة VIP، اسم ذهبي، وتوهج ملكي في كافة قوائم المملكة.</p>
+            <div class="vip-price">50,000 نقطة</div>
+            <button class="buy-btn" onclick="buyVipAsset('rank', 50000, 'rank')">شراء الرتبة 🏆</button>
+        </div>
+    </div>
+
+    <script>
+        let userData = {};
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref('users/' + user.uid).on('value', snap => {
+                    userData = snap.val() || {};
+                    document.getElementById('userPoints').textContent = userData.points || 0;
+                });
+            } else { window.location.href = 'login.html'; }
+        });
+
+        function buyVipAsset(asset, price, type) {
+            if (userData.points < price) return alert("رصيدك لا يكفي لهذه الفخامة!");
+            
+            if (confirm("هل تود تفعيل هذه الميزة الملكية؟")) {
+                const uid = firebase.auth().currentUser.uid;
+                const updates = { points: userData.points - price };
+                
+                if (type === 'guardian') updates.activeGuardian = asset;
+                else if (type === 'entry') updates.vipEntry = asset;
+                else if (type === 'rank') { updates.rank = 'VIP'; updates.nameColor = '#FFD700'; }
+
+                db.ref('users/' + uid).update(updates).then(() => {
+                    alert("تمت الإضافة بنجاح! ستظهر عظمتك الآن للجميع ✨");
+                });
+            }
+        }
+    </script>
+</body>
+</html>

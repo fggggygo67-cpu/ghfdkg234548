@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان شحن الياقوت - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --gold-dark: #b8860b; --bg: #050105; --glass: rgba(255, 255, 255, 0.03); --whatsapp: #25D366; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg); 
+            min-height: 100vh; overflow-x: hidden; color: #fff;
+            background: radial-gradient(circle at center, #1a1a05 0%, #000 100%);
+        }
+
+        /* سحب الأثير الذهبي */
+        .ether { position: fixed; inset: 0; z-index: 0; background: url('https://www.transparenttextures.com/patterns/stardust.png'); opacity: 0.1; pointer-events: none; }
+
+        .header { 
+            padding: 60px 20px 40px; text-align: center; position: relative; z-index: 10;
+            background: linear-gradient(to bottom, rgba(255, 215, 0, 0.1), transparent);
+            border-bottom: 2px solid rgba(255, 215, 0, 0.1);
+        }
+        .header h1 { font-size: 32px; font-weight: 900; color: var(--gold); text-shadow: 0 0 30px rgba(255, 215, 0, 0.4); }
+
+        /* بطاقة الرصيد الملكية */
+        .balance-card {
+            width: 92%; max-width: 400px; margin: -30px auto 40px;
+            background: rgba(255, 255, 255, 0.02); border: 2px solid var(--gold);
+            border-radius: 35px; padding: 25px; display: flex; align-items: center; gap: 20px;
+            backdrop-filter: blur(25px); position: relative; z-index: 20;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+        .user-av { width: 65px; height: 65px; border-radius: 20px; border: 2.5px solid var(--gold); object-fit: cover; }
+        .user-info b { font-size: 18px; color: #fff; display: block; margin-bottom: 5px; }
+        .balance-val { font-size: 24px; font-weight: 900; color: var(--gold); text-shadow: 0 0 15px gold; }
+
+        /* شبكة باقات الشحن */
+        .packages-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; padding: 20px; max-width: 1200px; margin: 0 auto; position: relative; z-index: 5; }
+        
+        .package-card { 
+            background: var(--glass); border: 1.5 solid rgba(255, 255, 255, 0.1); 
+            border-radius: 40px; padding: 40px 25px; text-align: center; 
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden;
+            backdrop-filter: blur(30px); box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+        .package-card:hover { transform: translateY(-15px); border-color: var(--gold); box-shadow: 0 30px 70px rgba(255, 215, 0, 0.2); }
+        
+        .pkg-icon { font-size: 50px; color: var(--gold); margin-bottom: 20px; filter: drop-shadow(0 0 15px gold); }
+        .pkg-name { font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 10px; display: block; }
+        .pkg-amount { font-size: 32px; font-weight: 900; color: var(--gold); margin-bottom: 5px; display: block; }
+        .pkg-price-iqd { font-size: 16px; font-weight: 700; color: #2ed573; margin-bottom: 25px; display: block; text-shadow: 0 0 10px rgba(46, 213, 115, 0.3); }
+        
+        .btn-recharge { 
+            width: 100%; padding: 18px; border-radius: 20px; border: none; 
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold)); color: #000; 
+            font-weight: 900; cursor: pointer; transition: 0.3s; font-size: 16px;
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.2);
+        }
+        .btn-recharge:hover { transform: scale(1.05); filter: brightness(1.2); }
+
+        /* أيقونة واتساب للشحن */
+        .whatsapp-contact {
+            position: fixed; bottom: 110px; right: 30px; width: 60px; height: 60px;
+            background: var(--whatsapp); color: #fff; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; box-shadow: 0 10px 30px rgba(37, 211, 102, 0.4);
+            cursor: pointer; z-index: 1000; text-decoration: none;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: whatsappPulse 2s infinite;
+        }
+        .whatsapp-contact:hover { transform: scale(1.1) rotate(15deg); }
+        @keyframes whatsappPulse { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="ether"></div>
+
+    <div class="header">
+        <h1>خزينة الياقوت الملكية</h1>
+        <p>عزز رصيدك السيادي لتتألق فـي دواوين المملكة ✨</p>
+    </div>
+
+    <!-- بطاقة الرصيد -->
+    <div class="balance-card">
+        <img id="uAv" src="https://ui-avatars.com/api/?background=random&color=fff&name=User" class="user-av">
+        <div class="user-info">
+            <b id="uName">جاري التحقق...</b>
+            <div class="balance-val"><i class="fas fa-gem"></i> <span id="uPoints">0</span></div>
+        </div>
+    </div>
+
+    <div class="packages-grid">
+        <!-- باقة الفارس -->
+        <div class="package-card">
+            <i class="fas fa-shield-halved pkg-icon"></i>
+            <span class="pkg-name">باقة الفارس</span>
+            <span class="pkg-amount">50,000 ✨</span>
+            <span class="pkg-price-iqd">السعر: 5,000 د.ع</span>
+            <button class="btn-recharge" onclick="requestRecharge('الفارس', 50000, '5,000 د.ع')">إعادة الشحن</button>
+        </div>
+
+        <!-- باقة الملك -->
+        <div class="package-card" style="border-width: 2.5px; border-color: gold;">
+            <i class="fas fa-crown pkg-icon" style="font-size: 65px;"></i>
+            <span class="pkg-name">باقة الملك</span>
+            <span class="pkg-amount">150,000 👑</span>
+            <span class="pkg-price-iqd">السعر: 15,000 د.ع</span>
+            <button class="btn-recharge" onclick="requestRecharge('الملك', 150000, '15,000 د.ع')">إعادة الشحن</button>
+        </div>
+
+        <!-- باقة الإمبراطور -->
+        <div class="package-card">
+            <i class="fas fa-gem pkg-icon"></i>
+            <span class="pkg-name">باقة الإمبراطور</span>
+            <span class="pkg-amount">500,000 💎</span>
+            <span class="pkg-price-iqd">السعر: 50,000 د.ع</span>
+            <button class="btn-recharge" onclick="requestRecharge('الإمبراطور', 500000, '50,000 د.ع')">إعادة الشحن</button>
+        </div>
+    </div>
+
+    <!-- أيقونة واتساب للتواصل المباشر بجدارة -->
+    <a href="https://wa.me/9647714227079" target="_blank" class="whatsapp-contact" title="تواصل لشحن الياقوت">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <a href="rooms.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        let userData = {};
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref(`users/${user.uid}`).on('value', snap => {
+                    userData = snap.val() || {};
+                    document.getElementById('uName').textContent = userData.username || "رعية الملك";
+                    document.getElementById('uAv').src = window.fixAvatar(userData.avatar);
+                    document.getElementById('uPoints').textContent = (userData.points || 0).toLocaleString();
+                });
+            } else { location.href = 'login.html'; }
+        });
+
+        function requestRecharge(pkgName, amount, price) {
+            const msg = `يا ملك السيادة، أود طلب شحن باقة [ ${pkgName} ] بمقدار ${amount.toLocaleString()} ياقوتة بسعر ${price}.`;
+            if(confirm(`${msg}\n\nهل تود إرسال الطلب للحرس الملكي، أم التواصل عبر واتساب مباشرة؟`)) {
+                db.ref('supportTickets').push().set({
+                    uid: firebase.auth().currentUser.uid,
+                    username: userData.username,
+                    type: 'شحن ياقوت',
+                    message: msg,
+                    status: 'pending',
+                    timestamp: firebase.database.ServerValue.TIMESTAMP
+                }).then(() => {
+                    alert("تم رفع طلب الشحن للمقام السامي! يمكنك أيضاً الضغط على أيقونة الواتساب للتواصل المباشر. ✨🏛️");
+                });
+            }
+        }
+
+        window.fixAvatar = function(u) { return (!u || u.length < 10) ? "https://ui-avatars.com/api/?background=random&color=fff&name=User" : u; };
+    </script>
+</body>
+</html>

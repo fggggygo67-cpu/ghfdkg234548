@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إعدادات الـديوان الـملكـي - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { 
+            --gold: #FFD700; 
+            --bg: #050505; 
+            --card: rgba(255, 255, 255, 0.03); 
+            --danger: #ff4757;
+            --success: #2ed573;
+            --info: #1e90ff;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%);
+            padding-bottom: 100px;
+        }
+
+        .header { 
+            padding: 50px 20px; 
+            text-align: center; 
+            border-bottom: 2px solid var(--gold); 
+            background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent);
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: "👑";
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 150px;
+            opacity: 0.05;
+            transform: rotate(15deg);
+        }
+        .header h1 { 
+            font-family: 'Amiri', serif; 
+            font-size: 38px; 
+            color: var(--gold); 
+            text-shadow: 0 0 30px gold, 0 0 60px rgba(255,215,0,0.3);
+            margin-bottom: 10px;
+        }
+        .header p { color: #aaa; font-size: 14px; }
+
+        .settings-vault { max-width: 700px; margin: 0 auto; padding: 25px; }
+
+        .section-card { 
+            background: var(--card); 
+            backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255,215,0,0.15); 
+            border-radius: 40px;
+            padding: 30px; 
+            margin-bottom: 25px; 
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+            transition: 0.3s;
+        }
+        .section-card:hover { border-color: rgba(255,215,0,0.3); }
+        .section-card h3 { 
+            color: var(--gold); 
+            margin-bottom: 25px; 
+            font-size: 20px; 
+            border-right: 5px solid var(--gold); 
+            padding-right: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-card h3 i { font-size: 24px; }
+
+        label { 
+            display: block; 
+            margin-bottom: 10px; 
+            font-size: 13px; 
+            color: gold; 
+            font-weight: 900; 
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+        input, textarea, select { 
+            width: 100%; 
+            padding: 16px; 
+            background: rgba(0,0,0,0.6); 
+            border: 1.5px solid #333; 
+            border-radius: 20px; 
+            color: #fff; 
+            font-size: 14px; 
+            outline: none; 
+            margin-bottom: 20px; 
+            transition: 0.3s; 
+        }
+        input:focus, textarea:focus { 
+            border-color: var(--gold); 
+            box-shadow: 0 0 20px rgba(255,215,0,0.2);
+            background: rgba(0,0,0,0.8);
+        }
+
+        .btn-royal { 
+            width: 100%; 
+            padding: 16px; 
+            border-radius: 25px; 
+            border: none; 
+            font-weight: 900; 
+            font-size: 15px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            margin-bottom: 10px;
+        }
+        .btn-save { 
+            background: linear-gradient(135deg, #b8860b, #ffd700); 
+            color: #000; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .btn-danger { 
+            background: linear-gradient(135deg, #ff4757, #ff6b81); 
+            color: #fff; 
+        }
+        .btn-info { 
+            background: linear-gradient(135deg, #1e90ff, #70a1ff); 
+            color: #fff; 
+        }
+        .btn-royal:hover { 
+            transform: translateY(-5px); 
+            filter: brightness(1.2);
+            box-shadow: 0 15px 40px rgba(255,215,0,0.2);
+        }
+
+        .toggle-box { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: rgba(255,255,255,0.03); 
+            padding: 18px; 
+            border-radius: 20px; 
+            border: 1px solid #222; 
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .toggle-box:hover { background: rgba(255,255,255,0.05); border-color: gold; }
+
+        .room-preview {
+            width: 100%;
+            height: 180px;
+            border-radius: 25px;
+            background-size: cover;
+            background-position: center;
+            margin-bottom: 20px;
+            border: 3px solid gold;
+            position: relative;
+            overflow: hidden;
+        }
+        .room-preview-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+            font-size: 22px;
+            font-weight: 900;
+            color: gold;
+            text-shadow: 0 0 10px black;
+        }
+
+        .file-upload {
+            position: relative;
+            width: 100%;
+            padding: 30px;
+            background: rgba(0,0,0,0.3);
+            border: 2px dashed gold;
+            border-radius: 25px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .file-upload input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .kicked-user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255,71,87,0.1);
+            border: 1px solid #ff4757;
+            border-radius: 15px;
+            margin-bottom: 10px;
+        }
+
+        .badge-royal {
+            background: gold;
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .back-btn { 
+            position: fixed; 
+            bottom: 30px; 
+            right: 30px; 
+            width: 70px; 
+            height: 70px; 
+            background: var(--gold); 
+            color: #000; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 28px; 
+            text-decoration: none; 
+            z-index: 1000; 
+            border: 3px solid #fff; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transition: 0.3s;
+        }
+        .back-btn:hover { transform: scale(1.1) rotate(10deg); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>⚜️ إعدادات الـديوان الـملكـي ⚜️</h1>
+        <p>الـسيطرة الـكاملة عـلى قوانين ومظهر الغرفة • نظام الرتب والصلاحيات المتقدم</p>
+    </div>
+
+    <div class="settings-vault">
+        <!-- ✅ قسم الـهوية والـترحيب - مع صورة الغرفة -->
+        <div class="section-card">
+            <h3><i class="fas fa-crown"></i> الـهوية الـملكـية</h3>
+            
+            <div id="roomPreview" class="room-preview" style="background-image: url('https://via.placeholder.com/600x300/1a1a1a/gold?text=مملكة+ابن+هادي');">
+                <div class="room-preview-overlay" id="roomPreviewText">غرفة عامة</div>
+            </div>
+            
+            <label><i class="fas fa-image"></i> صورة الغرفة (رفع من الجهاز)</label>
+            <div class="file-upload" onclick="document.getElementById('roomImageInput').click();">
+                <i class="fas fa-cloud-upload-alt" style="font-size: 40px; color: gold; margin-bottom: 10px;"></i>
+                <p>اضغط لرفع صورة الغرفة</p>
+                <input type="file" id="roomImageInput" accept="image/*" onchange="uploadRoomImage(event)">
+            </div>
+            
+            <label><i class="fas fa-tag"></i> اسم الغرفة</label>
+            <input type="text" id="roomName" placeholder="اسم الـديوان..." oninput="updateRoomPreview()">
+            
+            <label><i class="fas fa-key"></i> كلمة مرور الغرفة</label>
+            <input type="text" id="roomPass" placeholder="اترك فارغاً بدون كلمة مرور...">
+            
+            <label><i class="fas fa-hand-wave"></i> رسالة الـترحيب الـملكـية</label>
+            <textarea id="roomWelcome" rows="2" placeholder="أهلاً بـالفرسان في ديواننا الملكي..."></textarea>
+            
+            <button class="btn-royal btn-save" onclick="saveRoomSettings()">
+                <i class="fas fa-save"></i> تـثبيت الـمراسيم وحفظ التغييرات
+            </button>
+        </div>
+
+        <!-- 👑 قسم الـسطوة الإدارية والصلاحيات -->
+        <div class="section-card">
+            <h3><i class="fas fa-gavel"></i> الـسطوة والـنظام</h3>
+            
+            <div class="toggle-box">
+                <span style="font-weight:900; font-size:14px; color:gold;">
+                    <i class="fas fa-microphone-slash"></i> قـفل الـدردشة (إطباق الـصمت)
+                </span>
+                <input type="checkbox" id="muteToggle" style="width:30px; height:30px; margin:0;" onchange="toggleRoomMute(this.checked)">
+            </div>
+
+            <div class="toggle-box">
+                <span style="font-weight:900; font-size:14px; color:#fff;">
+                    <i class="fas fa-lock"></i> تفعيل وضع المشرفين
+                </span>
+                <input type="checkbox" id="supervisorMode" style="width:30px; height:30px; margin:0;" onchange="toggleSupervisorMode(this.checked)">
+            </div>
+
+            <label><i class="fas fa-user-tie"></i> تعيين مشرفين للغرفة</label>
+            <select id="supervisorSelect" class="form-select" multiple size="3" style="height: auto;">
+                <option value="">-- سيتم تحميل المتواجدين --</option>
+            </select>
+            <button class="btn-royal btn-info" onclick="assignSupervisors()" style="margin-top: 5px;">
+                <i class="fas fa-user-shield"></i> تثبيت المشرفين
+            </button>
+        </div>
+
+        <!-- 🚫 قسم المحظورين والمطرودين -->
+        <div class="section-card">
+            <h3><i class="fas fa-ban"></i> الـمطرودون مـن الـديوان</h3>
+            <div id="kickedUsersList">
+                <p style="color: #888; text-align: center; padding: 20px;">جاري تحميل قائمة المحظورين...</p>
+            </div>
+            <button class="btn-royal btn-danger" onclick="clearAllKicked()">
+                <i class="fas fa-trash"></i> رفع الحظر عن الجميع
+            </button>
+        </div>
+
+        <!-- 📜 سجل التعديلات -->
+        <div class="section-card">
+            <h3><i class="fas fa-history"></i> سجل الـمراسيم</h3>
+            <div id="roomLogs" style="max-height: 200px; overflow-y: auto;">
+                <p style="color: #888; text-align: center;">لا توجد تعديلات حديثة</p>
+            </div>
+        </div>
+
+        <!-- ⚠️ منطقة الخطر -->
+        <div class="section-card" style="border-color: #ff4757;">
+            <h3 style="color: #ff4757; border-right-color: #ff4757;">
+                <i class="fas fa-exclamation-triangle"></i> منطقة الخطر
+            </h3>
+            
+            <button class="btn-royal btn-danger" onclick="clearChat()" style="background: #ff4757;">
+                <i class="fas fa-broom"></i> تـطهير الـديوان مـن الرسائل
+            </button>
+            
+            <button class="btn-royal" style="background: #ff6b81; color: #fff;" onclick="resetRoomSettings()">
+                <i class="fas fa-undo-alt"></i> إعادة ضبط الغرفة
+            </button>
+            
+            <button class="btn-royal" style="background: #8e44ad; color: #fff;" onclick="transferOwnership()">
+                <i class="fas fa-exchange-alt"></i> نقل الملكية
+            </button>
+        </div>
+    </div>
+
+    <a id="backLink" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomId = urlParams.get('roomId') || 'general';
+        document.getElementById('backLink').href = `koml.html?roomId=${roomId}`;
+
+        let currentRoomData = {};
+        let storage;
+
+        // تهيئة Firebase Storage
+        try {
+            storage = firebase.storage();
+        } catch(e) {
+            console.error("Firebase Storage needs to be enabled:", e);
+        }
+
+        // التحقق من الصلاحيات
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                window.currentUser = user;
+                db.ref(`users/${user.uid}`).once('value').then(uSnap => {
+                    const u = uSnap.val() || {};
+                    window.userData = u;
+                    
+                    db.ref(`rooms/${roomId}`).once('value').then(rSnap => {
+                        const room = rSnap.val() || {};
+                        currentRoomData = room;
+                        
+                        const isOwner = (room.ownerId === user.uid);
+                        const isProgrammer = ['مبرمج المملكة', 'مبرمج التطبيق'].includes(u.rank);
+                        
+                        // ✅ نظام الرتب المتكامل
+                        const rankWeights = {
+                            'رعية': 0,
+                            'الذهبية': 1,
+                            'النخبة': 2,
+                            'مشرف': 5,
+                            'وزير': 10,
+                            'مدير': 50,
+                            'مالك': 100,
+                            'مبرمج التطبيق': 1000,
+                            'مبرمج المملكة': 1001
+                        };
+                        
+                        const hasAccess = isOwner || isProgrammer || (u.rank === 'مدير' && room.ownerId === user.uid);
+                        
+                        if (!hasAccess) {
+                            alert("🚫 لا تـملك مفاتيح هذا الـديوان! هذه الغرفة مملوكة لـ: " + (room.ownerName || 'مالك آخر'));
+                            window.location.href = 'rooms.html';
+                        }
+                        
+                        // تحميل البيانات وعرض اسم المالك
+                        loadRoomData();
+                        loadKickedUsers();
+                        loadOnlineUsersForSupervisors();
+                        loadRoomLogs();
+                    });
+                });
+            } else { 
+                window.location.href = 'login.html'; 
+            }
+        });
+
+        // ✅ تحميل بيانات الغرفة
+        function loadRoomData() {
+            db.ref(`rooms/${roomId}`).on('value', snap => {
+                const d = snap.val() || {};
+                currentRoomData = d;
+                
+                document.getElementById('roomName').value = d.name || "غرفة عامة";
+                document.getElementById('roomWelcome').value = d.welcomeMessage || d.welcomeTitle || "أهلاً وسهلاً بكم في ديواننا الملكي";
+                document.getElementById('roomPass').value = d.password || "";
+                document.getElementById('muteToggle').checked = d.isMuted || false;
+                document.getElementById('supervisorMode').checked = d.supervisorMode || false;
+                
+                // تحديث معاينة الغرفة
+                updateRoomPreview();
+                
+                // تحديث صورة الغرفة إذا وجدت
+                if (d.imageUrl) {
+                    document.getElementById('roomPreview').style.backgroundImage = `url('${d.imageUrl}')`;
+                }
+            });
+        }
+
+        // ✅ معاينة اسم الغرفة
+        function updateRoomPreview() {
+            const name = document.getElementById('roomName').value || 'غرفة عامة';
+            document.getElementById('roomPreviewText').innerHTML = name;
+        }
+
+        // ✅ رفع صورة الغرفة من الجهاز
+        async function uploadRoomImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!storage) {
+                alert("⚠️ نظام التخزين غير مفعل. يرجى تفعيل Firebase Storage");
+                return;
+            }
+            
+            try {
+                // إظهار مؤشر التحميل
+                const preview = document.getElementById('roomPreview');
+                preview.style.backgroundImage = 'linear-gradient(45deg, #000, #333)';
+                preview.style.animation = 'pulse 1s infinite';
+                
+                const storageRef = storage.ref(`room_images/${roomId}_${Date.now()}.jpg`);
+                await storageRef.put(file);
+                const imageUrl = await storageRef.getDownloadURL();
+                
+                // حفظ رابط الصورة في قاعدة البيانات
+                await db.ref(`rooms/${roomId}/imageUrl`).set(imageUrl);
+                
+                // تحديث المعاينة
+                preview.style.backgroundImage = `url('${imageUrl}')`;
+                preview.style.animation = '';
+                
+                window.showNotification?.('تم رفع صورة الغرفة بنجاح', 'success');
+            } catch (error) {
+                console.error("خطأ في رفع الصورة:", error);
+                alert("فشل رفع الصورة: " + error.message);
+            }
+        }
+
+        // ✅ حفظ جميع إعدادات الغرفة
+        async function saveRoomSettings() {
+            try {
+                const updates = {
+                    name: document.getElementById('roomName').value.trim() || "غرفة عامة",
+                    welcomeMessage: document.getElementById('roomWelcome').value.trim() || "أهلاً وسهلاً",
+                    password: document.getElementById('roomPass').value.trim() || "",
+                    lastUpdated: firebase.database.ServerValue.TIMESTAMP,
+                    updatedBy: window.currentUser?.uid || '',
+                    updatedByName: window.userData?.username || ''
+                };
+                
+                await db.ref(`rooms/${roomId}`).update(updates);
+                
+                // تسجيل التعديل في السجل
+                db.ref(`logs/${roomId}`).push({
+                    action: 'settings_update',
+                    by: window.currentUser?.uid,
+                    byName: window.userData?.username,
+                    timestamp: firebase.database.ServerValue.TIMESTAMP
+                });
+                
+                window.showNotification?.("✅ تـم تـحديث الـديوان بـأمر السيادة!", "success");
+            } catch (error) {
+                alert("حدث خطأ: " + error.message);
+            }
+        }
+
+        // ✅ تفعيل/تعطيل كتم الغرفة
+        async function toggleRoomMute(val) {
+            await db.ref(`rooms/${roomId}/isMuted`).set(val);
+            await db.ref(`rooms/${roomId}/mutedBy`).set(window.currentUser?.uid);
+            await db.ref(`rooms/${roomId}/mutedAt`).set(firebase.database.ServerValue.TIMESTAMP);
+            
+            const msg = val ? "🔇 تـم إطباق الـصمت عـلى الـديوان" : "🔊 تـم تـحرير الـحديث";
+            window.showNotification?.(msg, val ? "warning" : "success");
+        }
+
+        // ✅ تفعيل وضع المشرفين
+        async function toggleSupervisorMode(val) {
+            await db.ref(`rooms/${roomId}/supervisorMode`).set(val);
+            window.showNotification?.(val ? "🛡️ تم تفعيل نظام المشرفين" : "⚖️ تم إلغاء نظام المشرفين", "info");
+        }
+
+        // ✅ تحميل المتواجدين لتعيينهم مشرفين
+        async function loadOnlineUsersForSupervisors() {
+            const select = document.getElementById('supervisorSelect');
+            select.innerHTML = '';
+            
+            db.ref(`rooms/${roomId}/online`).once('value', snap => {
+                snap.forEach(child => {
+                    const u = child.val();
+                    if (u.uid !== window.currentUser?.uid) {
+                        const option = document.createElement('option');
+                        option.value = u.uid;
+                        option.textContent = `${u.username} - ${u.rank || 'رعية'}`;
+                        select.appendChild(option);
+                    }
+                });
+                
+                // تحديد المشرفين الحاليين
+                if (currentRoomData.supervisors) {
+                    const supervisors = Object.keys(currentRoomData.supervisors || {});
+                    Array.from(select.options).forEach(option => {
+                        if (supervisors.includes(option.value)) {
+                            option.selected = true;
+                        }
+                    });
+                }
+            });
+        }
+
+        // ✅ تعيين المشرفين
+        async function assignSupervisors() {
+            const select = document.getElementById('supervisorSelect');
+            const selected = Array.from(select.selectedOptions).map(opt => opt.value);
+            
+            const updates = {};
+            selected.forEach(uid => {
+                updates[`rooms/${roomId}/supervisors/${uid}`] = true;
+                db.ref(`users/${uid}/rank`).once('value', snap => {
+                    if (!snap.val() || snap.val() === 'رعية') {
+                        db.ref(`users/${uid}/rank`).set('مشرف');
+                    }
+                });
+            });
+            
+            await db.ref().update(updates);
+            window.showNotification?.("✅ تم تعيين المشرفين بنجاح", "success");
+        }
+
+        // ✅ تحميل قائمة المطرودين
+        function loadKickedUsers() {
+            const listDiv = document.getElementById('kickedUsersList');
+            
+            db.ref(`rooms/${roomId}/kickedUsers`).on('value', async snap => {
+                if (!snap.exists()) {
+                    listDiv.innerHTML = '<p style="color: #888; text-align: center; padding: 20px;">✨ لا يوجد محظورون في هذه الغرفة</p>';
+                    return;
+                }
+                
+                let html = '';
+                let count = 0;
+                
+                for (const [uid, timestamp] of Object.entries(snap.val())) {
+                    const timeLeft = 86400000 - (Date.now() - timestamp);
+                    if (timeLeft > 0) {
+                        count++;
+                        const userSnap = await db.ref(`users/${uid}`).once('value');
+                        const user = userSnap.val() || { username: 'مستخدم' };
+                        
+                        const hoursLeft = Math.floor(timeLeft / 3600000);
+                        const minutesLeft = Math.floor((timeLeft % 3600000) / 60000);
+                        
+                        html += `
+                            <div class="kicked-user-item">
+                                <div>
+                                    <i class="fas fa-user-slash" style="color: #ff4757; margin-left: 10px;"></i>
+                                    <span style="font-weight: 900;">${user.username}</span>
+                                    <span style="color: #888; font-size: 11px; display: block;">
+                                        ⏳ متبقي: ${hoursLeft} ساعة ${minutesLeft} دقيقة
+                                    </span>
+                                </div>
+                                <button onclick="unbanUser('${uid}')" style="background: #2ed573; border: none; border-radius: 15px; padding: 8px 15px; color: #000; font-weight: 900; cursor: pointer;">
+                                    <i class="fas fa-check"></i> فك الحظر
+                                </button>
+                            </div>
+                        `;
+                    }
+                }
+                
+                if (count === 0) {
+                    html = '<p style="color: #888; text-align: center; padding: 20px;">✨ لا يوجد محظورون نشطون</p>';
+                }
+                
+                listDiv.innerHTML = html;
+            });
+        }
+
+        // ✅ فك الحظر عن مستخدم
+        window.unbanUser = async function(uid) {
+            await db.ref(`rooms/${roomId}/kickedUsers/${uid}`).remove();
+            window.showNotification?.("✅ تم فك الحظر عن المستخدم", "success");
+        };
+
+        // ✅ مسح جميع المحظورين
+        async function clearAllKicked() {
+            if (confirm("هل أنت متأكد من رفع الحظر عن الجميع؟")) {
+                await db.ref(`rooms/${roomId}/kickedUsers`).remove();
+                window.showNotification?.("✨ تم رفع الحظر عن جميع المستخدمين", "success");
+            }
+        }
+
+        // ✅ مسح المحادثة
+        async function clearChat() {
+            if (confirm("⚠️ تـطهير الـديوان مـن كافة الرسائل؟ هذا الإجراء لا يمكن التراجع عنه!")) {
+                await db.ref(`messages/${roomId}`).remove();
+                window.showNotification?.("🧹 تـم تـطهير الـديوان بـنجاح", "success");
+            }
+        }
+
+        // ✅ تحميل سجل التعديلات
+        function loadRoomLogs() {
+            const logsDiv = document.getElementById('roomLogs');
+            
+            db.ref(`logs/${roomId}`).limitToLast(10).on('value', snap => {
+                if (!snap.exists()) {
+                    logsDiv.innerHTML = '<p style="color: #888; text-align: center;">لا توجد تعديلات حديثة</p>';
+                    return;
+                }
+                
+                let html = '';
+                const logs = [];
+                
+                snap.forEach(child => {
+                    logs.push(child.val());
+                });
+                
+                logs.reverse().forEach(log => {
+                    const date = new Date(log.timestamp || Date.now());
+                    const timeStr = `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+                    
+                    let actionText = '';
+                    if (log.action === 'settings_update') actionText = 'تحديث إعدادات الغرفة';
+                    else if (log.action === 'promote') actionText = `منح رتبة ${log.newRank}`;
+                    else actionText = log.action || 'تعديل';
+                    
+                    html += `
+                        <div style="padding: 12px; border-bottom: 1px solid #222; font-size: 12px;">
+                            <span style="color: gold;">👑 ${log.byName || 'مالك'}</span>
+                            <span style="color: #888;"> - ${actionText}</span>
+                            <div style="color: #666; font-size: 10px; margin-top: 5px;">🕐 ${timeStr}</div>
+                        </div>
+                    `;
+                });
+                
+                logsDiv.innerHTML = html;
+            });
+        }
+
+        // ✅ إعادة ضبط الغرفة
+        async function resetRoomSettings() {
+            if (confirm("⚠️ هل أنت متأكد من إعادة ضبط الغرفة؟ سيتم حذف جميع الإعدادات ما عدا الملكية!")) {
+                await db.ref(`rooms/${roomId}`).update({
+                    name: "غرفة عامة",
+                    welcomeMessage: "أهلاً وسهلاً بكم",
+                    password: "",
+                    isMuted: false,
+                    imageUrl: null,
+                    supervisorMode: false
+                });
+                window.location.reload();
+            }
+        }
+
+        // ✅ نقل الملكية
+        async function transferOwnership() {
+            const newOwnerId = prompt("أدخل معرف المستخدم (UID) لمالك الغرفة الجديد:");
+            if (newOwnerId) {
+                const userSnap = await db.ref(`users/${newOwnerId}`).once('value');
+                if (userSnap.exists()) {
+                    await db.ref(`rooms/${roomId}/ownerId`).set(newOwnerId);
+                    await db.ref(`rooms/${roomId}/ownerName`).set(userSnap.val().username);
+                    window.showNotification?.("👑 تم نقل الملكية بنجاح", "success");
+                } else {
+                    alert("المستخدم غير موجود!");
+                }
+            }
+        }
+
+        // دالة مساعدة للإشعارات
+        window.showNotification = function(msg, type) {
+            if (typeof RoyalUI?.notify === 'function') {
+                RoyalUI.notify(msg, type);
+            } else {
+                alert(msg);
+            }
+        };
+
+    </script>
+</body>
+</html>

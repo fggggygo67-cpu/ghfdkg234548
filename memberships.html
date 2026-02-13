@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان العضويات الملكية - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050505; --glass: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%);
+            display: flex; flex-direction: column; align-items: center; padding-bottom: 50px;
+        }
+
+        .header { padding: 60px 20px 40px; text-align: center; border-bottom: 2px solid var(--gold); background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent); width: 100%; margin-bottom: 30px; }
+        .header h1 { font-size: 32px; font-weight: 900; color: var(--gold); text-shadow: 0 0 30px gold; }
+
+        .balance-card { background: rgba(0,0,0,0.8); border: 2px solid var(--gold); padding: 12px 35px; border-radius: 50px; display: inline-flex; align-items: center; gap: 12px; margin-top: 20px; font-weight: 900; color: gold; font-size: 18px; box-shadow: 0 0 20px rgba(255,215,0,0.2); }
+
+        .tiers-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; padding: 20px; max-width: 1300px; width: 100%; }
+
+        .tier-card { 
+            background: var(--glass); border: 1.5px solid rgba(255,255,255,0.1); 
+            border-radius: 40px; padding: 40px 25px; text-align: center; 
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative;
+            backdrop-filter: blur(15px);
+        }
+        .tier-card:hover { transform: translateY(-10px); border-color: var(--gold); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        
+        .tier-icon { font-size: 55px; margin-bottom: 20px; filter: drop-shadow(0 0 15px currentColor); }
+        .tier-name { font-size: 24px; font-weight: 900; margin-bottom: 10px; display: block; }
+        .tier-price { font-size: 24px; font-weight: 900; color: var(--gold); margin-bottom: 25px; display: block; }
+        
+        .features-list { list-style: none; text-align: right; margin-bottom: 35px; padding: 0 10px; min-height: 200px; }
+        .features-list li { margin-bottom: 15px; font-size: 13px; display: flex; align-items: center; gap: 12px; color: #eee; font-weight: 700; }
+        .features-list li i { color: var(--gold); font-size: 14px; width: 20px; text-align: center; }
+
+        .btn-buy { width: 100%; padding: 18px; border-radius: 20px; border: none; background: linear-gradient(135deg, #b8860b, gold); color: #000; font-weight: 900; font-size: 16px; cursor: pointer; transition: 0.3s; }
+        .btn-buy:hover { filter: brightness(1.2); transform: scale(1.02); }
+
+        .gold-tier { border-color: #ffd700; color: #ffd700; }
+        .elite-tier { border-color: #00f3ff; color: #00f3ff; }
+        .imperial-tier { border-color: #ff0055; color: #ff0055; }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 3px solid #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>ديوان العضويات والسطوة</h1>
+        <p style="color:#aaa;">ارتقِ بـمقامك لـتفتح الدواوين الـمغلقة وتمتلك السيادة ✨</p>
+        <div class="balance-card"><i class="fas fa-gem"></i> <span id="userPoints">0</span></div>
+    </div>
+
+    <div class="tiers-container">
+        <!-- العضوية الذهبية -->
+        <div class="tier-card gold-tier">
+            <i class="fas fa-medal tier-icon"></i>
+            <span class="tier-name">العضوية الذهبية</span>
+            <span class="tier-price">250,000 عملة</span>
+            <ul class="features-list">
+                <li><i class="fab fa-youtube"></i> فتح ديوان اليوتيوب (مشاهدة وبث)</li>
+                <li><i class="fas fa-palette"></i> فتح أطياف المملكة (ثيمات خاصة)</li>
+                <li><i class="fas fa-certificate"></i> وسام "الولاء الذهبي" فـي الـملف</li>
+                <li><i class="fas fa-font"></i> لون اسم ذهبي متوهج فـي الدردشة</li>
+            </ul>
+            <button class="btn-buy" onclick="purchaseRank('الذهبية', 250000)">ارتقِ لـلذهب 👑</button>
+        </div>
+
+        <!-- عضوية النخبة -->
+        <div class="tier-card elite-tier">
+            <i class="fas fa-crown tier-icon"></i>
+            <span class="tier-name">عضوية النخبة</span>
+            <span class="tier-price">1,000,000 عملة</span>
+            <ul class="features-list">
+                <li><i class="fas fa-highlighter"></i> فتح أطياف الرسائل (بارات ملونة)</li>
+                <li><i class="fas fa-music"></i> فتح ألحان البروفايل (رفع موسيقى)</li>
+                <li><i class="fas fa-microphone"></i> مـيكروفون مفتوح دائمياً فـي الغرف</li>
+                <li><i class="fas fa-plus-circle"></i> كافة ميزات العضوية الذهبية</li>
+            </ul>
+            <button class="btn-buy" onclick="purchaseRank('النخبة', 1000000)">انضم لـلنخبة 💎</button>
+        </div>
+
+        <!-- العضوية الإمبراطورية -->
+        <div class="tier-card imperial-tier">
+            <i class="fas fa-dragon tier-icon"></i>
+            <span class="tier-name">العضوية الإمبراطورية</span>
+            <span class="tier-price">5,000,000 عملة</span>
+            <ul class="features-list">
+                <li><i class="fas fa-volume-up"></i> فتح ديوان الأصداء (إرسال أصوات SFX)</li>
+                <li><i class="fas fa-satellite-dish"></i> فتح رادار السيطرة والارتباط صمتاً</li>
+                <li><i class="fas fa-user-shield"></i> حصانة مطلقة مـن الطرد والبلوك</li>
+                <li><i class="fas fa-star"></i> كافة ميزات عضوية النخبة والذهب</li>
+            </ul>
+            <button class="btn-buy" onclick="purchaseRank('الإمبراطورية', 5000000)">اعتـلِ العرش ⚔️</button>
+        </div>
+    </div>
+
+    <a href="koml.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        let userData = {};
+        const database = firebase.database();
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                database.ref(`users/${user.uid}`).on('value', snap => {
+                    userData = snap.val() || {};
+                    document.getElementById('userPoints').textContent = (userData.points || 0).toLocaleString();
+                });
+            } else { location.href = 'login.html'; }
+        });
+
+        async function purchaseRank(rankName, cost) {
+            if (userData.points < cost) return alert("يا رعية الملك، عملاتك لا تكفي لـهذا المقام الرفيع!");
+            if (userData.rank === rankName) return alert("أنت بالفعل تـنتمي لـهذا المقام الرفيع!");
+
+            if (confirm(`هل تـؤكد ارتقاءك لـمقام [ ${rankName} ] مقابل ${cost.toLocaleString()} عملة؟`)) {
+                try {
+                    await database.ref(`users/${firebase.auth().currentUser.uid}`).update({
+                        points: userData.points - cost,
+                        rank: rankName,
+                        membershipDate: firebase.database.ServerValue.TIMESTAMP
+                    });
+
+                    // بث الخبر فـي المملكة بجدارة
+                    database.ref('globalAnnouncements').push().set({
+                        message: `📢 مرسوم ملكي عاجل: ارتقى [ ${userData.username} ] لـمقام العضوية ${rankName}! 🎊✨`,
+                        timestamp: firebase.database.ServerValue.TIMESTAMP
+                    });
+
+                    new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+                    alert(`مبارك! لقد نلت شرف الانضمام لـ ${rankName}. سيادتك الآن لا تـُقهر! ✨👑`);
+                    window.location.href = 'profile.html';
+                } catch (e) { alert("فشل الارتقاء، حاول لاحقاً."); }
+            }
+        }
+    </script>
+</body>
+</html>

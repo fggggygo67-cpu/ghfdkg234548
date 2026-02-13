@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بيضة الحظ الملكية - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --royal: #6c5ce7; --bg: #000; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            color: #fff; min-height: 100vh; padding: 20px; overflow-x: hidden; text-align: center;
+        }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1.5px solid rgba(255,215,0,0.2); padding-bottom: 15px; }
+        .points-box { background: linear-gradient(135deg, gold, orange); color: #000; padding: 10px 25px; border-radius: 25px; font-weight: 900; box-shadow: 0 0 20px gold; }
+
+        /* منطقة البيض الملكي بجدارة */
+        .egg-nest { 
+            display: flex; justify-content: center; gap: 30px; margin-top: 60px; flex-wrap: wrap;
+            perspective: 1000px;
+        }
+        
+        .egg-box { position: relative; width: 100px; height: 130px; cursor: pointer; transition: 0.4s; }
+        
+        .egg { 
+            width: 100%; height: 100%; 
+            background: linear-gradient(135deg, #FFD700, #b8860b, #fff700); 
+            border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+            border: 2px solid #fff;
+            box-shadow: 0 15px 35px rgba(255,215,0,0.4), inset -5px -10px 20px rgba(0,0,0,0.3);
+            position: relative; overflow: hidden;
+        }
+        .egg::after { content: ''; position: absolute; top: 10%; left: 20%; width: 20px; height: 30px; background: rgba(255,255,255,0.4); border-radius: 50%; filter: blur(5px); }
+
+        .egg-box:hover { transform: scale(1.1) rotate(5deg); }
+        .egg-box.shaking { animation: eggShake 0.1s infinite; }
+        .egg-box.cracked .egg { animation: eggBurst 0.5s forwards; filter: grayscale(1); opacity: 0.3; }
+
+        @keyframes eggShake { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } }
+        @keyframes eggBurst { 
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); filter: brightness(2); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* قطع الذهب المتساقطة بجدارة */
+        .gold-particle { position: fixed; font-size: 25px; z-index: 1000; pointer-events: none; animation: fall 2s linear forwards; }
+        @keyframes fall { from { transform: translateY(-50px) rotate(0deg); } to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+
+        .play-btn { width: 100%; max-width: 320px; padding: 20px; background: gold; color: #000; border: none; border-radius: 25px; font-weight: 900; font-size: 18px; cursor: pointer; margin-top: 50px; box-shadow: 0 10px 30px rgba(255,215,0,0.3); }
+        .info-text { color: #aaa; font-size: 13px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div onclick="window.history.back()" style="cursor:pointer; color:gold; font-weight:900;"><i class="fas fa-arrow-right"></i> الديوان</div>
+        <h2 style="color:gold; font-weight:900; letter-spacing:1px;">بيضة الحظ الذهبية 🥚✨</h2>
+        <div id="uPts" class="points-box">0 🪙</div>
+    </div>
+
+    <p class="info-text">اختر إحدى بيضات المملكة الثلاث واكسرها.. قد تفتح لك أبواب الثراء!</p>
+    <p style="font-weight:900; color:gold; margin-top:10px;">تكلفة المحاولة: 1000 نقطة</p>
+
+    <div class="egg-nest">
+        <div class="egg-box" id="eb1" onclick="handleEggClick(1)"><div class="egg"></div></div>
+        <div class="egg-box" id="eb2" onclick="handleEggClick(2)"><div class="egg"></div></div>
+        <div class="egg-box" id="eb3" onclick="handleEggClick(3)"><div class="egg"></div></div>
+    </div>
+
+    <div id="resMsg" style="margin-top:40px; font-size:22px; font-weight:900; min-height:30px;"></div>
+
+    <script>
+        let userData = { points: 0 }, isPlaying = false;
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref('users/' + user.uid).on('value', snap => {
+                    userData = snap.val() || { points: 0 };
+                    document.getElementById('uPts').textContent = userData.points.toLocaleString() + " 🪙";
+                });
+            } else { window.location.href = 'login.html'; }
+        });
+
+        async function handleEggClick(id) {
+            if(isPlaying) return;
+            if(userData.points < 1000) return alert("نقاطك لا تكفي لفتح بيضة ملكية!");
+
+            isPlaying = true;
+            const uid = firebase.auth().currentUser.uid;
+            await db.ref(`users/${uid}/points`).transaction(p => (p||0) - 1000);
+
+            const box = document.getElementById('eb' + id);
+            box.classList.add('shaking');
+            playSound('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'); // صوت ترقب
+
+            setTimeout(async () => {
+                box.classList.remove('shaking');
+                box.classList.add('cracked');
+                playSound('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3'); // صوت انفجار سحري
+
+                const prizes = [0, 0, 500, 1000, 2000, 5000, 15000]; // 15000 هي الجائزة الكبرى
+                const win = prizes[Math.floor(Math.random() * prizes.length)];
+                const msg = document.getElementById('resMsg');
+
+                if(win > 0) {
+                    await db.ref(`users/${uid}/points`).transaction(p => (p||0) + win);
+                    msg.innerHTML = `<span style="color:#2ed573; text-shadow:0 0 15px #2ed573;">🎊 نصر ملكي! وجدت ${win} نقطة ذهبية! ✨</span>`;
+                    spawnGoldRain();
+                    playSound('https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3'); // صوت فوز
+                } else {
+                    msg.innerHTML = `<span style="color:#ff4757;">💔 كانت بيضة خاوية.. حظاً أوفر يا ملك.</span>`;
+                    playSound('https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3'); // صوت خسارة
+                }
+
+                setTimeout(() => location.reload(), 3000);
+            }, 1500);
+        }
+
+        function spawnGoldRain() {
+            for(let i=0; i<30; i++) {
+                const coin = document.createElement('div');
+                coin.className = 'gold-particle';
+                coin.textContent = ['🪙', '💰', '✨', '💎'][Math.floor(Math.random()*4)];
+                coin.style.left = Math.random() * 100 + 'vw';
+                coin.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(coin);
+                setTimeout(() => coin.remove(), 4000);
+            }
+        }
+
+        function playSound(url) { new Audio(url).play().catch(()=>{}); }
+    </script>
+</body>
+</html>

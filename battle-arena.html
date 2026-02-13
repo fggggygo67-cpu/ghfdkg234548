@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ساحة الملحمة الكبرى - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --red: #ff4757; --blue: #1e90ff; --bg: #050505; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background: var(--bg); color: #fff; min-height: 100vh; overflow-x: hidden; background-attachment: fixed; }
+
+        /* أنميشن لهيب المعركة بجدارة */
+        .war-bg { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at bottom, #200 0%, #000 100%); opacity: 0.6; }
+        
+        .header { padding: 50px 20px; text-align: center; border-bottom: 2px solid var(--red); background: linear-gradient(to bottom, rgba(255,71,87,0.1), transparent); }
+        .header h1 { font-size: 32px; font-weight: 900; color: var(--red); text-shadow: 0 0 20px #ff0000; letter-spacing: 2px; }
+        .header p { color: #aaa; font-size: 13px; margin-top: 10px; font-weight: 700; }
+
+        /* كروت المعارك */
+        .arena-grid { padding: 30px 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; max-width: 1200px; margin: 0 auto; }
+        
+        .battle-card { 
+            background: rgba(255,255,255,0.02); border: 1.5px solid rgba(255,71,87,0.2); 
+            border-radius: 35px; padding: 25px; position: relative; overflow: hidden;
+            transition: 0.4s; backdrop-filter: blur(10px);
+        }
+        .battle-card:hover { transform: scale(1.02); border-color: var(--red); box-shadow: 0 10px 40px rgba(255,71,87,0.2); }
+        
+        .room-name { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); background: var(--red); color: #fff; padding: 4px 15px; border-radius: 10px; font-size: 9px; font-weight: 900; z-index: 5; }
+
+        .vs-container { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; margin-bottom: 25px; }
+        .warrior { display: flex; flex-direction: column; align-items: center; width: 40%; }
+        .warrior img { width: 65px; height: 65px; border-radius: 50%; border: 3.5px solid; box-shadow: 0 0 15px rgba(0,0,0,0.5); }
+        .warrior b { font-size: 12px; margin-top: 10px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: center; }
+        
+        .vs-badge { font-size: 24px; font-weight: 900; color: var(--gold); text-shadow: 0 0 15px gold; font-style: italic; }
+
+        /* شريط النقاط المصغر */
+        .mini-pk-bar { width: 100%; height: 12px; background: #111; border-radius: 10px; overflow: hidden; display: flex; border: 1px solid #333; }
+        .bar-red { height: 100%; background: linear-gradient(90deg, #ff4757, #ff6b81); transition: 1s cubic-bezier(0.4, 0, 0.2, 1); }
+        .bar-blue { height: 100%; background: linear-gradient(90deg, #1e90ff, #70a1ff); transition: 1s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .btn-join { width: 100%; padding: 15px; margin-top: 25px; border: none; border-radius: 15px; background: linear-gradient(135deg, #ff4757, #8b0000); color: #fff; font-weight: 900; cursor: pointer; transition: 0.3s; font-size: 14px; }
+        .btn-join:hover { filter: brightness(1.2); box-shadow: 0 5px 15px rgba(255,71,87,0.3); }
+
+        .empty-arena { grid-column: 1/-1; text-align: center; padding: 100px 20px; color: #444; }
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: var(--red); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(255,71,87,0.4); }
+    </style>
+</head>
+<body>
+
+    <div class="war-bg"></div>
+
+    <div class="header">
+        <h1>ساحة الملحمة الكبرى</h1>
+        <p>رادار المعارك المشتعلة في أرجاء الإمبراطورية ⚔️🛡️</p>
+    </div>
+
+    <div class="arena-grid" id="arenaGrid">
+        <!-- المعارك تظهر هنا بجدارة -->
+    </div>
+
+    <a href="rooms.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) { scanForBattles(); }
+            else { window.location.href = 'login.html'; }
+        });
+
+        function scanForBattles() {
+            const grid = document.getElementById('arenaGrid');
+            
+            // رادار المسح الشامل لكافة الغرف
+            db.ref('rooms').on('value', snap => {
+                grid.innerHTML = '';
+                let battleCount = 0;
+
+                snap.forEach(roomChild => {
+                    const room = roomChild.val();
+                    const pk = room.pkBattle;
+
+                    if (pk && pk.status === 'active') {
+                        battleCount++;
+                        const total = (pk.redScore + pk.blueScore) || 1;
+                        const redP = (pk.redScore / total) * 100;
+                        const blueP = (pk.blueScore / total) * 100;
+
+                        const card = document.createElement('div');
+                        card.className = 'battle-card';
+                        card.innerHTML = `
+                            <div class="room-name">${room.name || 'ديوان ملكي'}</div>
+                            <div class="vs-container">
+                                <div class="warrior">
+                                    <img src="${window.fixAvatar(pk.challengerAv)}" style="border-color: var(--red)">
+                                    <b>${pk.challengerName}</b>
+                                    <small style="color:var(--red); font-weight:900;">${pk.redScore}</small>
+                                </div>
+                                <div class="vs-badge">VS</div>
+                                <div class="warrior">
+                                    <img src="${window.fixAvatar(pk.targetAv)}" style="border-color: var(--blue)">
+                                    <b>${pk.targetName}</b>
+                                    <small style="color:var(--blue); font-weight:900;">${pk.blueScore}</small>
+                                </div>
+                            </div>
+                            <div class="mini-pk-bar">
+                                <div class="bar-red" style="width: ${redP}%"></div>
+                                <div class="bar-blue" style="width: ${blueP}%"></div>
+                            </div>
+                            <button class="btn-join" onclick="location.href='koml.html?roomId=${roomChild.key}'">
+                                <i class="fas fa-swords"></i> التحاق بالملحمة
+                            </button>
+                        `;
+                        grid.appendChild(card);
+                    }
+                });
+
+                if (battleCount === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-arena">
+                            <i class="fas fa-shield-alt" style="font-size:60px; margin-bottom:20px; opacity:0.2;"></i>
+                            <h3>السكون يخيم على الساحة..</h3>
+                            <p>لا توجد معارك قائمة حالياً في المملكة.</p>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        window.fixAvatar = function(u) { return (!u || u.length < 10) ? "https://ui-avatars.com/api/?background=random&color=fff&name=User" : u; };
+    </script>
+</body>
+</html>

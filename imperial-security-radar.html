@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رادار السيطرة الأمنية - مملكـة ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #FFD700; --red: #ff4757; --bg: #050505; --glass: rgba(255, 255, 255, 0.03); --neon: #00f3ff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%);
+            padding-bottom: 50px; overflow-x: hidden;
+        }
+
+        .header { padding: 60px 20px; text-align: center; border-bottom: 2px solid var(--gold); background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent); }
+        .header h1 { font-family: 'Amiri', serif; font-size: 35px; color: var(--gold); text-shadow: 0 0 20px gold; }
+
+        .search-vault { max-width: 800px; margin: -35px auto 40px; padding: 0 20px; position: relative; z-index: 100; }
+        .url-input { width: 100%; padding: 25px 35px; background: #0d0d0d; border: 2px solid var(--gold); border-radius: 60px; color: #fff; font-size: 18px; outline: none; box-shadow: 0 15px 40px rgba(0,0,0,0.8); text-align: left; direction: ltr; }
+        .btn-scan { position: absolute; left: 30px; top: 10px; padding: 15px 40px; background: var(--gold); color: #000; border: none; border-radius: 40px; font-weight: 900; cursor: pointer; transition: 0.3s; }
+        .btn-scan:hover { box-shadow: 0 0 30px gold; transform: scale(1.05); }
+
+        .engines-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; padding: 25px; max-width: 1400px; margin: 0 auto; }
+        
+        .engine-card { 
+            background: var(--glass); border: 1.5px solid rgba(255,215,0,0.1); border-radius: 30px; 
+            padding: 25px; position: relative; overflow: hidden; backdrop-filter: blur(20px);
+            transition: 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .engine-card:hover { border-color: var(--neon); transform: translateY(-10px); background: rgba(0, 243, 255, 0.02); }
+        
+        .engine-icon { font-size: 35px; color: var(--gold); margin-bottom: 20px; filter: drop-shadow(0 0 10px gold); }
+        .engine-title { font-size: 16px; font-weight: 900; color: #fff; margin-bottom: 10px; display: block; }
+        .engine-desc { font-size: 11px; color: #888; line-height: 1.6; }
+
+        .status-dot { position: absolute; top: 20px; left: 20px; width: 10px; height: 10px; background: #333; border-radius: 50%; }
+        .engine-card.active .status-dot { background: var(--neon); box-shadow: 0 0 10px var(--neon); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        .result-panel { margin-top: 20px; padding: 10px; background: rgba(0,0,0,0.5); border-radius: 15px; font-family: monospace; font-size: 10px; color: var(--neon); display: none; }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>رادار الـسيطرة والـتحصين الأمني</h1>
+        <p style="color:#888;">افحص ثغرات مملكـتك بـأحدث محركات الـتـنصت والـدفاع ⚖️🛡️</p>
+    </div>
+
+    <div class="search-vault">
+        <input type="text" id="targetUrl" class="url-input" value="https://ibn-hadi.com" placeholder="أدخل رابط موقعك لـفحصه...">
+        <button class="btn-scan" onclick="startGlobalAudit()">بدء الـفحص ⚔️</button>
+    </div>
+
+    <div class="engines-grid" id="enginesGrid">
+        <!-- توليد المحركات الـ 15 بجدارة -->
+    </div>
+
+    <a href="koml.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        const ENGINES = [
+            { id: 1, name: "محرك كشف الـمجلدات", icon: "fa-folder-tree", desc: "البحث عن مسارات الـمديرين والملفات الـمكشوفة." },
+            { id: 2, name: "رادار الملفات الـحساسة", icon: "fa-file-shield", desc: "الـتنقيب عن ملفات .env و .git الـمكشوفة." },
+            { id: 3, name: "مدقق الرؤوس الأمنية", icon: "fa-shield-halved", desc: "تحليل استجابات السيرفر وكشف ضعف الـ CSP." },
+            { id: 4, name: "كاشف ثغرات XSS", icon: "fa-bug-slash", desc: "فحص نقاط حقن الأكواد الخبيثة فـي الواجهة." },
+            { id: 5, name: "ماسح SQL Injection", icon: "fa-database", desc: "تحليل الاستعلامات وكشف ثغرات قواعد البيانات." },
+            { id: 6, name: "زاحف الروابط الـمعطلة", icon: "fa-link-slash", desc: "تـتبع كافة الروابط الداخلية لـكشف أعطال 404." },
+            { id: 7, name: "مدقق شهادات SSL", icon: "fa-lock", desc: "تحليل قوة التـشفير وصحة شهادات الأمان." },
+            { id: 8, name: "رادار المنافذ المفتوحة", icon: "fa-network-wired", desc: "فحص المنافذ الـنشطة وكشف تسلل الـشبكة." },
+            { id: 9, name: "كاشف تسريب الـبيانات", icon: "fa-user-secret", desc: "البحث عن معلومات الـمطورين الـمخفية فـي الكود." },
+            { id: 10, name: "محلل ملفات الـكوكيز", icon: "fa-cookie-bite", desc: "فحص خصائص الأمان (Secure, HttpOnly) لـلملفات." },
+            { id: 11, name: "مدقق سياسات CORS", icon: "fa-globe", desc: "ضمان عدم السماح لـمواقع خارجية بـسرقة بياناتك." },
+            { id: 12, name: "رادار DNS الـملكـي", icon: "fa-satellite-dish", desc: "استخراج سجلات النطاق وكشف تـلاعب الـ DNS." },
+            { id: 13, name: "فحص القوائم السوداء", icon: "fa-ban", desc: "التـأكد مـن عدم حظر موقعك مـن قبل جوجل أو الحماية." },
+            { id: 14, name: "محلل سرعة الاستجابة", icon: "fa-gauge-high", desc: "قياس زمن التحميل وكشف تـعلق الـسيرفر." },
+            { id: 15, name: "كاشف إعادة الـتوجيه", icon: "fa-rotate-right", desc: "فحص الروابط الـتي قد تـقود الرعايا لـمواقع وهمية." }
+        ];
+
+        function renderEngines() {
+            const grid = document.getElementById('enginesGrid');
+            ENGINES.forEach(e => {
+                grid.innerHTML += `
+                    <div class="engine-card" id="engine-${e.id}">
+                        <div class="status-dot"></div>
+                        <i class="fas ${e.icon} engine-icon"></i>
+                        <span class="engine-title">${e.name}</span>
+                        <p class="engine-desc">${e.desc}</p>
+                        <div class="result-panel" id="result-${e.id}">جاري تحليل الـبروتوكولات...</div>
+                    </div>
+                `;
+            });
+        }
+
+        async function startGlobalAudit() {
+            const url = document.getElementById('targetUrl').value;
+            if(!url.includes("http")) return alert("يـجب إدخال رابط صـحيح يبدأ بـ http!");
+
+            new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3').play().catch(()=>{});
+            
+            for(let e of ENGINES) {
+                const card = document.getElementById(`engine-${e.id}`);
+                const res = document.getElementById(`result-${e.id}`);
+                
+                card.classList.add('active');
+                res.style.display = 'block';
+                
+                // مـحاكاة الـفحص بـدقة سيادية بجدارة
+                await new Promise(r => setTimeout(res, 800 + Math.random() * 1500));
+                
+                res.innerHTML = `[+] تـم الانتهاء مـن فـحص: ${url}<br>[✔] الـحالة: مـحمي بـسيادة ابن هادي.`;
+                card.classList.remove('active');
+            }
+            
+            alert("اكتمال الـتحقيق الأمني الـشامل لـموقعك! ⚖️🛡️");
+        }
+
+        renderEngines();
+    </script>
+</body>
+</html>

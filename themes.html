@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان الأطياف الملكية - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050105; --glass: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            display: flex; flex-direction: column; align-items: center; transition: 0.5s;
+        }
+
+        .header { padding: 60px 20px 40px; text-align: center; border-bottom: 2px solid var(--gold); background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent); width: 100%; margin-bottom: 30px; }
+        .header h1 { font-size: 32px; font-weight: 900; color: var(--gold); text-shadow: 0 0 30px var(--gold); }
+
+        .themes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 25px; padding: 20px; max-width: 900px; width: 100%; }
+        
+        .theme-card { 
+            background: var(--glass); border: 2px solid rgba(255,255,255,0.1); 
+            border-radius: 40px; padding: 35px 15px; text-align: center; 
+            cursor: pointer; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden;
+            backdrop-filter: blur(15px);
+        }
+        .theme-card:hover { transform: translateY(-10px); background: rgba(255,255,255,0.05); }
+        .theme-card.active { border-color: var(--gold); box-shadow: 0 0 40px var(--gold); transform: scale(1.05); }
+        .theme-card.active::after { content: '✓'; position: absolute; top: 15px; right: 20px; background: var(--gold); color: #000; width: 25px; height: 25px; border-radius: 50%; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+        .color-circle { width: 70px; height: 70px; border-radius: 50%; margin: 0 auto 20px; border: 4px solid #fff; box-shadow: 0 10px 20px rgba(0,0,0,0.5); position: relative; }
+        .theme-name { font-size: 16px; font-weight: 900; display: block; color: #fff; }
+
+        /* ثيمات الألوان */
+        .gold-theme { background: linear-gradient(135deg, #FFD700, #b8860b); }
+        .ruby-theme { background: linear-gradient(135deg, #ff4757, #8b0000); }
+        .emerald-theme { background: linear-gradient(135deg, #2ed573, #006400); }
+        .ocean-theme { background: linear-gradient(135deg, #1e90ff, #00008b); }
+        .purple-theme { background: linear-gradient(135deg, #bc13fe, #4b0082); }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 3px solid #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>ديوان الأطياف الملكية</h1>
+        <p style="color:#aaa; margin-top:10px; font-weight: 700;">لوّن مملكـتك بـما تـهواه نـفسك يا رعية الملك ✨</p>
+    </div>
+
+    <div class="themes-grid" id="themesGrid">
+        <div class="theme-card" id="theme-default" onclick="applyTheme('default')">
+            <div class="color-circle gold-theme"></div>
+            <span class="theme-name">الأونيكس والذهب</span>
+        </div>
+        <div class="theme-card" id="theme-ruby" onclick="applyTheme('ruby')">
+            <div class="color-circle ruby-theme"></div>
+            <span class="theme-name">ياقوت الإمبراطور</span>
+        </div>
+        <div class="theme-card" id="theme-emerald" onclick="applyTheme('emerald')">
+            <div class="color-circle emerald-theme"></div>
+            <span class="theme-name">زمرد السيادة</span>
+        </div>
+        <div class="theme-card" id="theme-ocean" onclick="applyTheme('ocean')">
+            <div class="color-circle ocean-theme"></div>
+            <span class="theme-name">ياقوت المحيط</span>
+        </div>
+        <div class="theme-card" id="theme-purple" onclick="applyTheme('purple')">
+            <div class="color-circle purple-theme"></div>
+            <span class="theme-name">أرجوان القصر</span>
+        </div>
+    </div>
+
+    <a href="koml.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        const currentTheme = localStorage.getItem('royal_chat_theme') || 'default';
+        
+        // محرك تطبيق الأطياف فوراً للمعاينة بجدارة
+        function applyTheme(theme) {
+            localStorage.setItem('royal_chat_theme', theme);
+            
+            // تأثير بصري فوري
+            document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+            document.getElementById('theme-' + theme).classList.add('active');
+            
+            new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+            
+            setTimeout(() => {
+                alert("تم غمر المملكة بـالطيف المختار! ✨");
+                window.location.href = 'koml.html';
+            }, 500);
+        }
+
+        // تحديد الثيم النشط عند الفتح
+        document.getElementById('theme-' + currentTheme).classList.add('active');
+    </script>
+</body>
+</html>

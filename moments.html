@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان اللحظات والقصص - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050505; --yt-red: #FF0000; --glass: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: #fff; min-height: 100vh; overflow-x: hidden; padding-bottom: 80px; }
+
+        .moments-header { padding: 25px 20px; background: rgba(0,0,0,0.9); border-bottom: 1.5px solid rgba(255,215,0,0.2); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; backdrop-filter: blur(15px); }
+        .moments-header h1 { font-size: 22px; font-weight: 900; color: var(--gold); text-shadow: 0 0 15px gold; }
+
+        /* شريط الستوري */
+        .stories-bar { display: flex; gap: 15px; padding: 20px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid rgba(255,255,255,0.05); scrollbar-width: none; }
+        .story-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; min-width: 75px; }
+        .story-circle { width: 68px; height: 65px; border-radius: 50%; padding: 3px; border: 2.5px solid var(--gold); position: relative; transition: 0.3s; background: #000; }
+        .story-circle.has-story { box-shadow: 0 0 15px var(--gold); border-color: #fff; }
+        .story-circle img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .add-story-btn { background: var(--gold); border: none; color: #000; position: absolute; bottom: 0; right: 0; width: 24px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid #000; z-index: 5; }
+
+        /* جدار اللحظات */
+        .moments-feed { max-width: 600px; margin: 0 auto; padding: 15px; display: flex; flex-direction: column; gap: 20px; }
+        .moment-card { background: var(--glass); border: 1px solid rgba(255,255,255,0.05); border-radius: 35px; overflow: hidden; animation: slideUp 0.6s ease-out; position: relative; }
+        .moment-user { padding: 15px; display: flex; align-items: center; gap: 12px; }
+        .user-story-avatar { width: 48px; height: 48px; border-radius: 50%; padding: 2px; border: 2px solid var(--gold); cursor: pointer; }
+        .user-story-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .user-info b { font-size: 14px; color: var(--gold); display: block; }
+        .moment-content { padding: 0 15px 15px; font-size: 14px; line-height: 1.6; color: #eee; }
+        .moment-img { width: 100%; max-height: 450px; object-fit: cover; }
+
+        .fab-post { position: fixed; bottom: 30px; left: 30px; width: 60px; height: 60px; background: gold; color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 10px 30px rgba(255,215,0,0.3); z-index: 2000; cursor: pointer; }
+
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(15px); }
+        .post-box { background: #0d0d0d; border: 2px solid var(--gold); border-radius: 40px; width: 100%; max-width: 450px; padding: 30px; text-align: center; max-height: 90vh; overflow-y: auto; }
+        
+        .yt-tabs { display: flex; background: #000; border-radius: 12px; margin-bottom: 15px; padding: 4px; }
+        .yt-tab { flex: 1; padding: 8px; border-radius: 10px; border: none; background: none; color: #666; font-weight: 900; font-size: 11px; cursor: pointer; }
+        .yt-tab.active { background: var(--yt-red); color: #fff; }
+
+        .yt-input { width: 100%; background: #000; border: 1.5px solid var(--yt-red); border-radius: 12px; padding: 12px; color: #fff; outline: none; text-align: center; margin-bottom: 15px; }
+        .yt-results { max-height: 300px; overflow-y: auto; display: grid; gap: 10px; }
+        .yt-item { display: flex; gap: 10px; background: #111; padding: 10px; border-radius: 12px; cursor: pointer; text-align: right; }
+        .yt-item img { width: 80px; height: 45px; border-radius: 5px; }
+        
+        #storyViewer { position: fixed; inset: 0; background: #000; z-index: 10000; display: none; align-items: center; justify-content: center; }
+        .story-img-view { width: 100%; height: 100%; object-fit: contain; }
+
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="moments-header">
+        <i class="fas fa-arrow-right" onclick="location.href='rooms.html'" style="cursor:pointer; color:gold;"></i>
+        <h1>ديوان اللحظات والقصص</h1>
+        <i class="fas fa-crown" style="color:gold;"></i>
+    </div>
+
+    <div class="stories-bar" id="storiesContainer">
+        <div id="myStoryItem" class="story-item">
+            <div class="story-circle" id="myStoryCircle">
+                <img id="myAv" src="">
+                <div class="add-story-btn" onclick="event.stopPropagation(); document.getElementById('storyFile').click();"><i class="fas fa-plus"></i></div>
+            </div>
+            <span class="story-name">قصتك</span>
+        </div>
+        <div id="otherStories" style="display:flex; gap:15px;"></div>
+    </div>
+
+    <div class="moments-feed" id="momentsWall"></div>
+
+    <input type="file" id="storyFile" hidden accept="image/*" onchange="uploadStory(this)">
+    <input type="file" id="postFile" hidden accept="image/*" onchange="previewImage(this)">
+
+    <div class="fab-post" onclick="openPostModal()"><i class="fas fa-pen-nib"></i></div>
+
+    <!-- نافذة نشر لحظة -->
+    <div id="postModal" class="modal" onclick="if(event.target==this) this.style.display='none'">
+        <div class="post-box">
+            <h3 style="color:gold;">تخليد لحظة جديدة</h3>
+            <textarea id="postText" rows="4" placeholder="ماذا يدور فـي خلدك؟"></textarea>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:15px;">
+                <button onclick="document.getElementById('postFile').click()" style="background:rgba(255,255,255,0.05); color:gold; border:1.5px dashed gold; padding:12px; border-radius:12px; cursor:pointer;"><i class="fas fa-image"></i> صورة</button>
+                <button onclick="openYTModal()" style="background:rgba(255,0,0,0.1); color:#ff4757; border:1.5px dashed #ff4757; padding:12px; border-radius:12px; cursor:pointer;"><i class="fab fa-youtube"></i> يوتيوب</button>
+            </div>
+
+            <button onclick="publishMoment()" style="width:100%; padding:15px; background:gold; border:none; border-radius:15px; font-weight:900; cursor:pointer; color:#000;">نشر فـي الديوان ✨</button>
+        </div>
+    </div>
+
+    <!-- نافذة بحث ورابط يوتيوب الخارقة بجدارة -->
+    <div id="ytModal" class="modal" onclick="if(event.target==this) this.style.display='none'">
+        <div class="post-box" style="max-width: 500px;">
+            <div class="yt-tabs">
+                <button class="yt-tab active" id="btnTabSearch" onclick="switchYTTab('search')">بحث</button>
+                <button class="yt-tab" id="btnTabLink" onclick="switchYTTab('link')">رابط مباشر</button>
+            </div>
+            
+            <div id="ytSearchSection">
+                <input type="text" id="ytSearchInput" class="yt-input" placeholder="اسم المقطع..." onkeypress="if(event.key==='Enter') searchYT()">
+                <button onclick="searchYT()" class="yt-tab active" style="width:100%; margin-bottom:15px;">اختراق الأثير واستدعاء النتائج</button>
+                <div class="yt-results" id="ytResults"></div>
+            </div>
+
+            <div id="ytLinkSection" style="display:none;">
+                <input type="text" id="ytLinkInput" class="yt-input" placeholder="انسخ رابط المقطع هنا..." oninput="previewYTLink(this.value)">
+                <div id="ytLinkPreview"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="storyViewer" onclick="closeStory()"><img id="storyImgView" class="story-img-view" src=""></div>
+
+    <script>
+        let userData = {}, allStories = {}, tempImg = null, selectedYTId = null;
+        const SEARCH_PORTALS = ["https://pipedapi.kavin.rocks/search", "https://inv.tux.rs/api/v1/search", "https://vid.puffyan.us/api/v1/search"];
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref('users/' + user.uid).on('value', snap => { userData = snap.val() || {}; document.getElementById('myAv').src = window.fixAvatar(userData.avatar); });
+                listenForStories();
+            } else { location.href = 'login.html'; }
+        });
+
+        function openPostModal() { document.getElementById('postModal').style.display = 'flex'; }
+        function openYTModal() { document.getElementById('ytModal').style.display = 'flex'; }
+
+        function switchYTTab(mode) {
+            document.getElementById('btnTabSearch').classList.toggle('active', mode === 'search');
+            document.getElementById('btnTabLink').classList.toggle('active', mode === 'link');
+            document.getElementById('ytSearchSection').style.display = mode === 'search' ? 'block' : 'none';
+            document.getElementById('ytLinkSection').style.display = mode === 'link' ? 'block' : 'none';
+        }
+
+        async function searchYT() {
+            const query = document.getElementById('ytSearchInput').value.trim();
+            if(!query) return;
+            const list = document.getElementById('ytResults');
+            list.innerHTML = '<p style="color:gold;">جاري اختراق الحجب...</p>';
+            
+            let found = false;
+            for(let url of SEARCH_PORTALS) {
+                if(found) break;
+                try {
+                    const res = await fetch(`${url}?q=${encodeURIComponent(query)}&filter=videos`);
+                    const data = await res.json();
+                    const items = data.items || data;
+                    if(items && items.length > 0) {
+                        renderYTResults(items); found = true;
+                    }
+                } catch(e) { console.log("بوابة مغلقة..."); }
+            }
+            if(!found) list.innerHTML = '<p style="color:red;">تعذر الاتصال.. استخدم الرابط المباشر يا ملك.</p>';
+        }
+
+        function renderYTResults(items) {
+            const list = document.getElementById('ytResults'); list.innerHTML = '';
+            items.forEach(v => {
+                const id = v.videoId || (v.url ? v.url.split('=')[1] : null);
+                if(!id) return;
+                const div = document.createElement('div'); div.className = 'yt-item';
+                div.onclick = () => { selectedYTId = id; tempImg = v.thumbnail || `https://img.youtube.com/vi/${id}/mqdefault.jpg`; document.getElementById('ytModal').style.display = 'none'; alert("تم اختيار المقطع! ✅"); };
+                div.innerHTML = `<img src="${v.thumbnail || `https://img.youtube.com/vi/${id}/mqdefault.jpg`}"><b>${v.title}</b>`;
+                list.appendChild(div);
+            });
+        }
+
+        function previewYTLink(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            const id = (match && match[2].length === 11) ? match[2] : null;
+            if(id) {
+                selectedYTId = id; tempImg = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+                document.getElementById('ytLinkPreview').innerHTML = `<img src="${tempImg}" style="width:100%; border-radius:15px; margin-top:10px; border:2px solid gold;"><p style="color:gold; font-size:11px; margin-top:5px;">تم الرصد! اضغط "نشر" فـي النافذة السابقة.</p>`;
+            }
+        }
+
+        async function publishMoment() {
+            const text = document.getElementById('postText').value.trim();
+            if (!text && !tempImg) return;
+            await db.ref('moments').push().set({ uid: firebase.auth().currentUser.uid, username: userData.username, avatar: userData.avatar, text: text, image: tempImg, ytId: selectedYTId, timestamp: firebase.database.ServerValue.TIMESTAMP, likes: 0 });
+            document.getElementById('postModal').style.display = 'none';
+            document.getElementById('postText').value = ''; tempImg = null; selectedYTId = null;
+        }
+
+        function listenForMoments() {
+            db.ref('moments').limitToLast(50).on('value', snap => {
+                const wall = document.getElementById('momentsWall'); wall.innerHTML = '';
+                const items = []; snap.forEach(c => items.push({id: c.key, ...c.val()}));
+                items.reverse().forEach(m => {
+                    const hasStory = allStories[m.uid];
+                    const playBtn = m.ytId ? `<div onclick="window.open('https://www.youtube.com/watch?v=${m.ytId}')" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.3); font-size:40px; color:white; cursor:pointer;"><i class="fab fa-youtube"></i></div>` : '';
+                    wall.innerHTML += `<div class="moment-card"><div class="moment-user"><div class="user-story-avatar" onclick="${hasStory ? `viewStory(allStories['${m.uid}'])` : ''}"><img src="${hasStory ? hasStory.image : window.fixAvatar(m.avatar)}"></div><div class="user-info"><b>${m.username}</b><small>${new Date(m.timestamp).toLocaleString('ar-EG')}</small></div></div><div class="moment-content">${m.text}</div><div style="position:relative;">${m.image ? `<img src="${m.image}" class="moment-img">` : ''}${playBtn}</div></div>`;
+                });
+            });
+        }
+
+        function listenForStories() {
+            db.ref('stories').on('value', snap => {
+                allStories = snap.val() || {}; const other = document.getElementById('otherStories'); const myCircle = document.getElementById('myStoryCircle');
+                other.innerHTML = ''; myCircle.classList.remove('has-story');
+                snap.forEach(c => {
+                    const s = c.val(); if(c.key === firebase.auth().currentUser.uid) myCircle.classList.add('has-story');
+                    else { const div = document.createElement('div'); div.className = 'story-item'; div.onclick = () => viewStory(s); div.innerHTML = `<div class="story-circle has-story"><img src="${window.fixAvatar(s.avatar)}"></div><span class="story-name">${s.username}</span>`; other.appendChild(div); }
+                });
+                listenForMoments();
+            });
+        }
+
+        function viewStory(s) { document.getElementById('storyImgView').src = s.image; document.getElementById('storyViewer').style.display = 'flex'; }
+        function closeStory() { document.getElementById('storyViewer').style.display = 'none'; }
+        window.fixAvatar = function(u) { return (!u || u.length < 10) ? "https://ui-avatars.com/api/?background=random&color=fff&name=User" : u; };
+    </script>
+</body>
+</html>

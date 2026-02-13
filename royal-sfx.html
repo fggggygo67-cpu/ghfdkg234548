@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان الأصداء الملكية - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050105; --neon: #00f3ff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%);
+            display: flex; flex-direction: column; align-items: center; padding-bottom: 50px;
+        }
+
+        .header { padding: 60px 20px 40px; text-align: center; border-bottom: 2px solid var(--gold); background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent); width: 100%; margin-bottom: 30px; }
+        .header h1 { font-size: 32px; font-weight: 900; color: var(--gold); text-shadow: 0 0 30px gold; }
+
+        .sfx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 20px; padding: 20px; max-width: 1000px; width: 100%; }
+        
+        .sfx-card { 
+            background: rgba(255,255,255,0.02); border: 1.5px solid rgba(255,215,0,0.1); 
+            border-radius: 30px; padding: 25px 10px; text-align: center; 
+            cursor: pointer; transition: 0.4s; position: relative; overflow: hidden;
+            backdrop-filter: blur(15px);
+        }
+        .sfx-card:hover { transform: translateY(-10px) scale(1.05); border-color: var(--neon); box-shadow: 0 0 30px var(--neon); }
+        
+        .sfx-icon { font-size: 40px; color: var(--gold); margin-bottom: 15px; filter: drop-shadow(0 0 10px gold); }
+        .sfx-name { font-size: 14px; font-weight: 900; display: block; color: #fff; }
+        .sfx-price { font-size: 10px; color: #666; margin-top: 8px; display: block; }
+
+        /* أنميشن موجات الصوت */
+        .wave-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 5px; background: var(--neon); transform: scaleX(0); transition: 0.3s; }
+        .sfx-card:active .wave-bar { transform: scaleX(1); }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 3px solid #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>ديوان الأصداء الملكية</h1>
+        <p style="color:#aaa;">أطلق صـداك لـيسمعه كـل من فـي المملكة 🔊✨</p>
+    </div>
+
+    <div class="sfx-grid" id="sfxGrid">
+        <!-- أصوات السيادة -->
+        <div class="sfx-card" onclick="broadcastSFX('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3', 'سلام ملكي')">
+            <i class="fas fa-trumpet sfx-icon"></i>
+            <span class="sfx-name">سلام ملكي</span>
+            <span class="sfx-price">50 ياقوتة 💎</span>
+            <div class="wave-bar"></div>
+        </div>
+
+        <div class="sfx-card" onclick="broadcastSFX('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3', 'طبول الحرب')">
+            <i class="fas fa-drum sfx-icon"></i>
+            <span class="sfx-name">طبول الحرب</span>
+            <span class="sfx-price">50 ياقوتة 💎</span>
+            <div class="wave-bar"></div>
+        </div>
+
+        <div class="sfx-card" onclick="broadcastSFX('https://assets.mixkit.co/active_storage/sfx/2997/2997-preview.mp3', 'زئير القوة')">
+            <i class="fas fa-cat sfx-icon"></i>
+            <span class="sfx-name">زئير القوة</span>
+            <span class="sfx-price">50 ياقوتة 💎</span>
+            <div class="wave-bar"></div>
+        </div>
+
+        <div class="sfx-card" onclick="broadcastSFX('https://www.soundjay.com/buttons/beep-01a.mp3', 'تنبيه عاجل')">
+            <i class="fas fa-bell sfx-icon"></i>
+            <span class="sfx-name">تنبيه عاجل</span>
+            <span class="sfx-price">50 ياقوتة 💎</span>
+            <div class="wave-bar"></div>
+        </div>
+    </div>
+
+    <a href="koml.html" id="backLink" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        const roomId = new URLSearchParams(window.location.search).get('roomId') || 'general';
+        document.getElementById('backLink').href = `koml.html?roomId=${roomId}`;
+
+        let userData = {};
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref(`users/${user.uid}`).on('value', snap => { userData = snap.val() || {}; });
+            } else { location.href = 'login.html'; }
+        });
+
+        async function broadcastSFX(url, name) {
+            if (userData.points < 50) return alert("يا ملك، ياقوتك لا يكفي لـبث هذا الصدى!");
+
+            if(confirm(`هل تود إطلاق [ ${name} ] لـيسمعه الجميع فـي الغرفة؟`)) {
+                const uid = firebase.auth().currentUser.uid;
+                
+                // 1. خصم النقاط بجدارة
+                await db.ref(`users/${uid}/points`).transaction(p => (p || 0) - 50);
+
+                // 2. بث الإشارة الصوتية للغرفة بجدارة
+                db.ref(`roomSFX/${roomId}`).set({
+                    url: url,
+                    sender: userData.username,
+                    timestamp: firebase.database.ServerValue.TIMESTAMP
+                });
+
+                alert("تم إطلاق الصدى الملكي فـي أرجاء الغرفة! 🔊✨");
+            }
+        }
+    </script>
+</body>
+</html>

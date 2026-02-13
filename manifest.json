@@ -1,0 +1,15 @@
+{
+  "name": "مملكة ابن هادي",
+  "short_name": "المملكة",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#FFD700",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/610/610120.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

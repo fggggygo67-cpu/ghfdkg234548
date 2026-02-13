@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان السطوة المادية - مركز الـقيادة والـتحكم</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050505; --neon: #00f3ff; --glass: rgba(255, 255, 255, 0.02); --term: #080808; --red: #ff4757; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background-color: var(--bg); color: #fff; min-height: 100vh; background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%); overflow-x: hidden; padding-bottom: 50px; }
+
+        #authGuard { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; align-items: center; justify-content: center; transition: 0.5s; }
+        .guard-box { text-align: center; padding: 40px; border: 2px solid var(--gold); border-radius: 40px; background: #0d0d0d; box-shadow: 0 0 50px gold; }
+        .pin-field { background: transparent; border: 2px solid var(--gold); border-radius: 50px; padding: 15px; color: gold; text-align: center; font-size: 24px; font-weight: 900; letter-spacing: 10px; outline: none; width: 200px; margin-top: 20px; transition: 0.3s; }
+        .pin-field:focus { box-shadow: 0 0 30px gold; }
+
+        .header { padding: 40px 20px; text-align: center; border-bottom: 2px solid var(--gold); background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent); }
+        .header h1 { font-family: 'Amiri', serif; font-size: 32px; color: var(--gold); text-shadow: 0 0 20px gold; }
+
+        .control-vault { max-width: 1500px; margin: 0 auto; padding: 25px; display: grid; grid-template-columns: 320px 1fr; gap: 20px; visibility: hidden; opacity: 0; transition: 1s; }
+
+        .engines-panel { background: var(--glass); border: 1.5px solid rgba(255,215,0,0.1); border-radius: 35px; padding: 20px; height: 850px; overflow-y: auto; scrollbar-width: none; }
+        .engines-panel h3 { color: var(--gold); margin-bottom: 20px; font-size: 16px; text-align: center; border-bottom: 1px solid #222; padding-bottom: 10px; }
+        .engine-item { background: rgba(0,0,0,0.5); border: 1px solid #222; border-radius: 15px; padding: 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.3s; border-right: 3px solid transparent; }
+        .engine-item:hover { border-right-color: var(--neon); background: rgba(0, 243, 255, 0.05); transform: translateX(-5px); }
+        .engine-item i { color: var(--gold); font-size: 16px; width: 20px; text-align: center; }
+        .engine-item span { font-size: 11px; font-weight: 900; }
+
+        .view-sanctum { display: flex; flex-direction: column; gap: 20px; }
+        .terminal-box { 
+            background: var(--term); border: 1px solid #222; border-radius: 20px; 
+            height: 350px; padding: 20px; font-family: 'Courier New', monospace; 
+            font-size: 11px; color: #2ed573; overflow-y: auto; box-shadow: inset 0 0 30px #000;
+            line-height: 1.6;
+        }
+        .terminal-line { margin-bottom: 4px; opacity: 0; animation: lineIn 0.2s forwards; }
+        @keyframes lineIn { from { transform: translateX(-10px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .u-card { background: #000; border: 1px solid #222; padding: 15px; border-radius: 15px; transition: 0.3s; cursor: pointer; text-align: center; }
+        .u-card:hover { border-color: var(--gold); transform: translateY(-5px); }
+        .u-card img { width: 50px; height: 50px; border-radius: 50%; border: 1px solid gold; margin-bottom: 10px; object-fit: cover; }
+        .u-card b { color: #fff; font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .back-nav { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; z-index: 1000; border: 2px solid #fff; }
+    </style>
+</head>
+<body>
+
+    <div id="authGuard">
+        <div class="guard-box">
+            <i class="fas fa-satellite-dish" style="font-size:60px; color:gold; margin-bottom:20px;"></i>
+            <h2 style="color:gold;">مركز الـقيادة</h2>
+            <input type="password" id="masterKey" class="pin-field" placeholder="****" oninput="checkSovereignPin(this.value)">
+            <p style="color:#555; margin-top:20px; font-size:11px;">ادخل شيفرة الـسيطرة لـتفعيل الـتحكم عـن بـعد</p>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>ديوان السطوة والـتحكم عـن بـعد</h1>
+        <p style="color:#888;">الـسيطرة المطلقة عـلى رعايا المملكة داخـل الـتطبيق ⚖️🎮</p>
+    </div>
+
+    <div class="control-vault" id="mainVault">
+        <div class="engines-panel">
+            <h3><i class="fas fa-microchip"></i> أوامر السطوة (Remote)</h3>
+            <div class="engine-item" onclick="sendRemoteCommand('shutdown')" style="background:rgba(255,71,87,0.1); border-color:#ff4757;"><i class="fas fa-power-off" style="color:#ff4757;"></i><span>إطـفاء أجهزة الـرعايا 🌑</span></div>
+            <div class="engine-item" onclick="sendRemoteCommand('poweron')" style="background:rgba(46,213,115,0.1); border-color:#2ed573;"><i class="fas fa-bolt-lightning" style="color:#2ed573;"></i><span>إعادة تشغيل الأجهزة ⚡</span></div>
+            <hr style="border:0; border-top:1px solid #222; margin:10px 0;">
+            <div class="engine-item" onclick="sendRemoteCommand('freeze')"><i class="fas fa-snowflake"></i><span>تـجميد الـشاشة لـلمتصلين</span></div>
+            <div class="engine-item" onclick="sendRemoteCommand('redirect')"><i class="fas fa-route"></i><span>إعادة تـوجيه قـسرية</span></div>
+            <div class="engine-item" onclick="sendRemoteCommand('logout')"><i class="fas fa-right-from-bracket"></i><span>طرد تـلقائـي شـامل</span></div>
+            <div class="engine-item" onclick="sendRemoteCommand('wipe')"><i class="fas fa-broom"></i><span>تـطهير الـهوية الـرقمية</span></div>
+            <div class="engine-item" onclick="refreshUserList()"><i class="fas fa-users-rays" style="color:var(--neon);"></i><span>رادار الـرعايا الـنشط</span></div>
+        </div>
+
+        <div class="view-sanctum">
+            <div class="terminal-box" id="terminal">
+                <div class="terminal-line">[SYSTEM] بـانتظار أوامر الـسيطرة الإمبراطورية...</div>
+            </div>
+
+            <div class="explorer-vault">
+                <h4 style="color:gold; font-size:13px; margin-bottom:15px;"><i class="fas fa-users"></i> الـرعايا الـمستهدفون بـالتحكم</h4>
+                <div class="info-grid" id="userGrid">
+                    <p style="color:#222; text-align:center; width:100%; grid-column: 1/-1; margin-top:50px;">يـجب تـفعيل الـرادار لـجلب الـأهداف...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="koml.html" class="back-nav"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        const MASTER_PIN = "12345";
+        window.fixAvatar = (u) => (!u || u.length < 10) ? "https://ui-avatars.com/api/?background=random&color=fff&name=User" : u;
+
+        window.checkSovereignPin = function(val) {
+            if (val === MASTER_PIN) {
+                new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+                document.getElementById('authGuard').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('authGuard').style.display = 'none';
+                    const v = document.getElementById('mainVault');
+                    v.style.visibility = 'visible'; v.style.opacity = '1';
+                    logToTerminal("تـم تـفعيل بـروتوكول الـسيطرة عـن بـعد. كافة الأجهزة تـحت الـرقابة.", "cmd");
+                }, 500);
+            }
+        };
+
+        window.logToTerminal = function(text, type = "info") {
+            const term = document.getElementById('terminal');
+            if(!term) return;
+            const line = document.createElement('div');
+            line.className = `terminal-line ${type === 'err' ? 'term-err' : (type === 'cmd' ? 'term-cmd' : '')}`;
+            line.innerHTML = `<span>[${new Date().toLocaleTimeString()}]</span> ${text}`;
+            term.appendChild(line);
+            term.scrollTop = term.scrollHeight;
+        };
+
+        async function refreshUserList() {
+            logToTerminal("جاري استجواب خادم الـرعايا...", "info");
+            db.ref('users').once('value').then(snap => {
+                const grid = document.getElementById('userGrid');
+                grid.innerHTML = '';
+                snap.forEach(child => {
+                    const u = child.val();
+                    const card = document.createElement('div');
+                    card.className = 'u-card';
+                    card.onclick = () => logToTerminal(`تـم تـحديد الـرعية: ${u.username} لـلـسيطرة.`, "warn");
+                    card.innerHTML = `<img src="${window.fixAvatar(u.avatar)}"><b>${u.username}</b><small>UID: ${child.key.substring(0,8)}..</small>`;
+                    grid.appendChild(card);
+                });
+                logToTerminal("تـم حـصد قائمة الأهداف بـنجاح.", "success");
+            });
+        }
+
+        async function sendRemoteCommand(cmd) {
+            logToTerminal(`إرسال أمر [ ${cmd.toUpperCase()} ] لـكافة الأجهزة الـنـشطة...`, "cmd");
+            await db.ref('globalCommands').set({ type: cmd, timestamp: firebase.database.ServerValue.TIMESTAMP });
+            logToTerminal(`[SUCCESS] تـم تـنفيذ الـأمر بـماء الذهب عـلى كافة الرعايا.`, "success");
+        }
+
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+    </script>
+</body>
+</html>

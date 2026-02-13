@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إمبراطورية التيك توك - منظومة السيادة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --tt-pink: #EE1D52; --tt-cyan: #69C9D0; --bg: #000; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { background-color: #000; height: 100vh; overflow: hidden; color: #fff; }
+
+        /* حاوية الفيد العمودي الاحترافي بجدارة */
+        #videoContainer {
+            height: 100vh;
+            width: 100%;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scrollbar-width: none;
+            position: relative;
+            z-index: 5;
+            display: none; /* يظهر فقط لـأصحاب العضويات */
+        }
+        #videoContainer::-webkit-scrollbar { display: none; }
+
+        .video-snap {
+            height: 100vh;
+            width: 100%;
+            scroll-snap-align: start;
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        video { width: 100%; height: 100%; object-fit: contain; }
+
+        /* واجهة السيطرة الملكية */
+        .side-actions {
+            position: absolute; right: 15px; bottom: 150px;
+            display: flex; flex-direction: column; gap: 25px; z-index: 100;
+        }
+        .btn-circle {
+            width: 55px; height: 55px;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(15px);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; color: #fff; cursor: pointer;
+            border: 1.5px solid rgba(255,215,0,0.3); transition: 0.3s;
+        }
+        .btn-circle i.fa-broadcast-tower { color: var(--tt-cyan); }
+
+        .info-panel {
+            position: absolute; bottom: 40px; left: 20px; right: 85px;
+            z-index: 100; text-align: right; pointer-events: none;
+        }
+        .v-user { font-size: 18px; font-weight: 900; color: #fff; text-shadow: 0 2px 10px #000; margin-bottom: 8px; }
+        .v-desc { font-size: 13px; color: #eee; text-shadow: 0 1px 5px #000; line-height: 1.5; opacity: 0.9; }
+
+        /* شريط البحث الماسي المخترق */
+        .search-vault {
+            position: fixed; top: 0; width: 100%; padding: 20px; z-index: 1000;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+            display: flex; gap: 10px; transition: 0.5s;
+            display: none;
+        }
+        .search-vault.hidden { transform: translateY(-100%); }
+
+        .in-search {
+            flex: 1; background: rgba(255,255,255,0.1); backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255,215,0,0.4); border-radius: 30px;
+            padding: 12px 25px; color: #fff; font-size: 15px; outline: none; text-align: center;
+        }
+        .btn-fire { width: 50px; height: 50px; background: var(--gold); color: #000; border: none; border-radius: 50%; font-size: 20px; cursor: pointer; }
+
+        #matrixLoader {
+            position: fixed; inset: 0; background: #000; z-index: 10000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .spin-gold { width: 45px; height: 45px; border: 3px solid rgba(255,215,0,0.1); border-top: 3px solid var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* واجهة القفل السيادي */
+        #lockScreen {
+            position: fixed; inset: 0; background: #000; z-index: 20000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 30px; background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%);
+        }
+        .lock-icon { font-size: 70px; color: var(--gold); margin-bottom: 25px; filter: drop-shadow(0 0 20px gold); }
+        .btn-upgrade { padding: 18px 50px; background: var(--gold); color: #000; border: none; border-radius: 50px; font-weight: 900; font-size: 18px; cursor: pointer; margin-top: 30px; box-shadow: 0 10px 30px rgba(255,215,0,0.3); }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة الـقفل لـغير الأعضاء الـذهبيين -->
+    <div id="lockScreen">
+        <i class="fas fa-lock lock-icon"></i>
+        <h1 style="color:gold; font-size:28px;">ديوان التيك توك الملكي</h1>
+        <p style="color:#888; margin-top:15px; line-height:1.6;">عذراً يا رعية الملك.. هذا الـديوان مخصص لـأصحاب العضوية <b style="color:#fff;">[ الذهبية ]</b> فـما فوق.<br>ارتقِ بـمقامك لـتفتح بوابات الأثير!</p>
+        <button class="btn-upgrade" onclick="location.href='memberships.html'">ارتقِ بـعضويتك الآن 👑</button>
+        <a href="koml.html" style="margin-top:25px; color:#444; text-decoration:none; font-weight:900;">العودة لـلدردشة</a>
+    </div>
+
+    <div id="matrixLoader">
+        <div class="spin-gold"></div>
+        <p style="color:gold; margin-top:20px; font-weight:900; letter-spacing:2px;">جاري فحص رتبة السيادة...</p>
+    </div>
+
+    <a href="koml.html" style="position:fixed; top:22px; left:20px; width:45px; height:45px; background:rgba(0,0,0,0.5); border:1px solid var(--gold); border-radius:50%; display:flex; align-items:center; justify-content:center; color:gold; z-index:1100; text-decoration:none;"><i class="fas fa-arrow-right"></i></a>
+
+    <div class="search-vault" id="searchBox">
+        <input type="text" id="targetInput" class="in-search" placeholder="ابحث فـي الأرشيف الـعالمي..." onkeypress="if(event.key==='Enter') executeSearch()">
+        <button class="btn-fire" onclick="executeSearch()"><i class="fas fa-bolt"></i></button>
+    </div>
+
+    <div id="videoContainer"></div>
+
+    <script>
+        const roomId = new URLSearchParams(window.location.search).get('roomId') || 'general';
+        const container = document.getElementById('videoContainer');
+        const searchBox = document.getElementById('searchBox');
+        const PROXY = "https://api.allorigins.win/get?url=";
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                // فحص الرتبة فوراً مـن قاعدة البيانات بجدارة
+                db.ref(`users/${user.uid}`).on('value', snap => {
+                    const userData = snap.val() || {};
+                    const userRank = userData.rank || 'رعية';
+                    const rankWeights = { 'رعية': 0, 'الذهبية': 1, 'النخبة': 2, 'الإمبراطورية': 3 };
+
+                    if (rankWeights[userRank] >= 1) {
+                        document.getElementById('lockScreen').style.display = 'none';
+                        document.getElementById('videoContainer').style.display = 'block';
+                        document.getElementById('searchBox').style.display = 'flex';
+                        if(container.innerHTML === "") igniteSovereignMatrix();
+                    } else {
+                        document.getElementById('matrixLoader').style.display = 'none';
+                        document.getElementById('lockScreen').style.display = 'flex';
+                    }
+                });
+            } else { location.href = 'login.html'; }
+        });
+
+        async function igniteSovereignMatrix() {
+            const ENGINES = [
+                "https://www.tikwm.com/api/feed/list?region=SA&count=20",
+                "https://www.tikwm.com/api/feed/list?region=IQ&count=20",
+                "https://www.tikwm.com/api/feed/list?region=EG&count=20",
+                "https://www.tikwm.com/api/feed/trending?count=20"
+            ];
+
+            let loadedSuccessfully = false;
+            const promises = ENGINES.map(async (url) => {
+                try {
+                    const response = await fetch(PROXY + encodeURIComponent(url));
+                    const proxyData = await response.json();
+                    const data = JSON.parse(proxyData.contents);
+                    if (data.data && data.data.length > 0) {
+                        renderFeed(data.data);
+                        loadedSuccessfully = true;
+                    }
+                } catch (e) {}
+            });
+
+            await Promise.all(promises);
+            document.getElementById('matrixLoader').style.display = 'none';
+        }
+
+        async function executeSearch() {
+            const query = document.getElementById('targetInput').value.trim();
+            if (!query) return;
+            document.getElementById('matrixLoader').style.display = 'flex';
+            container.innerHTML = '';
+
+            try {
+                const url = `https://www.tikwm.com/api/feed/search?keywords=${encodeURIComponent(query)}`;
+                const response = await fetch(PROXY + encodeURIComponent(url));
+                const proxyData = await response.json();
+                const data = JSON.parse(proxyData.contents);
+                if (data.data && data.data.videos) renderFeed(data.data.videos);
+                else alert("لم نجد نتائج.");
+            } catch (e) { alert("خطأ فـي الاختراق!"); }
+            document.getElementById('matrixLoader').style.display = 'none';
+        }
+
+        function renderFeed(videos) {
+            videos.forEach(v => {
+                const playUrl = v.play || v.wmplay;
+                if(!playUrl) return;
+                const videoHtml = `
+                    <div class="video-snap">
+                        <video loop playsinline preload="none" poster="${v.cover}">
+                            <source src="${playUrl}" type="video/mp4">
+                        </video>
+                        <div class="side-actions">
+                            <div class="btn-circle" onclick="shareToKingdom('${v.video_id}')"><i class="fas fa-broadcast-tower"></i></div>
+                        </div>
+                        <div class="info-panel">
+                            <div class="v-user">@${v.author?.nickname || 'Unknown'}</div>
+                            <div class="v-desc">${v.title || 'مقطع مـن ديوان التيك توك'}</div>
+                        </div>
+                    </div>`;
+                container.insertAdjacentHTML('beforeend', videoHtml);
+            });
+            setupObserver();
+        }
+
+        function setupObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const video = entry.target.querySelector('video');
+                    if (entry.isIntersecting) video.play().catch(()=>{});
+                    else video.pause();
+                });
+            }, { threshold: 0.7 });
+            document.querySelectorAll('.video-snap').forEach(snap => observer.observe(snap));
+        }
+
+        function shareToKingdom(id) {
+            if(confirm(`بث هذا المقطع لـرعايا المملكة؟`)) {
+                db.ref(`messages/${roomId}`).push({
+                    senderId: firebase.auth().currentUser.uid,
+                    senderName: "عضو",
+                    content: `🎵 **بث تيك توك ملكي:**\nhttps://www.tiktok.com/@user/video/${id}`,
+                    timestamp: firebase.database.ServerValue.TIMESTAMP
+                }).then(() => alert("تـم الـبث! 🚀"));
+            }
+        }
+
+        let lastScroll = 0;
+        container.addEventListener('scroll', () => {
+            if (container.scrollTop > lastScroll && container.scrollTop > 50) searchBox.classList.add('hidden');
+            else searchBox.classList.remove('hidden');
+            lastScroll = container.scrollTop;
+        });
+    </script>
+</body>
+</html>

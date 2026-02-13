@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان مقياس الحب - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --ruby: #ff4757; --bg: #050105; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a0505 0%, #000 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            overflow: hidden; padding: 20px; position: relative;
+        }
+
+        /* أنميشن القلوب الطائرة بجدارة */
+        .floating-hearts { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+        .f-heart { position: absolute; color: rgba(255, 71, 87, 0.2); animation: floatUp var(--d) linear infinite; font-size: var(--s); left: var(--l); bottom: -50px; }
+        @keyframes floatUp { to { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
+
+        /* حاوية المقياس الزجاجية المطورة */
+        .love-card { 
+            width: 100%; max-width: 440px; 
+            background: rgba(255, 255, 255, 0.03); 
+            backdrop-filter: blur(25px); 
+            border: 1.5px solid rgba(255, 71, 87, 0.3); 
+            border-radius: 60px; padding: 50px 30px; 
+            text-align: center; box-shadow: 0 40px 100px rgba(0,0,0,0.8), inset 0 0 30px rgba(255, 71, 87, 0.05);
+            position: relative; z-index: 10;
+            animation: cardEntrance 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes cardEntrance { from { opacity: 0; transform: scale(0.8) translateY(50px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .heart-main { font-size: 90px; color: var(--ruby); filter: drop-shadow(0 0 25px var(--ruby)); margin-bottom: 35px; animation: heartbeat 1.5s infinite; }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 15px var(--ruby)); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 40px var(--ruby)); } }
+
+        .input-box { width: 100%; padding: 18px; background: rgba(0,0,0,0.4); border: 1.5px solid rgba(255,215,0,0.2); border-radius: 25px; color: #fff; text-align: center; font-size: 17px; font-weight: 700; outline: none; transition: 0.4s; margin-bottom: 25px; }
+        .input-box:focus { border-color: var(--ruby); background: rgba(255,255,255,0.05); box-shadow: 0 0 20px rgba(255,71,87,0.2); }
+
+        .btn-royal { width: 100%; padding: 20px; background: linear-gradient(135deg, #800, var(--ruby)); color: #fff; border: none; border-radius: 25px; font-weight: 900; font-size: 19px; cursor: pointer; transition: 0.4s; box-shadow: 0 15px 35px rgba(255,71,87,0.3); }
+        .btn-royal:hover { transform: translateY(-5px); filter: brightness(1.2); box-shadow: 0 20px 50px rgba(255,71,87,0.5); }
+
+        /* دائرة النتيجة المشعة */
+        #resultZone { display: none; padding: 20px 0; }
+        .result-circle { 
+            width: 180px; height: 180px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.05);
+            margin: 0 auto 30px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; background: rgba(0,0,0,0.3); box-shadow: 0 0 40px rgba(255,71,87,0.1);
+        }
+        .result-circle::before { content: ''; position: absolute; inset: -10px; border-radius: 50%; border: 2px solid var(--gold); opacity: 0.3; animation: spin 10s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .percent-num { font-size: 55px; font-weight: 900; color: var(--gold); text-shadow: 0 0 20px var(--gold); line-height: 1; }
+        .status-txt { font-size: 18px; font-weight: 900; color: #fff; margin-top: 15px; letter-spacing: 1px; text-shadow: 0 2px 10px #000; }
+
+        .back-nav { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--ruby); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; z-index: 1000; box-shadow: 0 15px 35px rgba(0,0,0,0.6); border: 3px solid #fff; }
+
+        #loadingUI { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        .scan-line { width: 200px; height: 2px; background: var(--ruby); box-shadow: 0 0 20px var(--ruby); position: absolute; animation: scan 2s infinite; }
+        @keyframes scan { 0%, 100% { top: 30%; opacity: 0; } 50% { top: 70%; opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="floating-hearts" id="heartContainer"></div>
+
+    <div id="loadingUI">
+        <div class="scan-line"></div>
+        <i class="fas fa-heart-pulse heart-main"></i>
+        <p style="color:gold; font-weight:900; letter-spacing:3px; margin-top:20px;">جاري فحص التوافق الملكي...</p>
+    </div>
+
+    <div class="love-card">
+        <i class="fas fa-heart heart-main"></i>
+        <h1 style="color:var(--gold); font-size:30px; margin-bottom:40px; font-weight:900; text-shadow: 0 0 15px rgba(255,215,0,0.3);">ديوان مـقياس الـعشق</h1>
+
+        <div id="inputZone">
+            <input type="text" id="name1" class="input-box" placeholder="اسم الـطرف الأول">
+            <input type="text" id="name2" class="input-box" placeholder="اسم الـطرف الثاني">
+            <button class="btn-royal" onclick="processLove()">كشف نـبض الـوفاء ❤️</button>
+        </div>
+
+        <div id="resultZone">
+            <div class="result-circle">
+                <div class="percent-num" id="displayPercent">0%</div>
+            </div>
+            <div class="status-txt" id="displayMsg">...</div>
+            <button class="btn-royal" onclick="location.reload()" style="background:transparent; border:2px solid gold; margin-top:40px; font-size:15px;">قـياس جـديد 🔄</button>
+        </div>
+    </div>
+
+    <a href="koml.html" class="back-nav"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        // إنشاء قلوب عائمة لـزيادة الجمالية بجدارة
+        const container = document.getElementById('heartContainer');
+        for(let i=0; i<30; i++) {
+            const h = document.createElement('i');
+            h.className = 'fas fa-heart f-heart';
+            h.style.setProperty('--l', Math.random()*100 + 'vw');
+            h.style.setProperty('--d', (Math.random()*5 + 5) + 's');
+            h.style.setProperty('--s', (Math.random()*20 + 10) + 'px');
+            h.style.animationDelay = Math.random()*5 + 's';
+            container.appendChild(h);
+        }
+
+        async function processLove() {
+            const n1 = document.getElementById('name1').value.trim();
+            const n2 = document.getElementById('name2').value.trim();
+
+            if (!n1 || !n2) return alert("يا رعية الملك، يـرجى إدخال الاسمين لـلبدء!");
+
+            document.getElementById('loadingUI').style.display = 'flex';
+
+            setTimeout(() => {
+                document.getElementById('loadingUI').style.display = 'none';
+                document.getElementById('inputZone').style.display = 'none';
+                document.getElementById('resultZone').style.display = 'block';
+
+                // خوارزمية العشق الإمبراطورية
+                const combined = (n1 + n2).toLowerCase();
+                let score = 0;
+                for(let i=0; i<combined.length; i++) score += combined.charCodeAt(i);
+                
+                let target = (score % 41) + 60; // نسبة تـفاؤلية بـين 60% و 100%
+                if(n1 === n2) target = 100;
+
+                // أنميشن عداد الأرقام بجدارة
+                let current = 0;
+                const counter = setInterval(() => {
+                    current++;
+                    document.getElementById('displayPercent').textContent = current + "%";
+                    if(current >= target) {
+                        clearInterval(counter);
+                        showFinalResult(target);
+                    }
+                }, 20);
+
+                new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+            }, 3000);
+        }
+
+        function showFinalResult(percent) {
+            let msg = "";
+            if(percent >= 95) msg = "عـشق أبـدي.. سـيادة الـقلوب الـموحدة! 👑";
+            else if(percent >= 85) msg = "ولاء مـطلق.. ونـبض مـلكي لا يـنقطع ✨";
+            else if(percent >= 75) msg = "انـسجام فـاخر.. وقـصة تـليق بـالديوان ❤️";
+            else msg = "بـداية عـهد جـديد مـن الـمودة 🌹";
+
+            document.getElementById('displayMsg').textContent = msg;
+        }
+    </script>
+</body>
+</html>

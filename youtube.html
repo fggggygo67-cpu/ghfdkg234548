@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان اليوتيوب الملكي - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050105; --yt-red: #FF0000; --glass: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg); min-height: 100vh; overflow-x: hidden; color: #fff;
+            background: radial-gradient(circle at center, #1a0505 0%, #000 100%);
+        }
+
+        .header { 
+            padding: 50px 20px 30px; text-align: center; position: relative; z-index: 10;
+            background: linear-gradient(to bottom, rgba(255, 0, 0, 0.15), transparent);
+            border-bottom: 2px solid var(--yt-red);
+        }
+        .header h1 { font-size: 32px; font-weight: 900; color: var(--gold); text-shadow: 0 0 30px rgba(255, 0, 0, 0.5); }
+
+        .search-zone { width: 92%; max-width: 700px; margin: 30px auto; position: relative; z-index: 20; }
+        .search-wrapper { background: rgba(0,0,0,0.8); border: 2.5px solid var(--gold); border-radius: 35px; padding: 10px; display: flex; align-items: center; backdrop-filter: blur(20px); box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+        .search-input { flex: 1; background: transparent; border: none; padding: 15px 20px; color: #fff; font-size: 16px; font-weight: 700; outline: none; text-align: center; }
+        .btn-search { width: 55px; height: 55px; background: var(--yt-red); color: #fff; border: none; border-radius: 50%; font-size: 20px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; }
+
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; padding: 20px; max-width: 1400px; margin: 0 auto; position: relative; z-index: 5; }
+        .video-card { background: var(--glass); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 30px; overflow: hidden; transition: 0.5s; backdrop-filter: blur(20px); animation: fadeIn 0.5s; }
+        .video-card:hover { transform: translateY(-10px); border-color: var(--yt-red); }
+        .thumb-wrapper { position: relative; width: 100%; height: 160px; cursor: pointer; background: #000; }
+        .thumb-img { width: 100%; height: 100%; object-fit: cover; }
+        .play-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; font-size: 35px; color: #fff; opacity: 0; transition: 0.3s; }
+        .video-card:hover .play-overlay { opacity: 1; }
+        .video-info { padding: 15px; text-align: center; }
+        .video-title { font-size: 13px; font-weight: 900; color: #fff; margin-bottom: 15px; height: 36px; overflow: hidden; line-height: 1.4; }
+        .btn-share { width: 100%; padding: 12px; border-radius: 15px; border: none; background: linear-gradient(135deg, var(--gold), #b8860b); color: #000; font-weight: 900; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; }
+
+        #videoPlayer { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 5000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(15px); }
+        .player-content { width: 95%; max-width: 800px; aspect-ratio: 16/9; background: #000; border: 2px solid var(--gold); border-radius: 20px; overflow: hidden; position: relative; }
+        .close-player { position: absolute; top: 10px; left: 10px; color: #fff; font-size: 20px; cursor: pointer; z-index: 100; background: rgba(0,0,0,0.5); width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .recharge-btn { position: fixed; bottom: 30px; left: 30px; width: 60px; height: 60px; background: var(--yt-red); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(255,0,0,0.3); animation: pulseGlow 2s infinite; }
+
+        @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(255, 0, 0, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>إمبراطورية اليوتيوب الشاملة</h1>
+        <p>ابحث أو الصق رابطك.. جاري اختراق حجب الأثير عبر 12 محركاً 🚀✨</p>
+    </div>
+
+    <div class="search-zone">
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" class="search-input" placeholder="اسم المقطع أو رابط مباشر..." onkeypress="if(event.key==='Enter') searchUniversal()">
+            <button class="btn-search" onclick="searchUniversal()"><i class="fas fa-search"></i></button>
+        </div>
+    </div>
+
+    <div class="results-grid" id="resultsGrid">
+        <div style="grid-column: 1/-1; text-align: center; padding: 100px; color: #444;">
+            <i class="fab fa-youtube" style="font-size: 80px; margin-bottom: 20px; opacity: 0.2;"></i>
+            <h3>اليوتيوب بـين يديك.. ابحث وابث الآن بـقوة 12 محركاً</h3>
+        </div>
+    </div>
+
+    <div id="videoPlayer">
+        <div class="player-content">
+            <div class="close-player" onclick="closePlayer()"><i class="fas fa-times"></i></div>
+            <iframe id="mainIframe" width="100%" height="100%" frameborder="0" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <a href="recharge.html" class="recharge-btn" title="شحن الياقوت"><i class="fas fa-gem"></i></a>
+    <a href="rooms.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        let userData = {};
+        const roomId = new URLSearchParams(window.location.search).get('roomId') || 'general';
+
+        // مصفوفة الـ 12 محركاً (بوابات البحث العالمية) بجدارة
+        const PORTALS = [
+            { url: "https://pipedapi.kavin.rocks/search", type: "piped" },
+            { url: "https://vid.puffyan.us/api/v1/search", type: "invidious" },
+            { url: "https://inv.tux.rs/api/v1/search", type: "invidious" },
+            { url: "https://yewtu.be/api/v1/search", type: "invidious" },
+            { url: "https://pipedapi.rivo.pw/search", type: "piped" },
+            { url: "https://inv.vern.cc/api/v1/search", type: "invidious" },
+            { url: "https://pipedapi.tokyo.privacy.com.de/search", type: "piped" },
+            { url: "https://invidious.snopyta.org/api/v1/search", type: "invidious" },
+            { url: "https://pipedapi.moomoo.me/search", type: "piped" },
+            { url: "https://inv.riverside.rocks/api/v1/search", type: "invidious" },
+            { url: "https://pipedapi.synced.cloud/search", type: "piped" },
+            { url: "https://invidious.namazso.eu/api/v1/search", type: "invidious" }
+        ];
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) { db.ref(`users/${user.uid}`).on('value', snap => { userData = snap.val() || {}; }); }
+            else { location.href = 'login.html'; }
+        });
+
+        async function searchUniversal() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) return;
+
+            const vidId = extractId(query);
+            if(vidId) { displayDirectVideo(vidId); return; }
+
+            const grid = document.getElementById('resultsGrid');
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 100px; color: gold;"><i class="fas fa-cog fa-spin" style="font-size:40px;"></i><h3 style="margin-top:20px;">جاري تشغيل 12 محرك اختراق...</h3></div>';
+
+            const proxy = "https://api.allorigins.win/get?url=";
+            let found = false;
+
+            for (let portal of PORTALS) {
+                if (found) break;
+                try {
+                    const targetUrl = portal.type === 'piped' ? `${portal.url}?q=${encodeURIComponent(query)}&filter=videos` : `${portal.url}?q=${encodeURIComponent(query)}&filter=videos`;
+                    const response = await fetch(proxy + encodeURIComponent(targetUrl));
+                    if (!response.ok) continue;
+                    const proxyData = await response.json();
+                    const data = JSON.parse(proxyData.contents);
+                    const list = portal.type === 'piped' ? data.items : data;
+
+                    if (list && list.length > 0) { renderResults(list, portal.type); found = true; }
+                } catch (e) { console.log("بوابة مشغولة..."); }
+            }
+
+            if (!found) grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 100px; color: #ff4757;"><i class="fas fa-wifi-slash" style="font-size:50px; margin-bottom:20px;"></i><h3>عذراً يا ملك.. الـ 12 محركاً مغلقة حالياً.</h3><p>يرجى لصق الرابط المباشر لـلبث الفوري.</p></div>';
+        }
+
+        function renderResults(list, type) {
+            const grid = document.getElementById('resultsGrid'); grid.innerHTML = '';
+            list.forEach(v => {
+                const id = type === 'piped' ? v.url.split('=')[1] : v.videoId;
+                if(!id) return;
+                const thumb = type === 'piped' ? v.thumbnail : (v.videoThumbnails ? v.videoThumbnails.find(t => t.quality === 'medium')?.url : `https://img.youtube.com/vi/${id}/mqdefault.jpg`);
+                grid.innerHTML += `<div class="video-card"><div class="thumb-wrapper" onclick="openPlayer('${id}')"><img src="${thumb}" class="thumb-img"><div class="play-overlay"><i class="fas fa-play"></i></div></div><div class="video-info"><div class="video-title">${v.title}</div><button class="btn-share" onclick="shareToChat('${id}', '${v.title.replace(/['"]/g, "")}')"><i class="fas fa-broadcast-tower"></i> بث فـي الدردشة</button></div></div>`;
+            });
+        }
+
+        function displayDirectVideo(id) {
+            const grid = document.getElementById('resultsGrid');
+            grid.innerHTML = `<div class="video-card" style="margin: 0 auto; grid-column: 1/-1; max-width: 400px;"><div class="thumb-wrapper" onclick="openPlayer('${id}')"><img src="https://img.youtube.com/vi/${id}/hqdefault.jpg" class="thumb-img"><div class="play-overlay"><i class="fas fa-play"></i></div></div><div class="video-info"><b style="color:gold; display:block; margin-bottom:15px;">تم رصد الرابط المباشر ✅</b><button class="btn-share" onclick="shareToChat('${id}', 'مقطع مـختار مـن الملك')"><i class="fas fa-paper-plane"></i> بـث الرابط الآن</button></div></div>`;
+        }
+
+        function extractId(url) { const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/; const match = url.match(regExp); return (match && match[2].length === 11) ? match[2] : null; }
+        function openPlayer(id) { document.getElementById('mainIframe').src = `https://www.youtube.com/embed/${id}?autoplay=1`; document.getElementById('videoPlayer').style.display = 'flex'; }
+        function closePlayer() { document.getElementById('videoPlayer').style.display = 'none'; document.getElementById('mainIframe').src = ''; }
+
+        function shareToChat(id, title) {
+            const msg = `📺 **بث يوتيوب ملكي:** ${title}\nhttps://www.youtube.com/watch?v=${id}`;
+            if(confirm(`بث هذا المقطع فـي المملكة؟`)) {
+                db.ref(`messages/${roomId}`).push({ senderId: firebase.auth().currentUser.uid, senderName: userData.username || "عضو", senderAvatar: userData.avatar || "", rank: userData.rank || "عضو", ytId: id, content: msg, timestamp: firebase.database.ServerValue.TIMESTAMP }).then(() => alert("تم إطلاق البث! 🚀"));
+            }
+        }
+        window.fixAvatar = function(u) { return (!u || u.length < 10) ? "https://ui-avatars.com/api/?background=random&color=fff&name=User" : u; };
+    </script>
+</body>
+</html>

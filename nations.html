@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان الانتماء - حرب الدول</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050505; --card: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%);
+            padding-bottom: 50px;
+        }
+
+        .header { padding: 50px 20px; text-align: center; border-bottom: 2px solid var(--gold); background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent); }
+        .header h1 { font-family: 'Amiri', serif; font-size: 35px; color: var(--gold); text-shadow: 0 0 20px gold; }
+
+        .current-nation { 
+            margin: 20px auto; padding: 15px 30px; 
+            background: rgba(255,255,255,0.05); border: 1.5px solid var(--gold); 
+            border-radius: 50px; display: inline-flex; align-items: center; gap: 15px; 
+            font-weight: 900; box-shadow: 0 0 25px rgba(255,215,0,0.15);
+        }
+
+        .nations-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 15px; padding: 25px; max-width: 1200px; margin: 0 auto; }
+        
+        .nation-card { 
+            background: var(--card); border: 1px solid rgba(255,255,255,0.05); border-radius: 30px; 
+            padding: 25px 15px; text-align: center; cursor: pointer; transition: 0.4s;
+            position: relative; overflow: hidden; backdrop-filter: blur(10px);
+        }
+        .nation-card:hover { border-color: var(--gold); transform: translateY(-8px); background: rgba(255,215,0,0.03); }
+        .nation-card.active { border-color: var(--gold); box-shadow: 0 0 35px rgba(255,215,0,0.2); background: rgba(255,215,0,0.08); }
+
+        .flag-icon { font-size: 55px; margin-bottom: 12px; display: block; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.8)); transition: 0.3s; }
+        .nation-name { font-size: 15px; font-weight: 900; color: #fff; display: block; margin-bottom: 5px; }
+        .nation-points { font-size: 11px; color: gold; font-weight: 700; opacity: 0.8; }
+
+        .btn-join { width: 100%; padding: 12px; border-radius: 15px; border: 1px solid #333; background: #111; color: #888; font-weight: 900; font-size: 12px; margin-top: 15px; cursor: pointer; transition: 0.3s; }
+        .nation-card:hover .btn-join { background: var(--gold); color: #000; border-color: #fff; }
+        .nation-card.active .btn-join { background: #2ed573; color: #fff; border: none; }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>ديوان الانتماء والولاء</h1>
+        <p style="color:#888;">اختر علمك.. وشكّل فريقك لـرفع راية وطنك ⚔️🚩</p>
+        
+        <div id="myNationDisplay" class="current-nation">
+            <span>انتماؤك الـحالي:</span>
+            <b id="nationName" style="color:gold; display: flex; align-items: center; gap: 10px;">جاري الـفحص...</b>
+        </div>
+    </div>
+
+    <div class="nations-grid" id="nationsGrid"></div>
+
+    <a href="koml.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        const NATIONS = [
+            { name: 'العراق', flag: '🇮🇶' }, { name: 'السعودية', flag: '🇸🇦' },
+            { name: 'سوريا', flag: '🇸🇾' }, { name: 'فلسطين', flag: '🇵🇸' },
+            { name: 'الأردن', flag: '🇯🇴' }, { name: 'مصر', flag: '🇪🇬' },
+            { name: 'الكويت', flag: '🇰🇼' }, { name: 'الإمارات', flag: '🇦🇪' },
+            { name: 'قطر', flag: '🇶🇦' }, { name: 'عمان', flag: '🇴🇲' },
+            { name: 'البحرين', flag: '🇧🇭' }, { name: 'لبنان', flag: '🇱🇧' },
+            { name: 'اليمن', flag: '🇾🇪' }, { name: 'المغرب', flag: '🇲🇦' },
+            { name: 'الجزائر', flag: '🇩🇿' }, { name: 'تونس', flag: '🇹🇳' },
+            { name: 'السودان', flag: '🇸🇩' }, { name: 'ليبيا', flag: '🇱🇾' }
+        ];
+
+        let userData = {};
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref(`users/${user.uid}`).on('value', snap => {
+                    userData = snap.val() || {};
+                    const myNation = NATIONS.find(n => n.name === userData.nation);
+                    document.getElementById('nationName').innerHTML = myNation 
+                        ? `<span style="font-size: 28px;">${myNation.flag}</span> ${myNation.name}` 
+                        : "رعية بـلا علم 🛡️";
+                    renderNations();
+                });
+            } else { location.href = 'login.html'; }
+        });
+
+        function renderNations() {
+            const grid = document.getElementById('nationsGrid');
+            grid.innerHTML = '';
+            
+            db.ref('nationsPoints').once('value').then(pointsSnap => {
+                const points = pointsSnap.val() || {};
+
+                NATIONS.forEach(n => {
+                    const isActive = userData.nation === n.name;
+                    const p = points[n.name] || 0;
+                    
+                    const card = document.createElement('div');
+                    card.className = `nation-card ${isActive ? 'active' : ''}`;
+                    card.onclick = () => joinNation(n.name, n.flag);
+                    
+                    card.innerHTML = `
+                        <span class="flag-icon">${n.flag}</span>
+                        <span class="nation-name">${n.name}</span>
+                        <div class="nation-points">⚔️ السطوة: ${p.toLocaleString()}</div>
+                        <button class="btn-join">${isActive ? 'فـريقك الـملكـي' : 'إعلان الـولاء'}</button>
+                    `;
+                    grid.appendChild(card);
+                });
+            });
+        }
+
+        async function joinNation(nationName, flag) {
+            if (userData.nation === nationName) return;
+
+            // قانون الـ 30 يوماً بجدارة
+            const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+            const now = Date.now();
+
+            if (userData.lastNationChange) {
+                const elapsed = now - userData.lastNationChange;
+                if (elapsed < THIRTY_DAYS_MS) {
+                    const remainingDays = Math.ceil((THIRTY_DAYS_MS - elapsed) / (24 * 60 * 60 * 1000));
+                    alert(`يا رعية الملك.. لا يـمكنك تـغيير ولائك إلا مرة واحدة كل 30 يوماً.\nالـوقت الـمتبقي: ${remainingDays} يوماً.`);
+                    return;
+                }
+            }
+            
+            if(confirm(`هل تـؤكد إعلان ولائك لـ [ ${flag} ${nationName} ] والـقتال تحت رايتها؟\n(ملاحظة: لن تـتمكن مـن التغيير لـمدة 30 يوماً)`)) {
+                const uid = firebase.auth().currentUser.uid;
+                await db.ref(`users/${uid}`).update({
+                    nation: nationName,
+                    lastNationChange: firebase.database.ServerValue.TIMESTAMP
+                });
+                new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+                alert(`مبارك! أنت الآن جـزء مـن فـريق [ ${flag} ${nationName} ] ⚔️🚩`);
+            }
+        }
+    </script>
+</body>
+</html>

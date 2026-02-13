@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان نخبة الأعضاء - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --silver: #C0C0C0; --bronze: #CD7F32; --bg: #050105; --glass: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%);
+            display: flex; flex-direction: column; align-items: center; padding-bottom: 50px;
+        }
+
+        .header { padding: 60px 20px 40px; text-align: center; border-bottom: 2px solid var(--gold); background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent); width: 100%; margin-bottom: 40px; }
+        .header h1 { font-size: 35px; font-weight: 900; color: var(--gold); text-shadow: 0 0 30px gold; }
+
+        /* منصة التتويج بجدارة */
+        .podium { display: flex; align-items: flex-end; justify-content: center; gap: 15px; width: 100%; max-width: 600px; margin-bottom: 50px; height: 300px; }
+        
+        .p-rank { flex: 1; display: flex; flex-direction: column; align-items: center; transition: 0.5s; position: relative; }
+        
+        .p-av { width: 80px; height: 80px; border-radius: 25px; border: 3px solid #333; object-fit: cover; margin-bottom: 15px; position: relative; z-index: 2; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .p-rank-1 .p-av { width: 110px; height: 110px; border-color: var(--gold); box-shadow: 0 0 30px var(--gold); }
+        .p-rank-2 .p-av { border-color: var(--silver); box-shadow: 0 0 20px var(--silver); }
+        .p-rank-3 .p-av { border-color: var(--bronze); box-shadow: 0 0 20px var(--bronze); }
+
+        .crown-overlay { position: absolute; top: -35px; font-size: 35px; z-index: 3; filter: drop-shadow(0 0 10px gold); }
+        .p-rank-1 .crown-overlay { top: -45px; font-size: 45px; }
+
+        .p-box { width: 100%; background: var(--glass); border-radius: 20px 20px 0 0; display: flex; flex-direction: column; align-items: center; padding: 15px 5px; border: 1px solid rgba(255,255,255,0.05); }
+        .p-rank-1 .p-box { height: 160px; background: linear-gradient(to top, rgba(255,215,0,0.1), transparent); border-color: rgba(255,215,0,0.2); }
+        .p-rank-2 .p-box { height: 130px; }
+        .p-rank-3 .p-box { height: 100px; }
+
+        .p-name { font-size: 13px; font-weight: 900; color: #fff; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 90%; text-align: center; }
+        .p-pts { font-size: 11px; color: var(--gold); font-weight: 900; }
+
+        /* قائمة الشرف الكاملة */
+        .honor-list { width: 92%; max-width: 600px; background: var(--glass); border-radius: 35px; border: 1px solid rgba(255,255,255,0.05); padding: 10px; backdrop-filter: blur(20px); }
+        
+        .honor-item { display: flex; align-items: center; gap: 15px; padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.02); transition: 0.3s; }
+        .honor-item:last-child { border: none; }
+        .honor-item:hover { background: rgba(255,255,255,0.02); }
+
+        .h-pos { font-size: 18px; font-weight: 900; color: #444; width: 30px; }
+        .h-av { width: 50px; height: 50px; border-radius: 15px; border: 1.5px solid rgba(255,215,0,0.2); object-fit: cover; }
+        .h-info { flex: 1; }
+        .h-name { font-size: 15px; font-weight: 900; color: #fff; display: block; }
+        .h-rank { font-size: 10px; color: gold; font-weight: 700; opacity: 0.6; }
+        .h-pts { text-align: left; }
+        .h-val { font-size: 16px; font-weight: 900; color: var(--gold); display: block; }
+        .h-label { font-size: 9px; color: #555; font-weight: 900; text-transform: uppercase; }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 3px solid #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>ديوان نخبة الأعضاء</h1>
+        <p style="color:#888;">سـجلات الـخلود لـأسياد وفـرسان الـمملكة ✨👑</p>
+    </div>
+
+    <!-- منصة الـثلاثة الكبار -->
+    <div class="podium" id="podiumZone">
+        <!-- يتم جلبهم مـن السيرفر بجدارة -->
+    </div>
+
+    <!-- قائمة الشرف الكاملة -->
+    <div class="honor-list" id="honorList">
+        <!-- باقي المتصدرين -->
+    </div>
+
+    <a href="koml.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        const db = firebase.database();
+
+        async function loadHallOfFame() {
+            // جلب أعلى 20 عضو مـن حيث النقاط بجدارة
+            db.ref('users').orderByChild('points').limitToLast(20).on('value', snap => {
+                const users = [];
+                snap.forEach(child => {
+                    users.push({ uid: child.key, ...child.val() });
+                });
+                users.reverse(); // لـيكون الترتيب تنازلياً
+
+                renderPodium(users.slice(0, 3));
+                renderHonorList(users.slice(3));
+            });
+        }
+
+        function renderPodium(top3) {
+            const zone = document.getElementById('podiumZone');
+            zone.innerHTML = '';
+            
+            // ترتيب العرض: المركز الثاني، الأول، الثالث (لـلجمالية)
+            const order = [1, 0, 2]; 
+            order.forEach(idx => {
+                const u = top3[idx];
+                if(!u) return;
+                
+                const rankClass = idx === 0 ? 'p-rank-1' : (idx === 1 ? 'p-rank-2' : 'p-rank-3');
+                const crown = idx === 0 ? '👑' : (idx === 1 ? '🥈' : '🥉');
+                
+                zone.innerHTML += `
+                    <div class="p-rank ${rankClass}">
+                        <div class="crown-overlay">${crown}</div>
+                        <img src="${window.fixAvatar(u.avatar)}" class="p-av" onclick="window.location.href='profile.html?uid=${u.uid}'">
+                        <div class="p-box">
+                            <span class="p-name">${u.username}</span>
+                            <span class="p-pts">${(u.points || 0).toLocaleString()} ياقوتة</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderHonorList(others) {
+            const list = document.getElementById('honorList');
+            list.innerHTML = '';
+            
+            others.forEach((u, index) => {
+                list.innerHTML += `
+                    <div class="honor-item" onclick="window.location.href='profile.html?uid=${u.uid}'">
+                        <div class="h-pos">${index + 4}</div>
+                        <img src="${window.fixAvatar(u.avatar)}" class="h-av">
+                        <div class="h-info">
+                            <span class="h-name">${u.username}</span>
+                            <span class="h-rank">${u.rank || 'رعية المملكة'}</span>
+                        </div>
+                        <div class="h-pts">
+                            <span class="h-val">${(u.points || 0).toLocaleString()}</span>
+                            <span class="h-label">ياقوتة</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        loadHallOfFame();
+    </script>
+</body>
+</html>

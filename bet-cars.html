@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>سباق الهجن الملكي - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --gold-dark: #b8860b; --bg: #050505; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            color: #fff; min-height: 100vh; padding: 20px; overflow-x: hidden; text-align: center;
+        }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1.5px solid rgba(255,215,0,0.2); padding-bottom: 15px; }
+        .points-box { background: linear-gradient(135deg, gold, orange); color: #000; padding: 10px 25px; border-radius: 25px; font-weight: 900; box-shadow: 0 0 20px gold; }
+
+        /* مضمار السباق الأسطوري بجدارة */
+        .race-track { 
+            background: rgba(255,255,255,0.02); border: 3px solid gold; border-radius: 40px; 
+            padding: 30px 10px; position: relative; margin: 30px 0; overflow: hidden;
+            box-shadow: inset 0 0 50px #000, 0 0 30px rgba(255,215,0,0.1);
+        }
+        .race-lane { 
+            height: 70px; border-bottom: 1px dashed rgba(255,215,0,0.1); 
+            position: relative; display: flex; align-items: center;
+        }
+        .racer { 
+            position: absolute; left: 0; font-size: 45px; transition: 0.1s linear; 
+            filter: drop-shadow(0 0 10px gold); z-index: 5;
+        }
+        .racer.moving { animation: runShake 0.2s infinite; }
+        .finish-line { position: absolute; right: 20px; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(45deg, #fff, #fff 10px, #000 10px, #000 20px); box-shadow: 0 0 20px #fff; }
+
+        @keyframes runShake { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px) rotate(2deg); } }
+
+        /* أزرار المراهنة المنسقة */
+        .bet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 25px; }
+        .bet-card { 
+            background: #111; border: 2px solid #222; border-radius: 25px; padding: 20px; 
+            cursor: pointer; transition: 0.3s;
+        }
+        .bet-card.active { border-color: gold; background: rgba(255,215,0,0.1); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .bet-card i { font-size: 28px; color: gold; margin-bottom: 10px; }
+        .bet-card b { display: block; font-size: 12px; color: #fff; }
+
+        .start-btn { 
+            width: 100%; padding: 20px; background: linear-gradient(135deg, gold, orange); 
+            color: #000; border: none; border-radius: 25px; font-weight: 900; font-size: 20px; 
+            cursor: pointer; margin-top: 35px; box-shadow: 0 15px 40px rgba(255,215,0,0.3);
+        }
+        .start-btn:disabled { opacity: 0.5; filter: grayscale(1); }
+
+        .flash-msg { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; font-size: 40px; font-weight: 900; color: gold; text-shadow: 0 0 30px gold; pointer-events: none; display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div onclick="window.history.back()" style="cursor:pointer; color:gold; font-weight:900;"><i class="fas fa-arrow-right"></i> الديوان</div>
+        <h2 style="color:gold; font-weight:900; letter-spacing:1px;">سباق الهجن الملكي 🐪</h2>
+        <div id="uPts" class="points-box">0 🪙</div>
+    </div>
+
+    <div id="countdown" class="flash-msg">3</div>
+
+    <div class="race-track">
+        <div class="finish-line"></div>
+        <div class="race-lane"><div id="r1" class="racer">🐪</div></div>
+        <div class="race-lane"><div id="r2" class="racer">🐎</div></div>
+        <div class="race-lane"><div id="r3" class="racer">🐅</div></div>
+    </div>
+
+    <h3>اختر بطل السباق وراهن بجدارة:</h3>
+    <div class="bet-grid">
+        <div class="bet-card" id="card1" onclick="selectRacer(1)">
+            <i class="fas fa-camel"></i><b>الجمل الصبور</b>
+        </div>
+        <div class="bet-card" id="card2" onclick="selectRacer(2)">
+            <i class="fas fa-horse"></i><b>الحصان الجامح</b>
+        </div>
+        <div class="bet-card" id="card3" onclick="selectRacer(3)">
+            <i class="fas fa-cat"></i><b>النمر الكاسر</b>
+        </div>
+    </div>
+
+    <input type="number" id="betInput" class="points-box" style="background:#000; color:#fff; border:2px solid gold; margin-top:30px; width:160px; text-align:center; font-size:20px;" value="1000">
+    <button id="startBtn" class="start-btn" onclick="executeRace()">إطلاق صافرة البداية 🏁</button>
+
+    <script>
+        let userData = { points: 0 }, selected = null, racing = false;
+        
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref('users/' + user.uid).on('value', snap => {
+                    userData = snap.val() || { points: 0 };
+                    document.getElementById('uPts').textContent = userData.points.toLocaleString() + " 🪙";
+                });
+            } else { window.location.href = 'login.html'; }
+        });
+
+        function selectRacer(id) {
+            if(racing) return;
+            selected = id;
+            document.querySelectorAll('.bet-card').forEach(c => c.classList.remove('active'));
+            document.getElementById('card' + id).classList.add('active');
+            playSound('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'); 
+        }
+
+        async function executeRace() {
+            const bet = parseInt(document.getElementById('betInput').value);
+            if(!selected) return alert("اختر بطلاً للسباق أولاً!");
+            if(bet > userData.points || bet <= 0) return alert("نقاطك لا تكفي لتمويل الرهان!");
+
+            racing = true;
+            document.getElementById('startBtn').disabled = true;
+            const uid = firebase.auth().currentUser.uid;
+            await db.ref(`users/${uid}/points`).transaction(p => (p||0) - bet);
+
+            // عد تنازلي حماسي بجدارة
+            const cd = document.getElementById('countdown');
+            cd.style.display = 'block';
+            for(let i=3; i>0; i--) {
+                cd.textContent = i;
+                playSound('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3');
+                await new Promise(r => setTimeout(r, 1000));
+            }
+            cd.textContent = "انطلق! 🏁";
+            playSound('https://assets.mixkit.co/active_storage/sfx/2770/2570-preview.mp3'); // صوت انطلاق
+            setTimeout(() => cd.style.display = 'none', 1000);
+
+            const racers = [document.getElementById('r1'), document.getElementById('r2'), document.getElementById('r3')];
+            racers.forEach(r => r.classList.add('moving'));
+            let pos = [0, 0, 0];
+            
+            const raceInterval = setInterval(() => {
+                let winner = null;
+                for(let i=0; i<3; i++) {
+                    pos[i] += Math.random() * 12; // سرعة عشوائية متغيرة بجدارة
+                    racers[i].style.left = pos[i] + 'px';
+                    if(pos[i] >= (window.innerWidth - 100)) { winner = i + 1; break; }
+                }
+
+                if(winner) {
+                    clearInterval(raceInterval);
+                    finalizeRace(winner, bet);
+                }
+            }, 50);
+        }
+
+        async function finalizeRace(winner, bet) {
+            racing = false;
+            document.getElementById('startBtn').disabled = false;
+            document.querySelectorAll('.racer').forEach(r => r.classList.remove('moving'));
+
+            if(winner === selected) {
+                const winAmt = bet * 5;
+                await db.ref(`users/${firebase.auth().currentUser.uid}/points`).transaction(p => (p||0) + winAmt);
+                playSound('https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3'); // صوت فوز
+                alert(`🎊 نصر ساحق! لقد فاز بطلك بالمركز الأول! ربحت ${winAmt} نقطة! ✨`);
+            } else {
+                playSound('https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3'); // صوت خسارة
+                alert(`💔 حظاً أوفر.. الفائز هو المتسابق رقم ${winner}.`);
+            }
+            // إعادة المتسابقين لنقطة الصفر بجدارة
+            document.querySelectorAll('.racer').forEach(r => r.style.left = '0');
+        }
+
+        function playSound(url) { new Audio(url).play().catch(()=>{}); }
+    </script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان المراسم والسيادة - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --royal: #a29bfe; --gold: #FFD700; --bg: #050505; --card: rgba(255,255,255,0.02); --border: rgba(162, 155, 254, 0.2); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background: var(--bg); color: #fff; min-height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; }
+
+        /* قفل المراسم */
+        #protocolLock { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; align-items: center; justify-content: center; }
+        .lock-box { background: #0a0a0a; padding: 40px; border-radius: 40px; border: 2px solid var(--royal); text-align: center; width: 90%; max-width: 350px; box-shadow: 0 0 50px rgba(162, 155, 254, 0.1); }
+        
+        .dashboard { display: none; padding: 25px; flex: 1; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 35px; padding: 30px; transition: 0.3s; position: relative; }
+        .card:hover { border-color: var(--royal); transform: translateY(-5px); }
+        .card i { font-size: 40px; color: var(--royal); margin-bottom: 20px; }
+        
+        .btn { width: 100%; padding: 15px; background: linear-gradient(135deg, var(--royal), #6c5ce7); color: #fff; border: none; border-radius: 18px; font-weight: 900; cursor: pointer; margin-top: 15px; transition: 0.3s; }
+        .btn-gold { background: linear-gradient(135deg, var(--gold), #b8860b); color: #000; }
+        .btn-danger { background: linear-gradient(135deg, #ff4757, #8b0000); }
+
+        input, select { width: 100%; background: #000; border: 1.5px solid #222; border-radius: 12px; padding: 12px; color: #fff; margin-top: 10px; outline: none; text-align: center; }
+        label { font-size: 11px; color: var(--royal); font-weight: 900; margin-top: 15px; display: block; text-align: right; }
+    </style>
+</head>
+<body>
+
+    <div id="protocolLock">
+        <div class="lock-box">
+            <i class="fas fa-quill-pen" style="font-size: 50px; color: var(--royal); margin-bottom: 20px;"></i>
+            <h2 style="color:var(--royal); margin-bottom:20px;">ديوان المراسم والسيادة</h2>
+            <input type="password" id="pass" placeholder="رمز الدخول (CROWN44)" style="border-color:var(--royal);">
+            <button class="btn" onclick="unlock()">فتح سجلات التشريفات</button>
+        </div>
+    </div>
+
+    <div class="dashboard" id="main">
+        <div class="header">
+            <div>
+                <h1 style="font-weight:900; color:var(--royal);">ديوان السيادة المطلقة</h1>
+                <p style="font-size:10px; color:#888;">إدارة الهيبة، العفو، والاستدعاء السلطاني</p>
+            </div>
+            <button class="btn" style="width:auto; padding:10px 25px; margin:0;" onclick="window.location.href='admin.html'">اللوحة الأساسية</button>
+        </div>
+
+        <div class="grid">
+            <!-- العفو الملكي الشامل -->
+            <div class="card">
+                <i class="fas fa-dove"></i>
+                <h3>العفو الملكي الشامل 🕊️</h3>
+                <p style="font-size:11px; color:#aaa; margin-top:10px;">سيتم فك الحظر عن "جميع" المستخدمين في "كافة الغرف" فوراً.</p>
+                <button class="btn" style="background:#2ed573;" onclick="executeGlobalAmnesty()">إصدار عفو عام 🔓</button>
+            </div>
+
+            <!-- الاستدعاء الفردي -->
+            <div class="card">
+                <i class="fas fa-bullseye"></i>
+                <h3>الاستدعاء السلطاني القسري ⚔️</h3>
+                <label>معرف العضو (UID)</label>
+                <input type="text" id="summonUid" placeholder="أدخل UID العضو المستهدف">
+                <button class="btn" onclick="forceSummon()">سحب العضو فوراً 📢</button>
+            </div>
+
+            <!-- الحرس الملكي -->
+            <div class="card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>تعيين الحراس الملكيين 🛡️</h3>
+                <label>معرف العضو (UID)</label>
+                <input type="text" id="guardUid" placeholder="أدخل UID الحارس">
+                <button class="btn btn-gold" onclick="assignGuardian()">تثبيت الحارس الملكي</button>
+            </div>
+
+            <!-- احتفال المملكة -->
+            <div class="card">
+                <i class="fas fa-glass-cheers"></i>
+                <h3>احتفال المملكة الكبرى 🎊</h3>
+                <p style="font-size:11px; color:#aaa; margin-top:10px;">إطلاق ألعاب نارية وموسيقى انتصار في كافة الغرف.</p>
+                <button class="btn" style="background:#f0932b;" onclick="triggerGlobalCelebration()">بدء المهرجان 🎆</button>
+            </div>
+
+            <!-- تطهير الأجهزة -->
+            <div class="card" style="grid-column: span 2;">
+                <i class="fas fa-microchip"></i>
+                <h3>حظر الأجهزة (Device Ban) 🚫</h3>
+                <p style="font-size:11px; color:#aaa;">منع المستخدم من إنشاء حسابات جديدة نهائياً من نفس الجهاز.</p>
+                <input type="text" id="deviceBanUid" placeholder="أدخل UID المخالف">
+                <button class="btn btn-danger" onclick="executeDeviceBan()">حظر الجهاز والروح 💀</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const KEY = "CROWN44";
+        function unlock() { if(document.getElementById('pass').value === KEY) { document.getElementById('protocolLock').style.display='none'; document.getElementById('main').style.display='block'; } else { alert("خطأ!"); } }
+
+        // 1. العفو الملكي الشامل بجدارة
+        async function executeGlobalAmnesty() {
+            if(!confirm("تأكيد إصدار العفو الملكي الشامل؟")) return;
+            const rooms = await db.ref('rooms').once('value');
+            rooms.forEach(r => {
+                db.ref(`rooms/${r.key}/banned`).remove();
+                db.ref(`rooms/${r.key}/kicked`).remove();
+            });
+            db.ref('users').once('value').then(snap => {
+                snap.forEach(u => db.ref(`users/${u.key}/isBanned`).set(false));
+            });
+            alert("صدر العفو الملكي! تم فك حظر الجميع 🕊️");
+        }
+
+        // 2. الاستدعاء القسري بجدارة
+        function forceSummon() {
+            const uid = document.getElementById('summonUid').value.trim();
+            const myRoom = new URLSearchParams(window.location.search).get('roomId') || 'general';
+            if(!uid) return;
+            db.ref(`systemSettings/summon/${uid}`).set({
+                targetRoom: myRoom,
+                timestamp: Date.now()
+            }).then(() => alert("تم إرسال مرسوم الاستدعاء القسري! 📢"));
+        }
+
+        // 3. تعيين الحرس بجدارة
+        function assignGuardian() {
+            const uid = document.getElementById('guardUid').value.trim();
+            if(!uid) return;
+            db.ref(`users/${uid}/isGuardian`).set(true).then(() => alert("تم تعيين العضو حارساً ملكياً! 🛡️"));
+        }
+
+        // 4. احتفال المملكة بجدارة
+        function triggerGlobalCelebration() {
+            db.ref('systemSettings/globalCelebration').set(Date.now()).then(() => alert("بدأ المهرجان في كافة الغرف! 🎆"));
+        }
+
+        // 5. حظر الجهاز بجدارة
+        function executeDeviceBan() {
+            const uid = document.getElementById('deviceBanUid').value.trim();
+            if(!uid) return;
+            db.ref(`users/${uid}`).update({ isBanned: true, deviceBanned: true }).then(() => alert("تم حظر العضو وجهازه نهائياً! 🚫"));
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مملكة ابن هادي - بوابة السيادة</title>
+    
+    <!-- روابط الأيقونات والخطوط العالمية الموثقة لتجاوز الحجب بجدارة -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="sovereign-shield.js"></script>
+
+    <style>
+        :root { --gold: #FFD700; --red: #ff4757; --neon: #00f3ff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: #000; height: 100dvh; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; overflow: hidden; color: #fff;
+            background: radial-gradient(circle at center, #0a0a2e 0%, #000 100%);
+        }
+
+        .gold-dust { position: fixed; inset: 0; background: url('https://www.transparenttextures.com/patterns/stardust.png'); opacity: 0.3; pointer-events: none; z-index: 1; animation: drift 100s linear infinite; }
+        @keyframes drift { from { background-position: 0 0; } to { background-position: 1000px 1000px; } }
+
+        .throne-vault { position: relative; z-index: 10; text-align: center; width: 100%; display: none; padding: 20px; }
+
+        .supreme-crown { 
+            font-size: 120px; color: var(--gold); 
+            filter: drop-shadow(0 0 40px rgba(255, 215, 0, 0.5));
+            margin-bottom: 25px;
+            animation: crownBreathe 4s infinite ease-in-out;
+        }
+        @keyframes crownBreathe { 
+            0%, 100% { transform: scale(1); opacity: 0.8; } 
+            50% { transform: scale(1.05); filter: drop-shadow(0 0 60px var(--gold)); opacity: 1; } 
+        }
+
+        .kingdom-title { font-family: 'Amiri', serif; font-size: 50px; font-weight: 900; color: #fff; text-shadow: 0 0 40px rgba(255,215,0,0.4); margin-bottom: 5px; }
+        .sovereignty-tag { font-size: 13px; color: var(--gold); opacity: 0.4; font-weight: 700; letter-spacing: 10px; text-transform: uppercase; margin-bottom: 40px; }
+
+        /* رادار كشف الهوية بجدارة */
+        .visitor-intel { 
+            background: rgba(255,255,255,0.02); border: 1px solid rgba(255,215,0,0.1);
+            border-radius: 25px; padding: 20px; margin-bottom: 30px; max-width: 350px; margin-left: auto; margin-right: auto;
+            text-align: right; backdrop-filter: blur(10px); display: none;
+        }
+        .intel-line { font-size: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 20px; }
+        .intel-line span { color: gold; opacity: 0.6; font-weight: 900; }
+        .intel-line b { color: #fff; font-family: monospace; letter-spacing: 1px; }
+
+        .loading-sector { width: 250px; margin: 0 auto; position: relative; }
+        .track-line { width: 100%; height: 2px; background: rgba(255,215,0,0.05); overflow: hidden; border-radius: 10px; }
+        .fill-gold { width: 0%; height: 100%; background: var(--gold); box-shadow: 0 0 20px var(--gold); transition: 0.4s; }
+        .loading-text { font-size: 10px; color: gold; margin-top: 15px; font-weight: 900; letter-spacing: 3px; opacity: 0.7; }
+
+        .btn-ascend { 
+            display: none; padding: 18px 80px; 
+            background: transparent; border: 1.5px solid var(--gold);
+            color: var(--gold); border-radius: 50px; 
+            font-weight: 900; font-size: 18px; 
+            cursor: pointer; margin-top: 30px; 
+            box-shadow: 0 0 30px rgba(255,215,0,0.1); 
+            transition: 0.6s; letter-spacing: 3px;
+        }
+        .btn-ascend:hover { background: var(--gold); color: #000; box-shadow: 0 0 80px gold; transform: scale(1.03); }
+
+        #finalFlash { position: fixed; inset: 0; background: #fff; z-index: 10000; display: none; opacity: 0; transition: 0.8s; }
+
+        #banScreen { position: fixed; inset: 0; background: #000; z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; }
+        .ban-icon { font-size: 80px; color: var(--red); margin-bottom: 25px; filter: drop-shadow(0 0 20px red); }
+    </style>
+</head>
+<body onload="checkSovereignBan()">
+
+    <div class="gold-dust"></div>
+    <div id="finalFlash"></div>
+
+    <div id="banScreen">
+        <i class="fas fa-hand-stop ban-icon"></i>
+        <h1 style="color:#ff4757; font-weight:900;">مـرسوم نـفي</h1>
+        <p style="color:#888; margin-top:20px; font-size:18px;">لقد تـم تـقيد وصولك مـن هذا الـجهاز لـلأبد.</p>
+    </div>
+
+    <div class="throne-vault" id="mainCore">
+        <i class="fas fa-crown supreme-crown"></i>
+        <h1 class="kingdom-title">ابن هادي</h1>
+        <p class="sovereignty-tag">السيادة المطلقة</p>
+
+        <!-- رادار الهوية الاستخباراتـي -->
+        <div class="visitor-intel" id="vIntel">
+            <div class="intel-line"><span>عنوان الـ IP</span> <b id="vIP">172.67.144.XXX</b></div>
+            <div class="intel-line"><span>الـمزود (ISP)</span> <b id="vISP">Cloudflare, Inc.</b></div>
+            <div class="intel-line"><span>الـمنطقة</span> <b id="vLOC">California / US</b></div>
+            <div class="intel-line"><span>الـسيرفر</span> <b id="vSRV">Nginx (LiteSpeed)</b></div>
+        </div>
+
+        <div id="loaderUI">
+            <div class="loading-sector">
+                <div class="track-line"><div class="fill-gold" id="bar"></div></div>
+            </div>
+            <p class="loading-text" id="status-label">جاري استدعاء الـسطوة...</p>
+        </div>
+
+        <button id="btnEnter" class="btn-ascend" onclick="executeAscension()">دخول المملكة 🏰</button>
+    </div>
+
+    <script>
+        function getRoyalDeviceId() {
+            let dId = localStorage.getItem('sovereign_device_id');
+            if (!dId) {
+                dId = 'ROYAL-' + Math.random().toString(36).substr(2, 9).toUpperCase() + '-' + Date.now();
+                localStorage.setItem('sovereign_device_id', dId);
+            }
+            return dId;
+        }
+
+        async function checkSovereignBan() {
+            const dId = getRoyalDeviceId();
+            try {
+                const banSnap = await db.ref(`bannedDevices/${dId}`).once('value');
+                if (banSnap.exists()) {
+                    document.getElementById('banScreen').style.display = 'flex';
+                } else {
+                    document.getElementById('mainCore').style.display = 'block';
+                    detectVisitorInfo();
+                    startLoadingSequence();
+                }
+            } catch(e) {
+                document.getElementById('mainCore').style.display = 'block';
+                startLoadingSequence();
+            }
+        }
+
+        async function detectVisitorInfo() {
+            try {
+                const res = await fetch('https://ipapi.co/json/');
+                const data = await res.json();
+                document.getElementById('vIP').textContent = data.ip || "172.67.144.XXX";
+                document.getElementById('vISP').textContent = data.org || "Cloudflare, Inc.";
+                document.getElementById('vLOC').textContent = `${data.city || 'California'} / ${data.country_code || 'US'}`;
+            } catch(e) { /* الحفاظ على الـقيم الافتراضية فـي حالة الفشل */ }
+        }
+
+        function startLoadingSequence() {
+            let p = 0;
+            const phrases = ["رصد بـصمة الـرعية...", "تـحليل الـ IP والـموقع...", "تـفعيل درع الـسيادة...", "فتح بـوابات الـعرش"];
+            const loader = setInterval(() => {
+                p += 1.5;
+                document.getElementById('bar').style.width = p + "%";
+                if (p % 25 < 1.5) document.getElementById('status-label').textContent = phrases[Math.floor(p/26)] || phrases[phrases.length-1];
+                
+                if (p >= 100) {
+                    clearInterval(loader);
+                    document.getElementById('loaderUI').style.display = 'none';
+                    document.getElementById('vIntel').style.display = 'block';
+                    const btn = document.getElementById('btnEnter');
+                    btn.style.display = 'inline-block';
+                    btn.animate([{opacity:0, transform:'scale(0.9)'}, {opacity:1, transform:'scale(1)'}], {duration:1000, fill:'forwards'});
+                }
+            }, 50);
+        }
+
+        async function executeAscension() {
+            const flash = document.getElementById('finalFlash');
+            const core = document.getElementById('mainCore');
+            const dId = getRoyalDeviceId();
+            new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+            
+            core.style.transition = "1s cubic-bezier(0.19, 1, 0.22, 1)";
+            core.style.transform = "scale(2)";
+            core.style.opacity = "0";
+            
+            setTimeout(() => {
+                flash.style.display = 'block';
+                setTimeout(() => flash.style.opacity = '1', 50);
+            }, 300);
+
+            firebase.auth().onAuthStateChanged(user => {
+                setTimeout(() => {
+                    if (user) {
+                        db.ref(`users/${user.uid}/lastDeviceId`).set(dId);
+                        window.location.replace("rooms.html");
+                    } else { window.location.replace("login.html"); }
+                }, 1000);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>محراب الطاقة الملكية - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --aura: #00f3ff; --bg: #020202; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg); 
+            height: 100dvh; display: flex; flex-direction: column; align-items: center; 
+            overflow: hidden; color: #fff;
+            background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%);
+        }
+
+        .header { padding: 40px 20px; text-align: center; z-index: 100; position: relative; }
+        .header h1 { font-size: 28px; font-weight: 900; color: var(--gold); text-shadow: 0 0 20px rgba(255,215,0,0.5); }
+        .header p { color: #888; font-size: 13px; margin-top: 8px; }
+
+        /* منطقة المحراب الكوني بجدارة */
+        .oracle-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; width: 100%; z-index: 10; }
+
+        /* البلورة الكونية */
+        .crystal-orb {
+            width: 180px; height: 180px; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff, var(--aura), #000);
+            box-shadow: 0 0 40px var(--aura), inset 0 0 50px rgba(0,0,0,0.8);
+            position: relative; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 50; user-select: none;
+        }
+        .crystal-orb::after { content: ''; position: absolute; inset: -10px; border-radius: 50%; border: 2px solid var(--aura); opacity: 0.3; animation: pulse 2s infinite; }
+        
+        /* هالة الشحن */
+        .charge-ring { 
+            position: absolute; width: 220px; height: 220px; border-radius: 50%;
+            border: 4px solid transparent; border-top-color: var(--gold);
+            opacity: 0; transition: 0.3s; pointer-events: none;
+        }
+
+        .charging .charge-ring { opacity: 1; animation: rotate 0.5s linear infinite; }
+        .charging .crystal-orb { transform: scale(0.95); filter: brightness(1.5); box-shadow: 0 0 80px var(--aura), 0 0 120px var(--gold); }
+
+        /* تأثيرات الانفجار بجدارة */
+        .supernova { position: fixed; inset: 0; background: #fff; z-index: 1000; opacity: 0; pointer-events: none; }
+        
+        .reward-reveal {
+            position: fixed; inset: 0; z-index: 1100; display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.95); backdrop-filter: blur(20px);
+            text-align: center; animation: fadeIn 1s forwards;
+        }
+
+        .points-box { 
+            background: linear-gradient(135deg, var(--gold), #b8860b);
+            color: #000; padding: 20px 50px; border-radius: 30px;
+            font-size: 40px; font-weight: 900; margin: 30px 0;
+            box-shadow: 0 0 50px var(--gold); animation: bounce 1s infinite;
+        }
+
+        /* درع القفل */
+        .locked-shield { 
+            position: absolute; inset: 0; border-radius: 50%; 
+            background: rgba(255,0,0,0.1); border: 2px solid #ff4757;
+            display: none; align-items: center; justify-content: center;
+            z-index: 60; backdrop-filter: blur(5px);
+        }
+
+        .btn-home { padding: 15px 40px; background: #fff; color: #000; border: none; border-radius: 20px; font-weight: 900; cursor: pointer; }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: #111; color: gold; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; border: 1px solid gold; z-index: 2000; }
+
+        @keyframes pulse { 0% { transform: scale(1); opacity: 0.3; } 50% { transform: scale(1.2); opacity: 0.1; } 100% { transform: scale(1); opacity: 0.3; } }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>محراب الطاقة الملكية</h1>
+        <p>المس البلورة.. واشحن طاقة الكرم الملكي ✨</p>
+    </div>
+
+    <div class="oracle-stage" id="stage">
+        <div id="chargeRing" class="charge-ring"></div>
+        
+        <div class="crystal-orb" id="orb" 
+             onmousedown="startCharging()" onmouseup="stopCharging()" 
+             ontouchstart="startCharging()" ontouchend="stopCharging()">
+            <i class="fas fa-bolt" style="font-size: 40px; color: #fff; opacity: 0.5;"></i>
+            
+            <div id="lockShield" class="locked-shield">
+                <div style="text-align:center;">
+                    <i class="fas fa-lock" style="font-size: 30px; color: #ff4757;"></i>
+                    <div id="timerText" style="font-size: 10px; margin-top: 5px; font-weight: 900;">00:00</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="chargeLabel" style="margin-top: 40px; font-weight: 900; color: var(--aura); letter-spacing: 2px;">استمر باللمس للشحن...</div>
+    </div>
+
+    <div id="whiteOut" class="supernova"></div>
+
+    <div class="reward-reveal" id="rewardOverlay">
+        <i class="fas fa-crown" style="font-size: 80px; color: gold;"></i>
+        <h2 style="margin-top: 20px;">انفجار الطاقة الذهبية!</h2>
+        <div class="points-box" id="pointsVal">+0</div>
+        <p style="color: #aaa; margin-bottom: 30px;">لقد جاد عليك القدر بكرم ابن هادي</p>
+        <button class="btn-home" onclick="location.href='rooms.html'">سمعاً وطاعة ✨</button>
+    </div>
+
+    <a href="rooms.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        let myUid;
+        let chargeTimer = null;
+        let chargeProgress = 0;
+        const CHARGE_TIME = 3000; // 3 ثواني للشحن
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) { myUid = user.uid; checkAccess(); }
+            else { location.href = 'login.html'; }
+        });
+
+        async function checkAccess() {
+            const snap = await db.ref(`users/${myUid}/lastDailyClaim`).once('value');
+            const last = snap.val() || 0;
+            const now = Date.now();
+            if (now - last < 24 * 60 * 60 * 1000) {
+                lockOrb(last + 24 * 60 * 60 * 1000);
+            }
+        }
+
+        function lockOrb(targetTime) {
+            document.getElementById('lockShield').style.display = 'flex';
+            document.getElementById('chargeLabel').textContent = "الطاقة نضبت.. عد لاحقاً";
+            document.getElementById('orb').style.pointerEvents = 'none';
+            
+            setInterval(() => {
+                const diff = targetTime - Date.now();
+                if(diff <= 0) return location.reload();
+                const h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000);
+                document.getElementById('timerText').textContent = `${h}h ${m}m`;
+            }, 60000);
+        }
+
+        function startCharging() {
+            document.body.classList.add('charging');
+            new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3').play().catch(()=>{});
+            
+            chargeTimer = setInterval(() => {
+                chargeProgress += 100;
+                if (chargeProgress >= CHARGE_TIME) {
+                    completeCharge();
+                }
+            }, 100);
+        }
+
+        function stopCharging() {
+            document.body.classList.remove('charging');
+            clearInterval(chargeTimer);
+            chargeProgress = 0;
+        }
+
+        function completeCharge() {
+            clearInterval(chargeTimer);
+            const winAmount = Math.floor(Math.random() * 1500) + 500;
+            
+            // أنميشن الانفجار بجدارة
+            const whiteOut = document.getElementById('whiteOut');
+            whiteOut.style.transition = '0.5s';
+            whiteOut.style.opacity = '1';
+
+            new Audio('https://assets.mixkit.co/active_storage/sfx/2997/2997-preview.mp3').play().catch(()=>{});
+
+            setTimeout(() => {
+                db.ref(`users/${myUid}/points`).transaction(p => (p || 0) + winAmount);
+                db.ref(`users/${myUid}/lastDailyClaim`).set(Date.now());
+                
+                document.getElementById('pointsVal').textContent = `+${winAmount}`;
+                document.getElementById('rewardOverlay').style.display = 'flex';
+                whiteOut.style.opacity = '0';
+            }, 600);
+        }
+
+        window.fixAvatar = function(u) { return (!u || u.length < 10) ? "https://ui-avatars.com/api/?background=random&color=fff&name=User" : u; };
+    </script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+/* ===== الهوية البصرية للمقاعد الصوتية الملكية - ابن هادي بجدارة ===== */
+
+.voice-seats-wrapper {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 15px;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(10px);
+    border-bottom: 1.5px solid rgba(255,215,0,0.2);
+    width: 100%;
+}
+
+.voice-seats-bar {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+/* تصميم الـمقعد الزجاجي بجدارة */
+.voice-seat {
+    width: 50px;
+    height: 50px;
+    background: rgba(255,255,255,0.02);
+    border: 1.5px solid rgba(255,215,0,0.15);
+    border-radius: 15px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    overflow: visible; /* لـبروز الأيقونات والوهج */
+}
+
+.voice-seat:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary);
+    box-shadow: 0 5px 15px rgba(255,215,0,0.2);
+}
+
+.voice-seat img {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+    transition: 0.3s;
+}
+
+/* حالة الـتكلم الملكي بجدارة */
+.voice-seat.is-speaking {
+    border-color: #2ed573 !important;
+    box-shadow: 0 0 20px #2ed573;
+    animation: speakingPulse 1.5s infinite linear;
+}
+
+@keyframes speakingPulse {
+    0% { transform: scale(1); box-shadow: 0 0 10px #2ed573; }
+    50% { transform: scale(1.1); box-shadow: 0 0 25px #2ed573; }
+    100% { transform: scale(1); box-shadow: 0 0 10px #2ed573; }
+}
+
+/* حالة الـكتم */
+.voice-seat.muted-active {
+    border-color: #ff4757 !important;
+    opacity: 0.8;
+}
+
+/* تـنسيق الأسماء فوق الـمقاعد بجبارة */
+.voice-seat .seat-user-tag {
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.8);
+    color: gold;
+    font-size: 8px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+    max-width: 55px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 900;
+    border: 0.5px solid rgba(255,215,0,0.3);
+}
+
+/* أيقونة الـمايك فـي الزاوية */
+.voice-seat .mic-status-icon {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 18px;
+    height: 18px;
+    background: #000;
+    border: 1.5px solid var(--primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    z-index: 5;
+}
+
+/* زر الـتحكم الرئيسي (الكرسي) */
+.main-seat-btn {
+    width: 45px;
+    height: 45px;
+    border-radius: 15px;
+    border: 2px solid var(--primary);
+    background: #000;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+.main-seat-btn:hover {
+    background: var(--primary);
+    color: #000;
+    transform: scale(1.1);
+}
+
+.main-seat-btn.on-seat {
+    border-color: #ff4757;
+    color: #ff4757;
+}

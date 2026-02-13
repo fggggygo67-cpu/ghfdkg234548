@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📰 أخبار المملكة</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0f1e, #1a1f2f);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* رأس الصفحة */
+        .header {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            border: 2px solid gold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 900;
+            color: gold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 20px;
+            border-radius: 50px;
+            border: 1px solid gold;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: 900;
+            color: gold;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #aaa;
+        }
+        
+        /* أزرار الفلترة */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 25px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid gold;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+        
+        .filter-btn.active {
+            background: gold;
+            color: black;
+        }
+        
+        /* شبكة الأخبار */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        
+        /* بطاقة الخبر */
+        .news-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            overflow: hidden;
+            border: 1px solid rgba(255,215,0,0.3);
+            transition: 0.3s;
+        }
+        
+        .news-card:hover {
+            transform: translateY(-5px);
+            border-color: gold;
+            box-shadow: 0 15px 35px rgba(255,215,0,0.2);
+        }
+        
+        /* شارات الخبر */
+        .badges {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            left: 15px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 2;
+        }
+        
+        .badge {
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 900;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .badge.urgent {
+            background: red;
+            color: white;
+        }
+        
+        .badge.type {
+            background: rgba(0,0,0,0.7);
+            color: gold;
+            border: 1px solid gold;
+        }
+        
+        /* الوسائط */
+        .media {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            cursor: pointer;
+            border-bottom: 2px solid gold;
+        }
+        
+        /* المحتوى */
+        .content {
+            padding: 20px;
+            position: relative;
+        }
+        
+        .title {
+            font-size: 18px;
+            font-weight: 900;
+            color: gold;
+            margin-bottom: 10px;
+            padding-left: 25px;
+        }
+        
+        .text {
+            color: #ddd;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            max-height: 100px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+        
+        .text.expanded {
+            max-height: none;
+        }
+        
+        .read-more {
+            color: gold;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,215,0,0.2);
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .views {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255,215,0,0.1);
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+        
+        /* حالات خاصة */
+        .loading {
+            text-align: center;
+            padding: 60px;
+            grid-column: 1/-1;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,215,0,0.1);
+            border-top-color: gold;
+            border-radius: 50%;
+            animation: spin 1s infinite;
+            margin: 0 auto 20px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 50px;
+            border: 2px dashed gold;
+            grid-column: 1/-1;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* نافذة الصور */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-image {
+            max-width: 90%;
+            max-height: 90%;
+            border: 3px solid gold;
+            border-radius: 15px;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+        }
+        
+        /* زر الرجوع */
+        .back-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 55px;
+            height: 55px;
+            background: gold;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: black;
+            font-size: 24px;
+            cursor: pointer;
+            border: 2px solid white;
+            z-index: 1000;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- رأس الصفحة -->
+    <div class="header">
+        <h1>
+            <i class="fas fa-crown"></i>
+            أخبار المملكة
+        </h1>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-value" id="totalNews">0</div>
+                <div class="stat-label">إجمالي</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="todayNews">0</div>
+                <div class="stat-label">اليوم</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- أزرار الفلترة -->
+    <div class="filters">
+        <button class="filter-btn active" data-filter="all">📰 الكل</button>
+        <button class="filter-btn" data-filter="urgent">🔴 عاجل</button>
+        <button class="filter-btn" data-filter="text">📝 نصوص</button>
+        <button class="filter-btn" data-filter="image">🖼️ صور</button>
+        <button class="filter-btn" data-filter="video">🎥 فيديو</button>
+    </div>
+    
+    <!-- شبكة الأخبار -->
+    <div class="news-grid" id="newsGrid">
+        <div class="loading">
+            <div class="spinner"></div>
+            <p style="color: gold;">جاري تحميل الأخبار...</p>
+        </div>
+    </div>
+    
+</div>
+
+<!-- نافذة عرض الصور -->
+<div class="modal" id="imageModal" onclick="if(event.target===this) closeModal()">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <img src="" alt="" class="modal-image" id="modalImage">
+</div>
+
+<!-- زر الرجوع -->
+<div class="back-btn" onclick="goHome()">
+    <i class="fas fa-home"></i>
+</div>
+
+<script>
+    // =============================================
+    // إعدادات Firebase
+    // =============================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyAvZtrZrmBi3GL7KKEGbVQMn6zDRPcZ5To",
+        authDomain: "jhjpkj-89934.firebaseapp.com",
+        databaseURL: "https://jhjpkj-89934-default-rtdb.firebaseio.com",
+        projectId: "jhjpkj-89934",
+        storageBucket: "jhjpkj-89934.firebasestorage.app",
+        messagingSenderId: "785432262326",
+        appId: "1:785432262326:web:e3756a1ffebbdef4d4d817"
+    };
+
+    // تهيئة Firebase
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.database();
+
+    // =============================================
+    // المتغيرات العامة
+    // =============================================
+    let allNews = [];
+    let currentFilter = 'all';
+    let viewsUpdated = false; // منع تحديث المشاهدات أكثر من مرة
+
+    // =============================================
+    // تحميل الأخبار (مرة واحدة فقط)
+    // =============================================
+    function loadNews() {
+        const grid = document.getElementById('newsGrid');
+        
+        db.ref('news').limitToLast(50).once('value', snapshot => {
+            
+            if (!snapshot.exists()) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-newspaper" style="font-size: 70px; color: gold; margin-bottom: 20px;"></i>
+                        <h2 style="color: gold;">لا توجد أخبار</h2>
+                        <p style="color: #999;">سيتم إضافة الأخبار قريباً...</p>
+                    </div>
+                `;
+                document.getElementById('totalNews').textContent = '0';
+                document.getElementById('todayNews').textContent = '0';
+                return;
+            }
+            
+            // تحويل البيانات لمصفوفة
+            allNews = [];
+            snapshot.forEach(child => {
+                allNews.push({
+                    id: child.key,
+                    ...child.val()
+                });
+            });
+            
+            // ترتيب من الأحدث للأقدم
+            allNews.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            
+            // تحديث الإحصائيات
+            updateStats();
+            
+            // عرض الأخبار
+            displayNews();
+            
+            // تحديث المشاهدات (مرة واحدة فقط)
+            if (!viewsUpdated) {
+                updateAllViews();
+                viewsUpdated = true;
+            }
+            
+        }, error => {
+            console.error('خطأ:', error);
+            grid.innerHTML = `
+                <div style="text-align: center; padding: 50px; color: red; grid-column: 1/-1;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 50px; margin-bottom: 20px;"></i>
+                    <h3>خطأ في تحميل الأخبار</h3>
+                    <p>${error.message}</p>
+                </div>
+            `;
+        });
+    }
+
+    // =============================================
+    // تحديث الإحصائيات
+    // =============================================
+    function updateStats() {
+        document.getElementById('totalNews').textContent = allNews.length;
+        
+        const today = new Date().toDateString();
+        const todayCount = allNews.filter(item => {
+            const itemDate = new Date(item.timestamp).toDateString();
+            return itemDate === today;
+        }).length;
+        
+        document.getElementById('todayNews').textContent = todayCount;
+    }
+
+    // =============================================
+    // عرض الأخبار حسب الفلتر
+    // =============================================
+    function displayNews() {
+        const grid = document.getElementById('newsGrid');
+        
+        let filtered = allNews;
+        if (currentFilter === 'urgent') {
+            filtered = allNews.filter(item => item.urgent);
+        } else if (currentFilter !== 'all') {
+            filtered = allNews.filter(item => item.type === currentFilter);
+        }
+        
+        if (filtered.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-filter" style="font-size: 70px; color: gold; margin-bottom: 20px;"></i>
+                    <h2 style="color: gold;">لا توجد أخبار</h2>
+                    <p style="color: #999;">لا يوجد أخبار في هذا التصنيف</p>
+                </div>
+            `;
+            return;
+        }
+        
+        grid.innerHTML = filtered.map(item => createNewsCard(item)).join('');
+    }
+
+    // =============================================
+    // إنشاء بطاقة خبر
+    // =============================================
+    function createNewsCard(item) {
+        const date = new Date(item.timestamp).toLocaleDateString('ar-EG', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+        
+        let mediaHtml = '';
+        if (item.type === 'image' && item.imageUrl) {
+            mediaHtml = `<img src="${item.imageUrl}" class="media" loading="lazy" onclick="openImage('${item.imageUrl}')">`;
+        } else if (item.type === 'video' && item.videoUrl) {
+            mediaHtml = `<video src="${item.videoUrl}" class="media" controls preload="metadata"></video>`;
+        }
+        
+        const typeIcon = {
+            'text': '📝',
+            'image': '🖼️',
+            'video': '🎥'
+        }[item.type] || '📰';
+        
+        return `
+            <div class="news-card">
+                <div class="badges">
+                    <div>
+                        ${item.urgent ? '<span class="badge urgent">🔴 عاجل</span>' : ''}
+                    </div>
+                    <span class="badge type">${typeIcon}</span>
+                </div>
+                
+                ${mediaHtml}
+                
+                <div class="content">
+                    <h3 class="title">${item.title || 'خبر جديد'}</h3>
+                    
+                    <div class="text" id="text-${item.id}">
+                        ${item.content || ''}
+                    </div>
+                    
+                    ${item.content && item.content.length > 150 ? `
+                        <span class="read-more" onclick="toggleText('${item.id}')">
+                            قراءة المزيد
+                        </span>
+                    ` : ''}
+                    
+                    <div class="footer">
+                        <span><i class="fas fa-calendar"></i> ${date}</span>
+                        <span class="views">
+                            <i class="fas fa-eye"></i> ${item.views || 0}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // =============================================
+    // توسيع النص
+    // =============================================
+    window.toggleText = function(id) {
+        const el = document.getElementById(`text-${id}`);
+        const btn = el.nextElementSibling;
+        
+        if (el.classList.contains('expanded')) {
+            el.classList.remove('expanded');
+            btn.textContent = 'قراءة المزيد';
+        } else {
+            el.classList.add('expanded');
+            btn.textContent = 'عرض أقل';
+        }
+    };
+
+    // =============================================
+    // تحديث المشاهدات (مرة واحدة فقط)
+    // =============================================
+    function updateAllViews() {
+        allNews.forEach(item => {
+            if (item.id) {
+                // تحديث بدون transaction لتجنب الحلقات
+                db.ref(`news/${item.id}/views`).set(firebase.database.ServerValue.increment(1))
+                    .catch(err => console.log('خطأ بسيط في تحديث المشاهدات:', err));
+            }
+        });
+    }
+
+    // =============================================
+    // فتح الصورة
+    // =============================================
+    window.openImage = function(url) {
+        document.getElementById('modalImage').src = url;
+        document.getElementById('imageModal').classList.add('active');
+    };
+
+    window.closeModal = function() {
+        document.getElementById('imageModal').classList.remove('active');
+    };
+
+    // =============================================
+    // أزرار الفلترة
+    // =============================================
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.dataset.filter;
+            displayNews();
+        });
+    });
+
+    // =============================================
+    // العودة للرئيسية
+    // =============================================
+    window.goHome = function() {
+        window.location.href = 'index.html';
+    };
+
+    // =============================================
+    // تشغيل التحميل
+    // =============================================
+    document.addEventListener('DOMContentLoaded', loadNews);
+    
+    console.log('✅ صفحة الأخبار جاهزة - نسخة مستقرة');
+</script>
+
+</body>
+</html>

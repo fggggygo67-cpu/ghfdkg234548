@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>البريد الملكي السري - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050505; --glass: rgba(255,255,255,0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background: var(--bg); color: #fff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+        .chat-header { 
+            background: rgba(0,0,0,0.9); padding: 15px 20px; 
+            border-bottom: 1.5px solid var(--gold); display: flex; 
+            align-items: center; gap: 15px; z-index: 100;
+        }
+        .back-btn { font-size: 20px; color: var(--gold); cursor: pointer; }
+        .friend-info { display: flex; align-items: center; gap: 10px; }
+        .friend-avatar { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--gold); object-fit: cover; }
+
+        .messages-list { 
+            flex: 1; overflow-y: auto; padding: 20px; 
+            display: flex; flex-direction: column; gap: 15px;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+        .msg-bubble { 
+            max-width: 80%; padding: 12px 18px; border-radius: 20px; 
+            font-size: 14px; line-height: 1.5; position: relative;
+            animation: msgFade 0.3s ease;
+        }
+        .msg-me { align-self: flex-start; background: linear-gradient(135deg, var(--gold), #b8860b); color: #000; border-bottom-left-radius: 2px; }
+        .msg-them { align-self: flex-end; background: rgba(255,255,255,0.9); color: #222; border-bottom-right-radius: 2px; }
+
+        .input-area { 
+            padding: 15px; background: #0a0a0a; border-top: 1.5px solid rgba(255,215,0,0.1);
+            display: flex; gap: 10px; align-items: center;
+        }
+        .msg-input { 
+            flex: 1; background: rgba(255,255,255,0.05); border: 1px solid #333; 
+            border-radius: 25px; padding: 12px 20px; color: #fff; outline: none;
+        }
+        .send-btn { 
+            width: 45px; height: 45px; border-radius: 50%; 
+            background: var(--gold); color: #000; border: none; 
+            display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer;
+        }
+
+        @keyframes msgFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="chat-header">
+        <i class="fas fa-arrow-right back-btn" onclick="history.back()"></i>
+        <div class="friend-info">
+            <img id="fAv" src="https://ui-avatars.com/api/?name=U" class="friend-avatar">
+            <div>
+                <div id="fName" style="font-weight:900; font-size:15px; color:gold;">تحميل...</div>
+                <small id="fStatus" style="color:#888; font-size:10px;">متصل الآن</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="messages-list" id="msgList"></div>
+
+    <div class="input-area">
+        <input type="text" id="mInp" class="msg-input" placeholder="اكتب رسالة سرية...">
+        <button class="send-btn" onclick="send()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+
+    <script>
+        const targetUid = new URLSearchParams(window.location.search).get('uid');
+        let myId, chatId;
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user && targetUid) {
+                myId = user.uid;
+                chatId = myId < targetUid ? `${myId}_${targetUid}` : `${targetUid}_${myId}`;
+                init();
+            } else { window.location.href = 'login.html'; }
+        });
+
+        function init() {
+            // جلب بيانات الصديق
+            db.ref(`users/${targetUid}`).on('value', snap => {
+                const u = snap.val();
+                if(u) {
+                    document.getElementById('fName').textContent = u.username;
+                    document.getElementById('fAv').src = window.fixAvatar(u.avatar);
+                }
+            });
+
+            // رادار الرسائل اللحظي
+            db.ref(`privateMessages/${chatId}`).limitToLast(50).on('value', snap => {
+                const list = document.getElementById('msgList');
+                list.innerHTML = '';
+                snap.forEach(c => {
+                    const m = c.val();
+                    const isMe = m.senderId === myId;
+                    list.innerHTML += `<div class="msg-bubble ${isMe ? 'msg-me' : 'msg-them'}">${m.text}</div>`;
+                });
+                list.scrollTop = list.scrollHeight;
+            });
+        }
+
+        function send() {
+            const inp = document.getElementById('mInp');
+            const txt = inp.value.trim();
+            if(!txt) return;
+            
+            db.ref(`privateMessages/${chatId}`).push().set({
+                senderId: myId,
+                text: txt,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            }).then(() => {
+                inp.value = '';
+                // تحديث سجل المحادثة للتنبيه
+                db.ref(`userChats/${myId}/${targetUid}`).set({ lastMsg: txt, timestamp: Date.now() });
+                db.ref(`userChats/${targetUid}/${myId}`).set({ lastMsg: txt, timestamp: Date.now() });
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>دستور المملكة - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #FFD700; --gold-dark: #b8860b; --bg: #050505; --paper: #1a1a1a; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); 
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center; 
+            color: #eee; padding: 40px 20px;
+            background-image: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        /* حاوية المخطوطة الملكية بجدارة */
+        .scroll-container { 
+            width: 100%; max-width: 600px; background: var(--paper); 
+            border: 2px solid var(--gold-dark); border-radius: 5px; 
+            padding: 50px 30px; position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,1), inset 0 0 100px rgba(0,0,0,0.5);
+            animation: scrollOpen 1.5s ease-out;
+        }
+        
+        .scroll-container::before, .scroll-container::after {
+            content: ''; position: absolute; left: -10px; right: -10px; height: 20px;
+            background: linear-gradient(90deg, #333, var(--gold-dark), #333);
+            border-radius: 10px;
+        }
+        .scroll-container::before { top: -10px; }
+        .scroll-container::after { bottom: -10px; }
+
+        .header { text-align: center; margin-bottom: 50px; }
+        .header i { font-size: 50px; color: var(--gold); filter: drop-shadow(0 0 15px gold); margin-bottom: 20px; }
+        .header h1 { font-size: 28px; font-weight: 900; color: var(--gold); letter-spacing: 2px; }
+
+        .law-item { margin-bottom: 35px; position: relative; padding-right: 25px; }
+        .law-item::before { content: '◈'; position: absolute; right: 0; color: var(--gold); font-size: 18px; }
+        .law-title { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 10px; display: block; }
+        .law-text { font-size: 14px; line-height: 1.8; color: #ccc; text-align: justify; }
+
+        /* ختم الشمع الأحمر بجدارة */
+        .royal-seal { 
+            margin: 50px auto 30px; width: 100px; height: 100px; 
+            background: #8b0000; border-radius: 50%; display: flex; 
+            align-items: center; justify-content: center; font-size: 40px; 
+            color: #fff; box-shadow: 0 0 20px rgba(139,0,0,0.5);
+            border: 4px solid #600; transform: rotate(-15deg);
+            animation: sealDrop 2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-pledge { 
+            width: 100%; padding: 18px; background: none; border: 2px solid var(--gold); 
+            color: var(--gold); border-radius: 15px; font-weight: 900; cursor: pointer; 
+            transition: 0.4s; font-size: 16px; margin-top: 20px;
+        }
+        .btn-pledge:hover { background: var(--gold); color: #000; box-shadow: 0 0 30px gold; }
+
+        .back-btn { position: fixed; bottom: 20px; left: 20px; width: 50px; height: 50px; background: #222; color: gold; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; border: 1px solid gold; z-index: 100; }
+
+        @keyframes scrollOpen { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+        @keyframes sealDrop { from { transform: scale(3) rotate(0); opacity: 0; } to { transform: scale(1) rotate(-15deg); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="scroll-container">
+        <div class="header">
+            <i class="fas fa-gavel"></i>
+            <h1>دستور مملكـة ابن هادي</h1>
+            <div style="height:2px; background:linear-gradient(90deg, transparent, var(--gold), transparent); width:80%; margin:15px auto;"></div>
+        </div>
+
+        <div class="law-item">
+            <span class="law-title">المادة الأولى: هيبة المقام السامي</span>
+            <p class="law-text">يُمنع منعاً باتاً التطاول بالقول أو الإشارة على مبرمج ومؤسس المملكة، وتعتبر أوامره نافذة ولا تقبل النقاش داخل أسوار الدواوين.</p>
+        </div>
+
+        <div class="law-item">
+            <span class="law-title">المادة الثانية: الأخوة والاحترام</span>
+            <p class="law-text">كافة الرعايا متساوون في حق الاحترام والتقدير، ويُحظر استخدام الكلمات النابية أو التحرش أو إثارة الفتن الطائفية والعرقية.</p>
+        </div>
+
+        <div class="law-item">
+            <span class="law-title">المادة الثالثة: حرمة الرسائل الخاصة</span>
+            <p class="law-text">الرسائل الخاصة هي أسرار لا يراها إلا طرفاها، وأي محاولة لابتزاز رعية بلقطات شاشة أو غيرها تؤدي للنفي المؤبد من المملكة.</p>
+        </div>
+
+        <div class="law-item">
+            <span class="law-title">المادة الرابعة: سيادة التحديات</span>
+            <p class="law-text">تحديات الـ PK هي ساحة للمنافسة الشريفة، ويُمنع استخدام أي وسيلة غش أو تلاعب بالنقاط، والمنتصر يُعامل بكل إجلال وتقدير.</p>
+        </div>
+
+        <div class="royal-seal">
+            <i class="fas fa-crown"></i>
+        </div>
+        
+        <p style="text-align:center; font-size:11px; color:var(--gold); font-weight:900;">خُتم بمباركة الملك ومبرمج المملكة</p>
+
+        <button class="btn-pledge" onclick="pledge()">أقسمتُ بالولاء والطاعة ✨</button>
+    </div>
+
+    <a href="rooms.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        function pledge() {
+            new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+            alert("تم تسجيل قسم الولاء بماء الذهب! سر على بركة الله يا رعية الملك. ✨");
+            location.href = 'rooms.html';
+        }
+    </script>
+</body>
+</html>

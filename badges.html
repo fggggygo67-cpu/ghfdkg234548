@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان الأوسمة الإمبراطوري - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { 
+            --gold: #FFD700; 
+            --gold-dark: #b8860b; 
+            --bg: #050105; 
+            --glass: rgba(255, 255, 255, 0.03); 
+            --neon-blue: #00f3ff; 
+            --neon-red: #ff0055; 
+            --neon-purple: #bc13fe;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg); min-height: 100vh; color: #fff;
+            background: radial-gradient(circle at center, #1a0515 0%, #000 100%);
+            overflow-x: hidden; padding-bottom: 80px; perspective: 1500px;
+        }
+
+        /* الهيدر الملكي */
+        .header { 
+            padding: 80px 20px 50px; text-align: center; position: relative; z-index: 10;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.15);
+        }
+        .header h1 { font-size: 42px; font-weight: 900; color: var(--gold); text-shadow: 0 0 40px rgba(255, 215, 0, 0.5); letter-spacing: 3px; }
+        .header p { color: #888; font-size: 15px; margin-top: 10px; font-weight: 700; }
+
+        /* شبكة الأوسمة */
+        .badges-grid { 
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); 
+            gap: 30px; padding: 40px 20px; max-width: 1500px; margin: 0 auto; 
+        }
+
+        /* تصميم كارت الوسام النابض بجدارة */
+        .badge-card { 
+            background: rgba(255, 255, 255, 0.02); border: 1.5px solid rgba(255, 255, 255, 0.08); 
+            border-radius: 50px; padding: 40px 20px; text-align: center; 
+            transition: 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; 
+            overflow: hidden; backdrop-filter: blur(30px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            transform-style: preserve-3d;
+        }
+        .badge-card:hover { transform: translateY(-20px) rotateX(10deg) scale(1.05); border-color: var(--gold); box-shadow: 0 40px 100px rgba(255, 215, 0, 0.25); }
+        
+        /* محراب الهالة الضوئية */
+        .aura-ring { 
+            position: absolute; top: 20%; left: 50%; transform: translateX(-50%);
+            width: 100px; height: 100px; border-radius: 50%;
+            background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+            opacity: 0.1; animation: rotateAura 10s linear infinite; pointer-events: none;
+        }
+        @keyframes rotateAura { from { transform: translateX(-50%) rotate(0deg); } to { transform: translateX(-50%) rotate(360deg); } }
+
+        /* أيقونات نابضة */
+        .badge-icon { 
+            font-size: 55px; margin-bottom: 25px; display: block; position: relative; z-index: 2;
+            filter: drop-shadow(0 0 20px currentColor);
+            animation: iconPulse 2s infinite ease-in-out;
+        }
+        @keyframes iconPulse { 0%, 100% { transform: scale(1); filter: brightness(1) drop-shadow(0 0 10px currentColor); } 50% { transform: scale(1.15); filter: brightness(1.3) drop-shadow(0 0 30px currentColor); } }
+
+        /* ألقاب متحركة الألوان */
+        .badge-name { 
+            font-size: 18px; font-weight: 900; margin-bottom: 12px; display: block;
+            background: linear-gradient(90deg, #fff, var(--gold), #fff);
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: titleFlow 3s linear infinite; letter-spacing: 1px;
+        }
+        @keyframes titleFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+        .badge-desc { font-size: 10px; color: #666; font-weight: 700; line-height: 1.6; display: block; opacity: 0.8; }
+
+        /* باقات ألوان الأوسمة */
+        .gold { color: var(--gold); }
+        .blue { color: var(--neon-blue); }
+        .red { color: var(--neon-red); }
+        .purple { color: var(--neon-purple); }
+        .silver { color: #C0C0C0; }
+        .emerald { color: #2ed573; }
+
+        /* أزرار السيادة */
+        .back-btn { position: fixed; bottom: 40px; right: 40px; width: 75px; height: 75px; background: var(--gold); color: #000; border-radius: 25px; display: flex; align-items: center; justify-content: center; font-size: 30px; text-decoration: none; z-index: 1000; box-shadow: 0 20px 50px rgba(255, 215, 0, 0.4); transition: 0.5s; border: 4px solid #fff; }
+        .back-btn:hover { transform: scale(1.1) rotate(-10deg); background: #fff; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+        .badge-card { animation: fadeIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>ديوان الأوسمة الإمبراطورية</h1>
+        <p>تيجانُ الفخرِ والسيادة.. مـنحُها لمن أخلصَ الـولاء لـلعرش 👑💎</p>
+    </div>
+
+    <div class="badges-grid" id="badgesGrid">
+        <!-- أوسمة الكرم - نبض ذهبي -->
+        <div class="badge-card" style="animation-delay: 0.1s;">
+            <div class="aura-ring"></div>
+            <i class="fas fa-crown badge-icon gold"></i>
+            <span class="badge-name" style="background-image: linear-gradient(90deg, #ffd700, #fff, #ffd700);">ملك الياقوت</span>
+            <span class="badge-desc">يُمنح لـأكثر الرعايا إنفاقاً لـلياقوت فـي المملكة.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 0.2s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-blue) 0%, transparent 70%);"></div>
+            <i class="fas fa-gem badge-icon blue"></i>
+            <span class="badge-name" style="background-image: linear-gradient(90deg, #00f3ff, #fff, #00f3ff);">نجم النخبة</span>
+            <span class="badge-desc">لـأصحاب الحسابات المميزة والـوجود الراقي.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 0.3s;">
+            <div class="aura-ring"></div>
+            <i class="fas fa-coins badge-icon gold" style="animation: iconPulse 1.5s infinite alternate;"></i>
+            <span class="badge-name" style="background-image: linear-gradient(90deg, #ffd700, #fff, #ffd700);">خزنة الذهب</span>
+            <span class="badge-desc">لـمن تـخطى رصيده المليون نقطة ذهبية.</span>
+        </div>
+
+        <!-- أوسمة التحدي - نبض لهبي -->
+        <div class="badge-card" style="animation-delay: 0.4s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-red) 0%, transparent 70%);"></div>
+            <i class="fas fa-swords badge-icon red" style="animation: iconPulse 1s infinite;"></i>
+            <span class="badge-name" style="background-image: linear-gradient(90deg, #ff0055, #fff, #ff0055);">لهيب الحرب</span>
+            <span class="badge-desc">يُمنح لـأبطال الـ PK الذين لا يـُقهرون.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 0.5s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, silver 0%, transparent 70%);"></div>
+            <i class="fas fa-shield-halved badge-icon silver"></i>
+            <span class="badge-name" style="background-image: linear-gradient(90deg, #ccc, #fff, #ccc);">حارس النظام</span>
+            <span class="badge-desc">لـلمشرفين والمدراء المخلصين لـلقانون.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 0.6s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-blue) 0%, transparent 70%);"></div>
+            <i class="fas fa-bolt badge-icon blue" style="animation: iconPulse 0.5s infinite;"></i>
+            <span class="badge-name" style="background-image: linear-gradient(90deg, #00f3ff, #fff, #00f3ff);">برق الحروف</span>
+            <span class="badge-desc">لـلفائزين فـي ألعاب سرعة الـكتابة.</span>
+        </div>
+
+        <!-- أوسمة التفاعل - نبض عاطفي -->
+        <div class="badge-card" style="animation-delay: 0.7s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, #ff4757 0%, transparent 70%);"></div>
+            <i class="fas fa-heart badge-icon red"></i>
+            <span class="badge-name" style="background-image: linear-gradient(90deg, #ff4757, #ff9ff3, #ff4757);">سفير البهجة</span>
+            <span class="badge-desc">لـناشري الـسعادة الدائمين فـي الديوان.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 0.8s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-purple) 0%, transparent 70%);"></div>
+            <i class="fas fa-camera-retro badge-icon purple"></i>
+            <span class="badge-name" style="background-image: linear-gradient(90deg, #bc13fe, #fff, #bc13fe);">صانع اللحظات</span>
+            <span class="badge-desc">لـأكثر الرعايا مشاركة لـلصور والـقصص.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 0.9s;">
+            <div class="aura-ring"></div>
+            <i class="fas fa-feather-pointed badge-icon gold"></i>
+            <span class="badge-name">المبتكر الملكي</span>
+            <span class="badge-desc">لـأصحاب الأفكار الـذهبية فـي ديوان الابتكار.</span>
+        </div>
+
+        <!-- أوسمة الولاء - نبض راسخ -->
+        <div class="badge-card" style="animation-delay: 1s;">
+            <div class="aura-ring"></div>
+            <i class="fas fa-hand-holding-heart badge-icon gold"></i>
+            <span class="badge-name">وفاء الملوك</span>
+            <span class="badge-desc">لـمن أتم عاماً كاملاً فـي رحاب مملكـتنا.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 1.1s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, #fff 0%, transparent 70%);"></div>
+            <i class="fas fa-landmark badge-icon silver"></i>
+            <span class="badge-name">عميد الدواوين</span>
+            <span class="badge-desc">لـلرعايا ذوي الـخبرة العالية والـرتب الـرفيعة.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 1.2s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-purple) 0%, transparent 70%);"></div>
+            <i class="fas fa-user-shield badge-icon purple"></i>
+            <span class="badge-name">صقر السيادة</span>
+            <span class="badge-desc">لـمن يـحمي هيبة الشات مـن العابثين.</span>
+        </div>
+
+        <!-- أوسمة فريدة - نبض كوني -->
+        <div class="badge-card" style="animation-delay: 1.3s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-blue) 0%, transparent 70%);"></div>
+            <i class="fas fa-magic badge-icon blue"></i>
+            <span class="badge-name">أمير الأثير</span>
+            <span class="badge-desc">لـمن يـمتلك أطيافاً نيونية وأجنحة نادرة.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 1.4s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-blue) 0%, transparent 70%);"></div>
+            <i class="fas fa-microphone badge-icon blue"></i>
+            <span class="badge-name">صوت العرش</span>
+            <span class="badge-desc">لـلرعايا المتميزين فـي الـدواوين الـصوتية.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 1.5s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-red) 0%, transparent 70%);"></div>
+            <i class="fas fa-gift badge-icon red" style="animation: iconPulse 1.2s infinite alternate-reverse;"></i>
+            <span class="badge-name">كريم اليد</span>
+            <span class="badge-desc">لـمن لا تـتوقف هداياه عن إبهار الجميع.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 1.6s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, #fff 0%, transparent 70%);"></div>
+            <i class="fas fa-star-and-crescent badge-icon silver" style="animation: rotateAura 5s linear infinite;"></i>
+            <span class="badge-name">نور المملكة</span>
+            <span class="badge-desc">لـلرعايا الأكثر تواجداً خلال الـليل.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 1.7s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-red) 0%, transparent 70%);"></div>
+            <i class="fas fa-fire-burner badge-icon red"></i>
+            <span class="badge-name">شعلة الـنشاط</span>
+            <span class="badge-desc">لـأصحاب الـتفاعل المستمر بـدون انقطاع.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 1.8s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-purple) 0%, transparent 70%);"></div>
+            <i class="fas fa-brain badge-icon purple"></i>
+            <span class="badge-name">حكيم المملكة</span>
+            <span class="badge-desc">لـلفائزين فـي تـحديات الذكاء والألغاز.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 1.9s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-blue) 0%, transparent 70%);"></div>
+            <i class="fas fa-diamond badge-icon blue"></i>
+            <span class="badge-name">بريق الألماس</span>
+            <span class="badge-desc">وسام فخم لـلموالين لـلمقام السامي.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 2s;">
+            <div class="aura-ring"></div>
+            <i class="fas fa-medal badge-icon gold"></i>
+            <span class="badge-name">سيف الحق</span>
+            <span class="badge-desc">وسام يُمنح بـأمر ملكي مـباشر لـلمتميزين.</span>
+        </div>
+
+        <div class="badge-card" style="animation-delay: 2.1s;">
+            <div class="aura-ring" style="background: radial-gradient(circle, var(--neon-red) 0%, transparent 70%);"></div>
+            <i class="fas fa-dragon badge-icon red" style="animation: iconPulse 3s infinite;"></i>
+            <span class="badge-name" style="background-image: linear-gradient(90deg, red, gold, red);">درع التنين</span>
+            <span class="badge-desc">لـقادة التحالفات والعائلات الـقوية.</span>
+        </div>
+    </div>
+
+    <a href="rooms.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        // محرك الأبعاد الثلاثية التفاعلي بجدارة
+        function handle3DEffect(e) {
+            const cards = document.querySelectorAll('.badge-card');
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                if (x > 0 && x < rect.width && y > 0 && y < rect.height) {
+                    const rotateX = (y - rect.height/2) / 8;
+                    const rotateY = -(x - rect.width/2) / 8;
+                    card.style.transform = `translateY(-20px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+                } else {
+                    card.style.transform = '';
+                }
+            });
+        }
+        document.body.addEventListener('mousemove', handle3DEffect);
+    </script>
+</body>
+</html>

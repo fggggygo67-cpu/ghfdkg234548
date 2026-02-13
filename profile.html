@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان الهوية الملكية - ابن هادي</title>
+    <!-- رابط أيقونات مطور لـتجاوز الحجب بجدارة -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { 
+            --gold: #FFD700; 
+            --bg: #050505; 
+            --card: rgba(255,255,255,0.03);
+            --programmer: #ff4757;
+            --owner: #FFD700;
+            --manager: #FFA500;
+            --supervisor: #3498db;
+            --minister: #9b59b6;
+            --elite: #e74c3c;
+            --golden: #f1c40f;
+            --subject: #95a5a6;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { 
+            background: radial-gradient(circle at top, #1a0a2e 0%, #000 100%); 
+            color: #fff; 
+            min-height: 100vh; 
+            padding: 20px; 
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: "👑";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            font-size: 300px;
+            opacity: 0.03;
+            transform: rotate(15deg);
+            pointer-events: none;
+        }
+
+        .profile-card { 
+            background: rgba(255,255,255,0.02); 
+            backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255,215,0,0.2); 
+            border-radius: 40px;
+            padding: 40px 20px; 
+            text-align: center; 
+            max-width: 500px; 
+            margin: 20px auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .profile-card::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--gold), transparent);
+        }
+
+        .av-container { 
+            position: relative; 
+            width: 130px; 
+            height: 130px; 
+            margin: 0 auto 20px; 
+        }
+        
+        #userAv { 
+            width: 100%; 
+            height: 100%; 
+            border-radius: 30px; 
+            border: 4px solid var(--gold); 
+            object-fit: cover;
+            box-shadow: 0 0 30px rgba(255,215,0,0.3);
+            transition: 0.5s;
+        }
+        
+        #userAv:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px rgba(255,215,0,0.5);
+        }
+        
+        #userFrame { 
+            position: absolute; 
+            inset: -15%; 
+            width: 130%; 
+            height: 130%; 
+            pointer-events: none; 
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 14px;
+            margin: 15px 0;
+            border: 2px solid;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .nation-badge { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            background: rgba(0,0,0,0.5); 
+            border: 1px solid gold; 
+            padding: 8px 20px; 
+            border-radius: 30px; 
+            font-size: 13px; 
+            margin-bottom: 15px; 
+            font-weight: 900; 
+            backdrop-filter: blur(5px);
+        }
+
+        .lvl-section { 
+            margin: 30px 0; 
+            background: rgba(255,255,255,0.02);
+            padding: 20px;
+            border-radius: 25px;
+            border: 1px solid rgba(255,215,0,0.1);
+        }
+        
+        .lvl-badge { 
+            background: linear-gradient(135deg, #b8860b, #ffd700); 
+            color: #000; 
+            padding: 8px 25px; 
+            border-radius: 15px; 
+            font-weight: 900; 
+            font-size: 20px; 
+            display: inline-block; 
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(255,215,0,0.3);
+        }
+        
+        .xp-bar-container { 
+            width: 100%; 
+            height: 12px; 
+            background: rgba(255,255,255,0.05); 
+            border-radius: 20px; 
+            overflow: hidden; 
+            margin-top: 10px;
+            border: 1px solid rgba(255,215,0,0.2);
+        }
+        
+        .xp-bar-fill { 
+            height: 100%; 
+            background: linear-gradient(90deg, #ffd700, #ff4757); 
+            width: 0%; 
+            transition: 1s;
+            position: relative;
+        }
+        
+        .xp-bar-fill::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .xp-text { 
+            font-size: 11px; 
+            color: #aaa; 
+            margin-top: 8px; 
+            font-weight: 700; 
+        }
+
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            margin-top: 30px; 
+        }
+        
+        .stat-box { 
+            background: rgba(255,255,255,0.03); 
+            padding: 20px; 
+            border-radius: 25px; 
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.3s;
+        }
+        
+        .stat-box:hover {
+            border-color: gold;
+            transform: translateY(-5px);
+        }
+        
+        .stat-val { 
+            display: block; 
+            font-size: 24px; 
+            font-weight: 900; 
+            color: gold; 
+        }
+        
+        .stat-lbl { 
+            font-size: 11px; 
+            color: #666; 
+        }
+
+        .btn-edit { 
+            width: 100%; 
+            padding: 18px; 
+            border-radius: 20px; 
+            border: 2px solid var(--gold); 
+            background: transparent; 
+            color: var(--gold); 
+            font-weight: 900; 
+            cursor: pointer; 
+            margin-top: 30px; 
+            transition: 0.3s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-edit:hover { 
+            background: var(--gold); 
+            color: #000;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255,215,0,0.3);
+        }
+
+        .back-btn { 
+            position: fixed; 
+            bottom: 30px; 
+            right: 30px; 
+            width: 65px; 
+            height: 65px; 
+            background: var(--gold); 
+            color: #000; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 26px; 
+            text-decoration: none; 
+            border: 3px solid #fff; 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            transition: 0.3s;
+            z-index: 1000;
+        }
+        
+        .back-btn:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+        
+        .role-icon {
+            font-size: 16px;
+            margin-right: 5px;
+        }
+        
+        .programmer-bg {
+            background: linear-gradient(135deg, rgba(255,71,87,0.2), rgba(255,71,87,0.05));
+            border-color: #ff4757 !important;
+        }
+        
+        .owner-bg {
+            background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,215,0,0.05));
+            border-color: gold !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="profile-card" id="profileCard">
+        <div class="av-container">
+            <img id="userAv" src="https://ui-avatars.com/api/?name=User">
+            <img id="userFrame" src="" style="display:none;">
+        </div>
+
+        <div id="nationBox" class="nation-badge">
+            <span id="flagIcon">🇮🇶</span>
+            <span id="nationName">رعية بـلا علم</span>
+        </div>
+
+        <h1 id="userName" style="font-weight: 900; font-size: 32px; margin-bottom: 5px;">جاري التحميل...</h1>
+        
+        <!-- رتبة المستخدم مع أيقونة وألوان مخصصة -->
+        <div id="rankContainer">
+            <div id="userRankBadge" class="rank-badge">
+                <span id="rankIcon">👤</span>
+                <span id="userRankText">رعية</span>
+            </div>
+        </div>
+
+        <div class="lvl-section">
+            <div class="lvl-badge" id="lvlVal">Lv.1</div>
+            <div class="xp-bar-container">
+                <div class="xp-bar-fill" id="xpBar"></div>
+            </div>
+            <div class="xp-text" id="xpText">0 / 100 XP</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <span class="stat-val" id="userPoints">0</span>
+                <span class="stat-lbl">ياقوت المملكة</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-val" id="userFriends">0</span>
+                <span class="stat-lbl">الرفاق الـمخلصين</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-val" id="userRooms">0</span>
+                <span class="stat-lbl">الديوان المملوك</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-val" id="userBank">0</span>
+                <span class="stat-lbl">خزنة المملكة</span>
+            </div>
+        </div>
+
+        <button class="btn-edit" onclick="location.href='profile-edit.html'">
+            <i class="fas fa-edit"></i> تـعديل الـهوية الملكية
+        </button>
+    </div>
+
+    <a href="rooms.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        // 🌍 أعلام الدول
+        const NATION_FLAGS = { 
+            'العراق': '🇮🇶', 'السعودية': '🇸🇦', 'سوريا': '🇸🇾', 'فلسطين': '🇵🇸', 
+            'الأردن': '🇯🇴', 'مصر': '🇪🇬', 'الكويت': '🇰🇼', 'الإمارات': '🇦🇪', 
+            'قطر': '🇶🇦', 'عمان': '🇴🇲', 'البحرين': '🇧🇭', 'لبنان': '🇱🇧', 
+            'اليمن': '🇾🇪', 'المغرب': '🇲🇦', 'الجزائر': '🇩🇿', 'تونس': '🇹🇳',
+            'السودان': '🇸🇩', 'ليبيا': '🇱🇾'
+        };
+
+        // 👑 نظام الرتب المتكامل - أيقونات وألوان
+        const RANK_SYSTEM = {
+            'مبرمج المملكة': {
+                icon: '⚜️',
+                color: '#ff4757',
+                bgColor: 'linear-gradient(135deg, #ff4757, #ff6b81)',
+                borderColor: '#ff4757',
+                className: 'programmer-bg',
+                level: 100
+            },
+            'مبرمج التطبيق': {
+                icon: '💎',
+                color: '#ff4757',
+                bgColor: 'linear-gradient(135deg, #ff4757, #ff6b81)',
+                borderColor: '#ff4757',
+                className: 'programmer-bg',
+                level: 90
+            },
+            'مالك': {
+                icon: '👑',
+                color: '#FFD700',
+                bgColor: 'linear-gradient(135deg, #FFD700, #f39c12)',
+                borderColor: 'gold',
+                className: 'owner-bg',
+                level: 80
+            },
+            'مدير': {
+                icon: '⚔️',
+                color: '#FFA500',
+                bgColor: 'linear-gradient(135deg, #FFA500, #e67e22)',
+                borderColor: '#FFA500',
+                level: 70
+            },
+            'وزير': {
+                icon: '📜',
+                color: '#9b59b6',
+                bgColor: 'linear-gradient(135deg, #9b59b6, #8e44ad)',
+                borderColor: '#9b59b6',
+                level: 60
+            },
+            'مشرف': {
+                icon: '🛡️',
+                color: '#3498db',
+                bgColor: 'linear-gradient(135deg, #3498db, #2980b9)',
+                borderColor: '#3498db',
+                level: 50
+            },
+            'النخبة': {
+                icon: '🏆',
+                color: '#e74c3c',
+                bgColor: 'linear-gradient(135deg, #e74c3c, #c0392b)',
+                borderColor: '#e74c3c',
+                level: 40
+            },
+            'الذهبية': {
+                icon: '⭐',
+                color: '#f1c40f',
+                bgColor: 'linear-gradient(135deg, #f1c40f, #f39c12)',
+                borderColor: '#f1c40f',
+                level: 30
+            },
+            'رعية': {
+                icon: '👤',
+                color: '#95a5a6',
+                bgColor: 'linear-gradient(135deg, #95a5a6, #7f8c8d)',
+                borderColor: '#95a5a6',
+                level: 10
+            }
+        };
+
+        // ✅ التحقق من المستخدم المصادق عليه
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                // الاستماع للتحديثات المباشرة
+                db.ref(`users/${user.uid}`).on('value', async snap => {
+                    const u = snap.val() || {};
+                    
+                    // 📝 المعلومات الأساسية
+                    document.getElementById('userName').textContent = u.username || 'مستخدم';
+                    document.getElementById('userAv').src = fixAvatar(u.avatar);
+                    
+                    // 👑 نظام الرتب - معالجة الرتبة وعرضها
+                    const userRank = u.rank || 'رعية';
+                    const rankInfo = RANK_SYSTEM[userRank] || RANK_SYSTEM['رعية'];
+                    
+                    const rankBadge = document.getElementById('userRankBadge');
+                    const rankText = document.getElementById('userRankText');
+                    const rankIcon = document.getElementById('rankIcon');
+                    const profileCard = document.getElementById('profileCard');
+                    
+                    // تحديث نص الرتبة
+                    rankText.textContent = userRank;
+                    rankIcon.textContent = rankInfo.icon;
+                    
+                    // تحديث ألوان الرتبة
+                    rankBadge.style.background = rankInfo.bgColor;
+                    rankBadge.style.color = '#fff';
+                    rankBadge.style.borderColor = rankInfo.borderColor;
+                    rankBadge.style.boxShadow = `0 0 20px ${rankInfo.borderColor}40`;
+                    
+                    // إضافة كلاس خاص إن وجد
+                    if (rankInfo.className) {
+                        rankBadge.classList.add(rankInfo.className);
+                    }
+                    
+                    // تحديث عنوان الرتبة
+                    document.getElementById('userRank').textContent = userRank;
+                    
+                    // 💰 العملة
+                    document.getElementById('userPoints').textContent = (u.points || 0).toLocaleString();
+                    document.getElementById('userBank').textContent = (u.bankSavings || 0).toLocaleString();
+                    
+                    // 👥 الأصدقاء
+                    const friendsCount = u.friends ? Object.keys(u.friends).length : 0;
+                    document.getElementById('userFriends').textContent = friendsCount;
+                    
+                    // 🏠 الغرف المملوكة
+                    const roomsSnap = await db.ref('rooms').orderByChild('ownerId').equalTo(user.uid).once('value');
+                    const roomsCount = roomsSnap.numChildren();
+                    document.getElementById('userRooms').textContent = roomsCount;
+                    
+                    // 📈 نظام المستويات والخبرة
+                    const xp = u.xp || 0;
+                    const lvl = Math.floor(Math.sqrt(xp / 100)) + 1;
+                    const nextLvlXp = Math.pow(lvl, 2) * 100;
+                    const currentLvlXp = Math.pow(lvl - 1, 2) * 100;
+                    const progress = ((xp - currentLvlXp) / (nextLvlXp - currentLvlXp)) * 100;
+
+                    document.getElementById('lvlVal').textContent = `Lv.${lvl}`;
+                    document.getElementById('xpBar').style.width = `${progress}%`;
+                    document.getElementById('xpText').textContent = `${xp.toLocaleString()} / ${nextLvlXp.toLocaleString()} XP`;
+
+                    // 🌍 إظهار العلم والدولة
+                    if(u.nation) {
+                        document.getElementById('flagIcon').textContent = NATION_FLAGS[u.nation] || '🇮🇶';
+                        document.getElementById('nationName').textContent = u.nation;
+                    }
+
+                    // 🖼️ إظهار الإطار
+                    if(u.activeFrame) {
+                        document.getElementById('userFrame').src = u.activeFrame;
+                        document.getElementById('userFrame').style.display = 'block';
+                    } else {
+                        document.getElementById('userFrame').style.display = 'none';
+                    }
+                    
+                    // ⏱️ آخر ظهور
+                    if (u.lastSeen) {
+                        const lastSeen = new Date(u.lastSeen);
+                        const now = new Date();
+                        const diffHours = Math.floor((now - lastSeen) / 3600000);
+                        
+                        if (diffHours < 24) {
+                            console.log(`🟢 آخر ظهور: منذ ${diffHours} ساعة`);
+                        }
+                    }
+                });
+            } else { 
+                location.href = 'login.html'; 
+            }
+        });
+
+        // 🖼️ دالة معالجة الصورة الرمزية
+        function fixAvatar(avatar) {
+            return (!avatar || typeof avatar !== 'string' || avatar.length < 10) 
+                ? "https://ui-avatars.com/api/?background=random&color=fff&name=User" 
+                : avatar;
+        }
+        window.fixAvatar = fixAvatar;
+
+        console.log("✅ ديوان الهوية الملكية - تم التفعيل بنجاح");
+    </script>
+</body>
+</html>

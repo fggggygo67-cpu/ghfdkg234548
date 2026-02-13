@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مجلس الابتكار الإمبراطوري - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --gold-dark: #b8860b; --bg: #050105; --neon-blue: #00f3ff; --neon-purple: #bc13fe; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg); 
+            min-height: 100vh; overflow-x: hidden; color: #fff;
+            background: radial-gradient(circle at center, #1a0520 0%, #000 100%);
+        }
+
+        /* خلفية الأثير المطور بجدارة */
+        #canvas-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+        /* الهيدر الملكي مع الإحصائيات */
+        .royal-header { 
+            padding: 60px 20px; text-align: center; position: relative; z-index: 10;
+            background: linear-gradient(to bottom, rgba(188, 19, 254, 0.1), transparent);
+            border-bottom: 2px solid rgba(255, 215, 0, 0.1);
+        }
+        .royal-header h1 { font-size: 40px; font-weight: 900; color: var(--gold); text-shadow: 0 0 30px rgba(255, 215, 0, 0.5); }
+        
+        .stats-board { 
+            display: flex; justify-content: center; gap: 20px; margin-top: 30px; flex-wrap: wrap;
+        }
+        .stat-item { background: rgba(255,255,255,0.03); padding: 15px 25px; border-radius: 20px; border: 1.5px solid var(--gold-dark); text-align: center; min-width: 120px; backdrop-filter: blur(10px); }
+        .stat-val { font-size: 24px; font-weight: 900; color: var(--gold); display: block; }
+        .stat-label { font-size: 10px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* منطقة إدخال الاقتراح المطورة بجبارة */
+        .input-chamber { 
+            width: 92%; max-width: 750px; margin: -40px auto 60px; position: relative; z-index: 20;
+            background: rgba(10, 5, 15, 0.9); border: 2px solid var(--gold); border-radius: 40px; 
+            padding: 35px; box-shadow: 0 30px 100px rgba(0,0,0,0.9); border-style: double;
+        }
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .suggest-select { background: #000; border: 1.5px solid #333; color: var(--gold); padding: 12px; border-radius: 15px; outline: none; font-weight: 700; cursor: pointer; }
+        
+        .suggest-input { 
+            width: 100%; background: rgba(255,255,255,0.02); border: 1.5px solid #222; 
+            border-radius: 20px; padding: 25px; color: #fff; outline: none; 
+            font-size: 18px; text-align: center; margin-bottom: 20px; transition: 0.4s; font-weight: 700;
+        }
+        .suggest-input:focus { border-color: var(--neon-blue); box-shadow: 0 0 20px rgba(0, 243, 255, 0.1); }
+        
+        .btn-launch { 
+            width: 100%; padding: 22px; background: linear-gradient(135deg, var(--gold-dark), var(--gold)); 
+            color: #000; border: none; border-radius: 25px; font-weight: 900; cursor: pointer; 
+            font-size: 18px; box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3); transition: 0.4s;
+        }
+        .btn-launch:hover { transform: scale(1.02); filter: brightness(1.2); letter-spacing: 1px; }
+
+        /* جدار الابتكار الأسطوري بجدارة */
+        .innovation-wall { padding: 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 35px; max-width: 1600px; margin: 0 auto; position: relative; z-index: 5; }
+        
+        .innovation-card { 
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(30px); 
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 40px; padding: 35px; 
+            transition: 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden;
+        }
+        .innovation-card:hover { transform: translateY(-15px) rotate(1deg); border-color: var(--gold); box-shadow: 0 30px 80px rgba(255, 215, 0, 0.2); }
+        
+        /* شارة الحالة */
+        .status-badge { position: absolute; top: 20px; left: 20px; padding: 5px 15px; border-radius: 10px; font-size: 10px; font-weight: 900; text-transform: uppercase; }
+        .status-pending { background: rgba(255, 215, 0, 0.1); color: gold; border: 1px solid gold; }
+        .status-accepted { background: rgba(0, 243, 255, 0.1); color: var(--neon-blue); border: 1px solid var(--neon-blue); }
+        .status-done { background: rgba(0, 255, 100, 0.1); color: #00ff64; border: 1px solid #00ff64; box-shadow: 0 0 15px #00ff64; }
+
+        .user-block { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; margin-top: 15px; }
+        .user-av { width: 50px; height: 50px; border-radius: 50%; border: 2.5px solid var(--gold); }
+        .user-meta b { color: var(--gold); font-size: 14px; display: block; }
+        .user-meta span { color: #555; font-size: 9px; font-weight: 900; }
+
+        .suggest-text { font-size: 17px; line-height: 1.8; color: #eee; text-align: center; font-style: italic; font-weight: 700; }
+        
+        .admin-controls { margin-top: 25px; display: flex; gap: 10px; justify-content: center; display: none; }
+        .adm-btn { background: #000; border: 1.5px solid #333; color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 10px; font-weight: 900; cursor: pointer; transition: 0.3s; }
+        .adm-btn:hover { border-color: var(--gold); color: gold; }
+
+        .vote-section { margin-top: 30px; text-align: center; }
+        .btn-vote { background: none; border: 2px solid var(--gold-dark); color: var(--gold); padding: 10px 30px; border-radius: 20px; font-weight: 900; font-size: 13px; cursor: pointer; transition: 0.4s; }
+        .btn-vote:hover { background: var(--gold); color: #000; box-shadow: 0 0 20px var(--gold); }
+
+        .back-btn { position: fixed; bottom: 40px; left: 40px; width: 70px; height: 70px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 40px rgba(255, 215, 0, 0.5); transition: 0.4s; }
+        .back-btn:hover { transform: scale(1.1) rotate(15deg); }
+
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="light-beams"></div>
+    <div id="sparkle-portal"></div>
+
+    <div class="royal-header">
+        <h1>مجلس الابتكار العالي</h1>
+        <p>رؤيتُك.. هي حجرُ الزاوية في بناء صرحِ مملكـتنا الخالدة 🏛️💎</p>
+        
+        <div class="stats-board">
+            <div class="stat-item"><span class="stat-val" id="totalIdeas">0</span><span class="stat-label">فكرة ملكية</span></div>
+            <div class="stat-item"><span class="stat-val" id="implementedIdeas" style="color:#00ff64;">0</span><span class="stat-label">تم تنفيذها</span></div>
+            <div class="stat-item"><span class="stat-val" id="totalVotes" style="color:var(--neon-blue);">0</span><span class="stat-label">تأييد شعبي</span></div>
+        </div>
+    </div>
+
+    <div class="input-chamber">
+        <div class="input-row">
+            <select id="suggestCat" class="suggest-select">
+                <option value="💡 ميزة جديدة">إضافة ميزة جديدة</option>
+                <option value="🎨 تحسين تصميم">تطوير الجمالية</option>
+                <option value="🛠️ إصلاح خلل">إصلاح خلل برمجي</option>
+                <option value="🎭 فعاليات">اقتراح فعاليات</option>
+            </select>
+            <div style="text-align:left; color:#555; font-size:10px; font-weight:900;">اختر نوع الابتكار</div>
+        </div>
+        <textarea id="suggestInput" class="suggest-input" placeholder="اوصف لنا ملامح الفكرة التي تدور في خلدك.." rows="3"></textarea>
+        <button onclick="sendSuggestion()" class="btn-launch">إطلاق الفكرة في سماء المملكة ✨🚀</button>
+    </div>
+
+    <div class="innovation-wall" id="suggestWall">
+        <!-- الأفكار تتدفق هنا بجدارة -->
+    </div>
+
+    <a href="rooms.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        let userData = {};
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref('users/' + user.uid).once('value', snap => { 
+                    userData = snap.val() || {}; 
+                    listenForSuggestions();
+                });
+            } else { window.location.href = 'login.html'; }
+        });
+
+        function sendSuggestion() {
+            const input = document.getElementById('suggestInput');
+            const cat = document.getElementById('suggestCat').value;
+            const text = input.value.trim();
+            if (!text) return;
+
+            db.ref('globalSuggestions').push().set({
+                uid: firebase.auth().currentUser.uid,
+                username: userData.username || "رعية مبتكر",
+                avatar: userData.avatar || "",
+                category: cat,
+                text: text,
+                status: 'pending',
+                votes: 0,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            }).then(() => {
+                input.value = '';
+                new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+                alert("تم رفع ابتكارك لديوان السيادة! ✨");
+            });
+        }
+
+        function listenForSuggestions() {
+            db.ref('globalSuggestions').on('value', snap => {
+                const wall = document.getElementById('suggestWall');
+                wall.innerHTML = '';
+                let total = 0, implemented = 0, votesCount = 0;
+                
+                const items = [];
+                snap.forEach(c => { 
+                    const s = c.val();
+                    total++;
+                    if(s.status === 'done') implemented++;
+                    votesCount += (s.votes || 0);
+                    items.push({id: c.key, ...s}); 
+                });
+                
+                document.getElementById('totalIdeas').textContent = total;
+                document.getElementById('implementedIdeas').textContent = implemented;
+                document.getElementById('totalVotes').textContent = votesCount;
+
+                items.reverse().forEach(s => {
+                    const statusClass = `status-${s.status}`;
+                    const statusTxt = s.status === 'pending' ? 'قيد الدراسة ⏳' : (s.status === 'accepted' ? 'تم القبول ✅' : 'نُفذت 🎉');
+                    const iAmOwner = userData.rank === 'مالك';
+
+                    wall.innerHTML += `
+                        <div class="innovation-card">
+                            <span class="status-badge ${statusClass}">${statusTxt}</span>
+                            <div class="user-block">
+                                <img src="${window.fixAvatar(s.avatar)}" class="user-av">
+                                <div class="user-meta">
+                                    <b>${s.username}</b>
+                                    <span>${s.category}</span>
+                                </div>
+                            </div>
+                            <p class="suggest-text">" ${s.text} "</p>
+                            
+                            <div class="admin-controls" style="${iAmOwner ? 'display:flex;' : ''}">
+                                <button class="adm-btn" onclick="updateStatus('${s.id}', 'accepted')">قبول</button>
+                                <button class="adm-btn" onclick="updateStatus('${s.id}', 'done')">تنفيذ</button>
+                                <button class="adm-btn" style="color:#ff4757;" onclick="deleteIdea('${s.id}')">حذف</button>
+                            </div>
+
+                            <div class="vote-section">
+                                <button class="btn-vote" onclick="vote('${s.id}')">
+                                    <i class="fas fa-gem"></i> تأييد الرأي (${s.votes || 0})
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        function updateStatus(id, newStatus) { db.ref(`globalSuggestions/${id}/status`).set(newStatus); }
+        function deleteIdea(id) { if(confirm("حذف الفكرة نهائياً؟")) db.ref(`globalSuggestions/${id}`).remove(); }
+        function vote(id) { db.ref(`globalSuggestions/${id}/votes`).transaction(v => (v || 0) + 1); }
+
+        window.fixAvatar = function(u) { return (!u || u.length < 10) ? "https://ui-avatars.com/api/?background=random&color=fff&name=User" : u; };
+    </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان الهويات الملكية - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --gold-dark: #b8860b; --bg: #020105; --neon-pink: #ff0055; --neon-cyan: #00f3ff; --glass: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); min-height: 100vh; overflow-x: hidden; color: #fff; background: radial-gradient(circle at center, #1a0520 0%, #000 100%); perspective: 1500px; }
+        .cosmic-nebula { position: fixed; inset: 0; z-index: 0; filter: blur(80px); opacity: 0.3; pointer-events: none; }
+        .royal-header { padding: 60px 20px 40px; text-align: center; position: relative; z-index: 10; border-bottom: 1.5px solid rgba(255, 215, 0, 0.1); }
+        .royal-header h1 { font-size: 42px; font-weight: 900; background: linear-gradient(90deg, #fff, var(--gold), var(--neon-cyan), #fff); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: textFlow 4s linear infinite; letter-spacing: 3px; }
+        @keyframes textFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+        /* بطاقة حساب المستخدم الأسطورية بجدارة */
+        .user-royal-card { width: 92%; max-width: 420px; margin: 25px auto; background: rgba(255, 255, 255, 0.02); border: 2px solid var(--gold); border-radius: 35px; padding: 20px 30px; display: flex; align-items: center; gap: 18px; backdrop-filter: blur(25px); position: relative; z-index: 20; box-shadow: 0 15px 45px rgba(0,0,0,0.6); }
+        .u-avatar-ring { width: 65px; height: 65px; border-radius: 50%; border: 3.5px solid var(--gold); padding: 3px; box-shadow: 0 0 20px rgba(255,215,0,0.3); }
+        .u-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .u-data b { font-size: 18px; color: var(--gold); display: block; text-shadow: 0 0 10px gold; }
+        .u-data span { font-size: 10px; color: #888; font-weight: 900; }
+        .current-id-glow { margin-right: auto; background: rgba(0,0,0,0.6); padding: 6px 15px; border-radius: 12px; border: 1.5px solid var(--neon-cyan); color: var(--neon-cyan); font-weight: 900; font-size: 14px; text-shadow: 0 0 10px var(--neon-cyan); }
+
+        .id-holoview { margin: 40px auto; width: 340px; height: 150px; background: rgba(255,255,255,0.02); border: 2.5px solid var(--gold); border-radius: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; box-shadow: 0 0 80px rgba(255,215,0,0.15); backdrop-filter: blur(30px); animation: floating 4s infinite ease-in-out; }
+        @keyframes floating { 0%, 100% { transform: translateY(0) rotateX(5deg); } 50% { transform: translateY(-20px) rotateX(-5deg); } }
+        .id-brand { font-size: 14px; font-weight: 900; color: var(--gold); letter-spacing: 8px; margin-bottom: 5px; opacity: 0.6; }
+        .id-display { font-size: 55px; font-weight: 900; color: #fff; text-shadow: 0 0 30px var(--gold); letter-spacing: 10px; font-style: italic; }
+        .rarity-meter { font-size: 10px; font-weight: 900; color: var(--neon-cyan); text-transform: uppercase; margin-top: 10px; letter-spacing: 2px; }
+
+        .order-zone { width: 92%; max-width: 650px; margin: 40px auto 60px; position: relative; z-index: 20; }
+        .order-input-wrapper { background: rgba(0,0,0,0.8); border: 3px solid var(--neon-pink); border-radius: 40px; padding: 15px; display: flex; flex-direction: column; gap: 15px; backdrop-filter: blur(20px); transition: 0.5s; }
+        .order-input-wrapper:focus-within { border-color: var(--gold); transform: translateY(-10px); box-shadow: 0 20px 60px rgba(255, 71, 133, 0.2); }
+        .id-request-input { width: 100%; background: transparent; border: none; padding: 20px; color: #fff; text-align: center; font-size: 24px; font-weight: 900; outline: none; }
+        .btn-order { padding: 22px; background: linear-gradient(135deg, var(--neon-pink), #8b0000, var(--gold)); background-size: 200% 200%; color: #fff; border: none; border-radius: 30px; font-weight: 900; cursor: pointer; font-size: 18px; transition: 0.4s; }
+
+        .id-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 40px; padding: 40px; max-width: 1500px; margin: 0 auto; position: relative; z-index: 5; }
+        .id-card { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 50px; padding: 45px 25px; text-align: center; transition: 0.8s; position: relative; overflow: hidden; backdrop-filter: blur(40px); box-shadow: 0 25px 50px rgba(0,0,0,0.5); transform-style: preserve-3d; }
+        .id-card:hover { transform: translateY(-25px) rotateX(10deg) rotateY(10deg) scale(1.05); border-color: var(--gold); }
+        .id-num-box span:last-child { font-size: 38px; font-weight: 900; color: var(--gold); text-shadow: 0 0 20px gold; letter-spacing: 3px; }
+        .btn-acquire { width: 100%; padding: 16px; border-radius: 20px; border: 2px solid #333; background: #000; color: #fff; font-weight: 900; cursor: pointer; transition: 0.4s; }
+        .id-card:hover .btn-acquire { background: var(--gold); color: #000; border-color: #fff; }
+
+        .back-btn { position: fixed; bottom: 50px; right: 50px; width: 80px; height: 80px; background: var(--gold); color: #000; border-radius: 25px; display: flex; align-items: center; justify-content: center; font-size: 35px; text-decoration: none; z-index: 1000; box-shadow: 0 25px 60px rgba(255,215,0,0.5); border: 4px solid #fff; }
+        .balance-chip { background: rgba(0,0,0,0.8); border: 2px solid var(--gold); padding: 10px 30px; border-radius: 50px; display: inline-flex; align-items: center; gap: 12px; margin-top: 20px; font-weight: 900; color: gold; font-size: 18px; }
+        .energy-particle { position: absolute; width: 15px; height: 15px; background: var(--gold); border-radius: 50%; animation: energyBurst 1.5s forwards; }
+        @keyframes energyBurst { 0% { opacity: 1; transform: scale(1.5); } 100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
+    </style>
+</head>
+<body onmousemove="handle3DEffect(event)">
+
+    <div class="cosmic-nebula"></div>
+    <div id="particle-burst"></div>
+
+    <div class="royal-header">
+        <h1>محراب الأرقام السيادية</h1>
+        
+        <!-- بطاقة الحساب الأسطورية -->
+        <div class="user-royal-card">
+            <div class="u-avatar-ring"><img id="uAvMain" src=""></div>
+            <div class="u-data">
+                <b id="uNameMain">...</b>
+                <span>المقام: سيادة متصلة</span>
+            </div>
+            <div class="current-id-glow" id="currentId">...</div>
+        </div>
+
+        <div class="id-holoview">
+            <span class="id-brand">IMPERIAL IDENTITY</span>
+            <span id="previewId" class="id-display">000</span>
+            <span id="rarityLabel" class="rarity-meter">جاري رصد البصمة...</span>
+        </div>
+        <div class="balance-chip"><i class="fas fa-gem"></i> <span id="userPoints">0</span></div>
+    </div>
+
+    <div class="order-zone">
+        <div class="order-input-wrapper">
+            <input type="number" id="idInput" class="id-request-input" placeholder="أدخل المعرّف المنشود..." oninput="processId(this.value)">
+            <button onclick="buyCustomId()" class="btn-order">منح السيادة لهذا الرقم 🏛️✨</button>
+        </div>
+    </div>
+
+    <div class="id-grid" id="idGrid"></div>
+
+    <a href="rooms.html" class="back-btn"><i class="fas fa-home"></i></a>
+
+    <script>
+        let userData = {};
+        const ELITE_IDS = [{ val: "1", price: 1000000 }, { val: "777", price: 500000 }, { val: "888", price: 450000 }, { val: "999", price: 450000 }, { val: "1000", price: 300000 }, { val: "555", price: 400000 }];
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref(`users/${user.uid}`).on('value', snap => {
+                    userData = snap.val() || {};
+                    document.getElementById('uNameMain').textContent = userData.username || "رعية الملك";
+                    document.getElementById('uAvMain').src = window.fixAvatar(userData.avatar);
+                    // إظهار الـ ID الملون أو المعرف الحقيقي تلقائياً بجدارة
+                    document.getElementById('currentId').textContent = userData.customId || user.uid.substring(0, 8).toUpperCase();
+                    document.getElementById('userPoints').textContent = (userData.points || 0).toLocaleString();
+                    renderEliteGrid();
+                });
+            } else { location.href = 'login.html'; }
+        });
+
+        function processId(val) {
+            const display = document.getElementById('previewId');
+            const rarity = document.getElementById('rarityLabel');
+            display.textContent = val || "000";
+            if (!val) { rarity.textContent = "جاري رصد البصمة..."; return; }
+            if (val.length <= 2) rarity.textContent = "ندرة: إمبراطورية مطلقة 🔥";
+            else if (val.length === 3) rarity.textContent = "ندرة: ملكية أسطورية ✨";
+            else rarity.textContent = "ندرة: هوية متميزة 🏛️";
+        }
+
+        function renderEliteGrid() {
+            const grid = document.getElementById('idGrid'); grid.innerHTML = '';
+            ELITE_IDS.forEach(id => {
+                const isOwned = userData.customId === id.val;
+                grid.innerHTML += `<div class="id-card"><div class="id-num-box"><span>ID</span><span>${id.val}</span></div><div style="font-size:18px; color:gold; font-weight:900; margin-bottom:20px;">${id.price.toLocaleString()} <small>ياقوتة</small></div><button class="btn-acquire" onclick="acquireId('${id.val}', ${id.price})" ${isOwned ? 'disabled' : ''}>${isOwned ? 'تم الامتلاك ✨' : 'امتلاك الآن'}</button></div>`;
+            });
+        }
+
+        async function acquireId(idVal, price) {
+            if (userData.points < price) return alert("يا ملك، نقاطك لا تكفي!");
+            if(confirm(`تأكيد ربط هويتك بالرقم [ ID ${idVal} ]؟`)) {
+                const uid = firebase.auth().currentUser.uid;
+                await db.ref(`users/${uid}`).update({ customId: idVal, points: userData.points - price });
+                triggerSupernova();
+                new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+            }
+        }
+
+        async function buyCustomId() { const val = document.getElementById('idInput').value; if(!val) return alert("أدخل الرقم أولاً!"); let price = val.length === 3 ? 400000 : (val.length <= 2 ? 800000 : 150000); acquireId(val, price); }
+
+        function triggerSupernova() {
+            for(let i=0; i<60; i++) {
+                const p = document.createElement('div'); p.className = 'energy-particle'; p.style.left = '50%'; p.style.top = '50%';
+                const angle = Math.random()*Math.PI*2; const dist = Math.random()*800+200;
+                p.style.setProperty('--tx', Math.cos(angle)*dist+'px'); p.style.setProperty('--ty', Math.sin(angle)*dist+'px');
+                document.getElementById('particle-burst').appendChild(p);
+                setTimeout(() => p.remove(), 1500);
+            }
+        }
+
+        function handle3DEffect(e) {
+            const cards = document.querySelectorAll('.id-card');
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                if (x > 0 && x < rect.width && y > 0 && y < rect.height) {
+                    card.style.transform = `translateY(-25px) rotateX(${(y - rect.height/2) / 10}deg) rotateY(${-(x - rect.width/2) / 10}deg) scale(1.05)`;
+                } else card.style.transform = '';
+            });
+        }
+        window.fixAvatar = function(u) { return (!u || u.length < 10) ? "https://ui-avatars.com/api/?background=random&color=fff&name=User" : u; };
+    </script>
+</body>
+</html>

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تشغيل اللعبة</title>
+    
+    <!-- الروابط الخارجية -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- الأنماط -->
+    <style>
+    /* ===== متغيرات الألوان ===== */
+    :root {
+        --primary-dark: #0a0b2e;
+        --primary-blue: #151c4d;
+        --accent-blue: #1e2a6c;
+        --gold-color: #ffd24d;
+        --neon-gold: #ffed4d;
+        --neon-purple: #9d4dff;
+        --text-light: #ffffff;
+        --text-muted: #b0b8ff;
+        --card-bg: rgba(20, 25, 60, 0.7);
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.15);
+    }
+    
+    /* ===== إعادة ضبط الأنماط ===== */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    /* ===== الجسم والخلفية المتحركة ===== */
+    body {
+        font-family: 'Tajawal', sans-serif;
+        /* خلفية الصورة */
+        background-image: url('m.png');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        /* خلفية احتياطية متحركة */
+        background-color: var(--primary-dark);
+        color: var(--text-light);
+        min-height: 100vh;
+        overflow-x: hidden;
+        position: relative;
+    }
+
+    /* طبقة شبه شفافة لتحسين قراءة النص */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(10, 11, 46, 0.85);
+        z-index: -2;
+    }
+    
+    /* ===== النجوم المتحركة في الخلفية ===== */
+    .stars {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+    }
+    
+    .star {
+        position: absolute;
+        background-color: white;
+        border-radius: 50%;
+        animation: twinkle 3s infinite;
+    }
+    
+    @keyframes twinkle {
+        0%, 100% { opacity: 0.2; }
+        50% { opacity: 1; }
+    }
+    
+    /* ===== الشريط العلوي ===== */
+    .top-bar {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        padding: 15px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--glass-border);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        position: relative;
+        z-index: 100;
+    }
+    
+    .top-bar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--neon-purple), var(--gold-color), var(--neon-purple));
+    }
+    
+    /* زر العودة */
+    .back-btn {
+        background: linear-gradient(135deg, var(--gold-color), #ffb347);
+        border: none;
+        border-radius: 12px;
+        padding: 12px 20px;
+        color: var(--primary-dark);
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(255, 210, 77, 0.3);
+    }
+    
+    .back-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px rgba(255, 210, 77, 0.5);
+    }
+    
+    .back-btn:active {
+        transform: translateY(1px);
+    }
+    
+    /* عنوان اللعبة */
+    .game-title-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex-grow: 1;
+        margin: 0 20px;
+    }
+    
+    .game-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--gold-color);
+        text-shadow: 0 0 10px rgba(255, 210, 77, 0.5);
+        margin-bottom: 4px;
+        text-align: center;
+    }
+    
+    .game-subtitle {
+        font-size: 14px;
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+    
+    /* زر الإجراءات */
+    .action-btn {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        padding: 10px 15px;
+        color: var(--text-light);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+    }
+    
+    .action-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: scale(1.05);
+    }
+    
+    /* ===== منطقة اللعبة الرئيسية ===== */
+    .game-container {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    /* إطار اللعبة */
+    .game-frame-container {
+        width: 100%;
+        max-width: 1200px;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        border: 2px solid var(--glass-border);
+        position: relative;
+        margin-bottom: 25px;
+    }
+    
+    .game-frame-container::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, var(--neon-purple), var(--gold-color), var(--neon-purple));
+        z-index: -1;
+        border-radius: 22px;
+        opacity: 0.7;
+        animation: borderGlow 3s linear infinite;
+    }
+    
+    @keyframes borderGlow {
+        0%, 100% { opacity: 0.5; }
+        50% { opacity: 0.8; }
+    }
+    
+    #gameFrame {
+        width: 100%;
+        height: 75vh;
+        min-height: 500px;
+        display: block;
+        background-color: #000;
+    }
+    
+    /* شاشة التحميل */
+    .loading-screen {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 60px 40px;
+        width: 100%;
+        max-width: 1200px;
+        margin: 20px auto;
+        text-align: center;
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(10px);
+    }
+    
+    .loading-icon {
+        font-size: 50px;
+        color: var(--gold-color);
+        margin-bottom: 25px;
+        animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+    }
+    
+    .loading-text {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: var(--gold-color);
+    }
+    
+    .loading-subtext {
+        font-size: 16px;
+        color: var(--text-muted);
+        margin-bottom: 30px;
+    }
+    
+    /* شريط التقدم */
+    .progress-bar {
+        width: 80%;
+        height: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 5px;
+        overflow: hidden;
+        margin-top: 20px;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--neon-purple), var(--gold-color));
+        border-radius: 5px;
+        width: 0%;
+        transition: width 0.5s ease;
+    }
+    
+    /* ===== معلومات اللعبة ===== */
+    .game-info {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        border-radius: 18px;
+        padding: 25px;
+        width: 100%;
+        max-width: 1200px;
+        margin-top: 20px;
+        border: 1px solid var(--glass-border);
+    }
+    
+    .info-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--glass-border);
+    }
+    
+    .info-header i {
+        font-size: 24px;
+        color: var(--gold-color);
+        margin-left: 15px;
+    }
+    
+    .info-header h3 {
+        font-size: 20px;
+        font-weight: 700;
+    }
+    
+    .game-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+    
+    .stat-item {
+        display: flex;
+        flex-direction: column;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        border-left: 4px solid var(--gold-color);
+    }
+    
+    .stat-label {
+        font-size: 14px;
+        color: var(--text-muted);
+        margin-bottom: 5px;
+    }
+    
+    .stat-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--gold-color);
+    }
+    
+    /* ===== الأزرار السفلية ===== */
+    .game-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 25px;
+        width: 100%;
+        max-width: 1200px;
+    }
+    
+    .action-button {
+        padding: 14px 28px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: none;
+    }
+    
+    .action-button.primary {
+        background: linear-gradient(135deg, var(--neon-purple), #7b2ff7);
+        color: white;
+        box-shadow: 0 6px 15px rgba(157, 77, 255, 0.4);
+    }
+    
+    .action-button.secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid var(--glass-border);
+    }
+    
+    .action-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* ===== رسائل التنبيه ===== */
+    .alert-message {
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        color: white;
+        padding: 18px 25px;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(255, 65, 108, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 1000;
+        transform: translateX(150%);
+        transition: transform 0.5s ease;
+        max-width: 400px;
+    }
+    
+    .alert-message.show {
+        transform: translateX(0);
+    }
+    
+    /* ===== تحسينات للشاشات الصغيرة ===== */
+    @media (max-width: 768px) {
+        .top-bar {
+            flex-wrap: wrap;
+            padding: 15px;
+        }
+        
+        .game-title-container {
+            order: 3;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .game-title {
+            font-size: 18px;
+        }
+        
+        #gameFrame {
+            height: 65vh;
+            min-height: 400px;
+        }
+        
+        .game-stats {
+            grid-template-columns: 1fr;
+        }
+        
+        .game-actions {
+            flex-direction: column;
+        }
+        
+        .action-button {
+            justify-content: center;
+        }
+    }
+    
+    /* ===== حالة الإخفاء ===== */
+    .hidden {
+        display: none !important;
+    }
+    </style>
+</head>
+<body>
+
+    <!-- النجوم المتحركة في الخلفية -->
+    <div class="stars" id="starsContainer"></div>
+
+    <!-- الشريط العلوي -->
+    <div class="top-bar">
+        <button class="back-btn" onclick="history.back()">
+            <i class="fas fa-arrow-right"></i>
+            العودة
+        </button>
+        
+        <div class="game-title-container">
+            <div class="game-title" id="gameTitle">جاري تحميل اللعبة...</div>
+            <div class="game-subtitle">استمتع بتجربة لعب رائعة</div>
+        </div>
+        
+        <button class="action-btn" id="fullscreenBtn">
+            <i class="fas fa-expand"></i>
+            ملء الشاشة
+        </button>
+    </div>
+
+    <!-- منطقة المحتوى الرئيسي -->
+    <div class="game-container">
+        <!-- شاشة التحميل -->
+        <div class="loading-screen" id="loadingScreen">
+            <div class="loading-icon">
+                <i class="fas fa-gamepad"></i>
+            </div>
+            <div class="loading-text">جاري تحميل اللعبة</div>
+            <div class="loading-subtext">يرجى الانتظار، تجهيز عالم اللعبة...</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- إطار اللعبة -->
+        <div class="game-frame-container hidden" id="gameFrameContainer">
+            <iframe id="gameFrame" src="" allowfullscreen></iframe>
+        </div>
+
+        <!-- معلومات اللعبة -->
+        <div class="game-info hidden" id="gameInfo">
+            <div class="info-header">
+                <i class="fas fa-info-circle"></i>
+                <h3>معلومات اللعبة</h3>
+            </div>
+            <div class="game-stats">
+                <div class="stat-item">
+                    <span class="stat-label">اسم اللعبة</span>
+                    <span class="stat-value" id="statName">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">حالة اللعبة</span>
+                    <span class="stat-value" id="statStatus">جارية</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">وقت اللعب</span>
+                    <span class="stat-value" id="playTime">00:00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">مستوى الصعوبة</span>
+                    <span class="stat-value" id="statDifficulty">متوسط</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- أزرار الإجراءات -->
+        <div class="game-actions hidden" id="gameActions">
+            <button class="action-button primary" onclick="restartGame()">
+                <i class="fas fa-redo"></i>
+                إعادة تشغيل
+            </button>
+            <button class="action-button secondary" onclick="showControls()">
+                <i class="fas fa-keyboard"></i>
+                عناصر التحكم
+            </button>
+            <button class="action-button secondary" onclick="shareGame()">
+                <i class="fas fa-share-alt"></i>
+                مشاركة
+            </button>
+        </div>
+    </div>
+
+    <!-- رسالة تنبيه -->
+    <div class="alert-message" id="alertMessage">
+        <i class="fas fa-exclamation-circle"></i>
+        <div id="alertText">هذه رسالة تجريبية</div>
+    </div>
+
+    <!-- مكتبة Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <!-- البرنامج النصي -->
+    <script>
+    // ===== تهيئة النجوم المتحركة =====
+    function createStars() {
+        const starsContainer = document.getElementById('starsContainer');
+        const starCount = 100;
+        
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            
+            // حجم عشوائي للنجوم
+            const size = Math.random() * 3 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            
+            // موقع عشوائي
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            
+            // تأخير عشوائي للوميض
+            star.style.animationDelay = `${Math.random() * 3}s`;
+            
+            starsContainer.appendChild(star);
+        }
+    }
+    
+    // ===== تهيئة Firebase =====
+    const firebaseConfig = {
+        apiKey: "AIzaSyBpXttCdB3QXFY_EtJHvulTnHnQF87skJY",
+        authDomain: "poor-ko.firebaseapp.com",
+        databaseURL: "https://poor-ko-default-rtdb.firebaseio.com",
+        projectId: "poor-ko",
+        storageBucket: "poor-ko.firebasestorage.app",
+        messagingSenderId: "308580632283",
+        appId: "1:308580632283:web:ce43d2ec53af9cce372efe",
+        measurementId: "G-NB3HK0V93P"
+    };
+    
+    // تهيئة التطبيق
+    firebase.initializeApp(firebaseConfig);
+    
+    // ===== متغيرات عامة =====
+    let gameData = null;
+    let playTimer = null;
+    let playSeconds = 0;
+    
+    // ===== عناصر DOM =====
+    const gameTitle = document.getElementById('gameTitle');
+    const gameFrame = document.getElementById('gameFrame');
+    const loadingScreen = document.getElementById('loadingScreen');
+    const gameFrameContainer = document.getElementById('gameFrameContainer');
+    const gameInfo = document.getElementById('gameInfo');
+    const gameActions = document.getElementById('gameActions');
+    const alertMessage = document.getElementById('alertMessage');
+    const alertText = document.getElementById('alertText');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const progressFill = document.getElementById('progressFill');
+    
+    // ===== الحصول على معلمة gameId من الرابط =====
+    const params = new URLSearchParams(window.location.search);
+    const gameId = params.get("gameId");
+    
+    // ===== تحميل بيانات اللعبة =====
+    function loadGameData() {
+        if (!gameId) {
+            showAlert("خطأ: لم يتم تحديد لعبة", "error");
+            setTimeout(() => history.back(), 2000);
+            return;
+        }
+        
+        // محاكاة شريط التقدم
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+            progress += Math.random() * 15;
+            if (progress > 90) progress = 90;
+            progressFill.style.width = `${progress}%`;
+        }, 300);
+        
+        // جلب بيانات اللعبة من Firebase
+        firebase.database().ref(`games/${gameId}`).once("value").then(snapshot => {
+            clearInterval(progressInterval);
+            progressFill.style.width = "100%";
+            
+            gameData = snapshot.val();
+            if (!gameData) {
+                showAlert("⚠ لم يتم العثور على اللعبة!", "error");
+                setTimeout(() => history.back(), 2500);
+                return;
+            }
+            
+            // تحديث واجهة المستخدم ببيانات اللعبة
+            updateUIWithGameData();
+            
+            // إخفاء شاشة التحميل بعد تأخير قصير
+            setTimeout(() => {
+                loadingScreen.classList.add('hidden');
+                gameFrameContainer.classList.remove('hidden');
+                gameInfo.classList.remove('hidden');
+                gameActions.classList.remove('hidden');
+                
+                // بدء تشغيل اللعبة
+                startGame();
+            }, 800);
+            
+        }).catch(error => {
+            clearInterval(progressInterval);
+            console.error("حدث خطأ في تحميل اللعبة:", error);
+            showAlert("حدث خطأ في تحميل اللعبة. يرجى المحاولة لاحقاً.", "error");
+        });
+    }
+    
+    // ===== تحديث واجهة المستخدم ببيانات اللعبة =====
+    function updateUIWithGameData() {
+        // تحديث العنوان
+        gameTitle.textContent = gameData.name || "لعبة بدون اسم";
+        document.title = `${gameData.name || "لعبة"} - تشغيل`;
+        
+        // تحديث معلومات اللعبة
+        document.getElementById('statName').textContent = gameData.name || "غير معروف";
+        document.getElementById('statStatus').textContent = "جارية";
+        
+        // إذا كانت هناك بيانات إضافية في قاعدة البيانات
+        if (gameData.category) {
+            document.getElementById('statDifficulty').textContent = gameData.category;
+        }
+        
+        // تحديث مصدر الإطار
+        if (gameData.url) {
+            gameFrame.src = gameData.url;
+        } else {
+            showAlert("هذه اللعبة لا تحتوي على رابط تشغيل", "warning");
+        }
+    }
+    
+    // ===== بدء تشغيل اللعبة =====
+    function startGame() {
+        // بدء عداد وقت اللعب
+        startPlayTimer();
+        
+        // عرض رسالة ترحيب
+        setTimeout(() => {
+            showAlert(`مرحباً بك في ${gameData.name || "اللعبة"}! استمتع باللعب`, "success");
+        }, 1000);
+        
+        // تمكين وضع ملء الشاشة
+        setupFullscreen();
+    }
+    
+    // ===== عداد وقت اللعب =====
+    function startPlayTimer() {
+        playSeconds = 0;
+        const playTimeElement = document.getElementById('playTime');
+        
+        playTimer = setInterval(() => {
+            playSeconds++;
+            const minutes = Math.floor(playSeconds / 60);
+            const seconds = playSeconds % 60;
+            playTimeElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
+    
+    // ===== إعداد وضع ملء الشاشة =====
+    function setupFullscreen() {
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+        
+        // اكتشاف تغيير وضع ملء الشاشة
+        document.addEventListener('fullscreenchange', updateFullscreenButton);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+        document.addEventListener('mozfullscreenchange', updateFullscreenButton);
+        document.addEventListener('MSFullscreenChange', updateFullscreenButton);
+    }
+    
+    function toggleFullscreen() {
+        const gameContainer = gameFrameContainer;
+        
+        if (!document.fullscreenElement && 
+            !document.webkitFullscreenElement && 
+            !document.mozFullScreenElement && 
+            !document.msFullscreenElement) {
+            // الدخول إلى وضع ملء الشاشة
+            if (gameContainer.requestFullscreen) {
+                gameContainer.requestFullscreen();
+            } else if (gameContainer.webkitRequestFullscreen) {
+                gameContainer.webkitRequestFullscreen();
+            } else if (gameContainer.mozRequestFullScreen) {
+                gameContainer.mozRequestFullScreen();
+            } else if (gameContainer.msRequestFullscreen) {
+                gameContainer.msRequestFullscreen();
+            }
+        } else {
+            // الخروج من وضع ملء الشاشة
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            } else if (document.mozCancelFullScreen) {
+                document.mozCancelFullScreen();
+            } else if (document.msExitFullscreen) {
+                document.msExitFullscreen();
+            }
+        }
+    }
+    
+    function updateFullscreenButton() {
+        if (document.fullscreenElement || 
+            document.webkitFullscreenElement || 
+            document.mozFullScreenElement || 
+            document.msFullscreenElement) {
+            fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i> خروج من ملء الشاشة';
+        } else {
+            fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i> ملء الشاشة';
+        }
+    }
+    
+    // ===== وظائف الإجراءات =====
+    function restartGame() {
+        if (gameFrame && gameFrame.src) {
+            gameFrame.src = gameFrame.src;
+            showAlert("جاري إعادة تشغيل اللعبة...", "info");
+            
+            // إعادة ضبط عداد الوقت
+            if (playTimer) clearInterval(playTimer);
+            startPlayTimer();
+        }
+    }
+    
+    function showControls() {
+        showAlert("عناصر التحكم تعتمد على نوع اللعبة. استخدم لوحة المفاتيح أو الماوس للعب.", "info");
+    }
+    
+    function shareGame() {
+        if (navigator.share) {
+            navigator.share({
+                title: gameData.name || "لعبة رائعة",
+                text: `جرب لعبة ${gameData.name || "الرائعة"} الآن!`,
+                url: window.location.href,
+            })
+            .then(() => showAlert("تمت المشاركة بنجاح!", "success"))
+            .catch(error => console.log('خطأ في المشاركة:', error));
+        } else {
+            // نسخ الرابط إلى الحافظة
+            navigator.clipboard.writeText(window.location.href)
+                .then(() => showAlert("تم نسخ رابط اللعبة إلى الحافظة!", "success"))
+                .catch(err => showAlert("تعذر نسخ الرابط", "error"));
+        }
+    }
+    
+    // ===== عرض رسائل التنبيه =====
+    function showAlert(message, type = "info") {
+        alertText.textContent = message;
+        
+        // تغيير اللون حسب نوع الرسالة
+        if (type === "error") {
+            alertMessage.style.background = "linear-gradient(135deg, #ff416c, #ff4b2b)";
+        } else if (type === "success") {
+            alertMessage.style.background = "linear-gradient(135deg, #42e695, #3bb2b8)";
+        } else if (type === "warning") {
+            alertMessage.style.background = "linear-gradient(135deg, #ffd24d, #ffb347)";
+        } else {
+            alertMessage.style.background = "linear-gradient(135deg, #667eea, #764ba2)";
+        }
+        
+        // إظهار الرسالة
+        alertMessage.classList.add('show');
+        
+        // إخفاء الرسالة بعد 4 ثوانٍ
+        setTimeout(() => {
+            alertMessage.classList.remove('show');
+        }, 4000);
+    }
+    
+    // ===== تهيئة الصفحة عند التحميل =====
+    document.addEventListener('DOMContentLoaded', function() {
+        // إنشاء النجوم المتحركة
+        createStars();
+        
+        // تحميل بيانات اللعبة بعد تأخير قصير لتحسين التجربة
+        setTimeout(loadGameData, 500);
+        
+        // إضافة تأثير عند تحميل الإطار
+        gameFrame.addEventListener('load', function() {
+            console.log("تم تحميل اللعبة بنجاح");
+        });
+        
+        // إضافة تأثير عند حدوث خطأ في تحميل الإطار
+        gameFrame.addEventListener('error', function() {
+            showAlert("حدث خطأ في تحميل اللعبة. يرجى التحقق من الرابط.", "error");
+        });
+    });
+    
+    // ===== التنظيف قبل مغادرة الصفحة =====
+    window.addEventListener('beforeunload', function() {
+        if (playTimer) clearInterval(playTimer);
+    });
+    </script>
+</body>
+</html>

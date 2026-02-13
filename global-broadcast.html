@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان المراسيم العالمية - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050105; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a0515 0%, #000 100%);
+            display: flex; flex-direction: column; align-items: center; padding-bottom: 50px;
+        }
+
+        .header { padding: 50px 20px 30px; text-align: center; border-bottom: 2px solid var(--gold); background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent); width: 100%; margin-bottom: 30px; }
+        .header h1 { font-size: 30px; font-weight: 900; color: var(--gold); text-shadow: 0 0 30px gold; }
+
+        .broadcast-card { 
+            width: 92%; max-width: 650px; background: rgba(255,255,255,0.02); backdrop-filter: blur(25px); 
+            border: 1.5px solid rgba(255,215,0,0.2); border-radius: 40px; padding: 30px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+        }
+
+        /* معاينة المرسوم بجدارة */
+        .preview-area { width: 100%; margin-bottom: 30px; }
+        .preview-label { font-size: 12px; color: gold; font-weight: 900; margin-bottom: 10px; display: block; text-align: center; }
+        #livePreview { width: 100%; padding: 18px; border-radius: 15px; text-align: center; font-weight: 900; font-size: 16px; min-height: 60px; display: flex; align-items: center; justify-content: center; transition: 0.4s; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+
+        .balance-info { background: rgba(0,0,0,0.6); padding: 10px 25px; border-radius: 50px; border: 1px solid var(--gold); display: inline-flex; align-items: center; gap: 10px; margin-bottom: 25px; color: gold; font-weight: 900; }
+
+        textarea { width: 100%; padding: 20px; background: rgba(0,0,0,0.4); border: 1px solid #333; border-radius: 20px; color: #fff; font-size: 16px; font-weight: 700; outline: none; margin-bottom: 30px; resize: none; text-align: center; }
+        textarea:focus { border-color: var(--gold); background: rgba(0,0,0,0.6); }
+
+        .styles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; margin-bottom: 40px; }
+        .style-item { 
+            height: 55px; border-radius: 12px; border: 2.5px solid transparent; cursor: pointer; 
+            display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .style-item.active { border-color: #fff; transform: scale(1.1); box-shadow: 0 0 25px gold; z-index: 10; }
+
+        .btn-launch { width: 100%; padding: 20px; border-radius: 25px; border: none; background: linear-gradient(135deg, #b8860b, gold); color: #000; font-weight: 900; font-size: 18px; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 30px rgba(255,215,0,0.3); }
+        .btn-launch:hover { transform: translateY(-5px); filter: brightness(1.2); }
+
+        /* الأطياف الـ 15 الملكية */
+        .bar-1 { background: linear-gradient(90deg, #ffd700, #b8860b, #ffd700); color: #000; }
+        .bar-2 { background: linear-gradient(90deg, #ff4757, #ff6b81, #ff4757); color: #fff; }
+        .bar-3 { background: linear-gradient(90deg, #1e90ff, #70a1ff, #1e90ff); color: #fff; }
+        .bar-4 { background: linear-gradient(90deg, #2ed573, #7bed9f, #2ed573); color: #000; }
+        .bar-5 { background: linear-gradient(90deg, #bc13fe, #e056fd, #bc13fe); color: #fff; }
+        .bar-6 { background: linear-gradient(90deg, #ff9f43, #feca57, #ff9f43); color: #000; }
+        .bar-7 { background: linear-gradient(90deg, #00d2ff, #3a7bd5, #00d2ff); color: #fff; }
+        .bar-8 { background: linear-gradient(90deg, #f80759, #bc4e9c, #f80759); color: #fff; }
+        .bar-9 { background: linear-gradient(90deg, #000, #434343, #000); color: gold; border: 1.5px solid gold !important; }
+        .bar-10 { background: linear-gradient(90deg, #11998e, #38ef7d, #11998e); color: #000; }
+        .bar-11 { background: linear-gradient(90deg, #eb3349, #f45c43, #eb3349); color: #fff; }
+        .bar-12 { background: linear-gradient(90deg, #4568dc, #b06ab3, #4568dc); color: #fff; }
+        .bar-13 { background: linear-gradient(90deg, #000, #00f3ff, #000); color: #fff; border: 1.5px solid #00f3ff !important; }
+        .bar-14 { background: linear-gradient(90deg, #ff00cc, #3333ff, #ff00cc); color: #fff; }
+        .bar-15 { background: repeating-linear-gradient(45deg, #000, #000 10px, gold 10px, gold 20px); color: #fff; text-shadow: 0 0 5px #000; }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 3px solid #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>ديوان المراسيم الـعالمية</h1>
+        <p style="color:#888;">أطلق مرسومك لـيغطي آفاق المملكة بـكامل غرفها ✨🚀</p>
+    </div>
+
+    <div class="broadcast-card">
+        <div class="balance-info"><i class="fas fa-gem"></i> <span id="userPoints">0</span></div>
+        
+        <div class="preview-area">
+            <span class="preview-label">👁️ معاينة شكل الـمرسوم الـمختار:</span>
+            <div id="livePreview" class="bar-1">اكتب مرسومك لـتراه هنا...</div>
+        </div>
+
+        <textarea id="decreeMsg" rows="3" maxlength="150" placeholder="اكتب مرسومك الإمبراطوري هنا..." oninput="updatePreview()"></textarea>
+
+        <h3 style="color:gold; font-size:14px; margin-bottom:20px; text-align:right;"><i class="fas fa-palette"></i> اختر طيف الـمرسوم (15 طيفاً):</h3>
+        <div class="styles-grid" id="stylesGrid">
+            <!-- سيتم توليد الأطياف مرئياً بجدارة -->
+        </div>
+
+        <button class="btn-launch" onclick="launchGlobalDecree()">إطلاق الـمرسوم (50,000 عملة) 🚀</button>
+    </div>
+
+    <a href="koml.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        // المتغير db والـ auth مـعرفة عالمياً مـن firebase-config.js بجدارة
+        let userData = {};
+        let selectedStyle = "bar-1";
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref(`users/${user.uid}`).on('value', snap => {
+                    userData = snap.val() || {};
+                    document.getElementById('userPoints').textContent = (userData.points || 0).toLocaleString();
+                });
+            } else location.href = 'login.html';
+        });
+
+        // توليد شبكة الأطياف بشكل مرئي 100% بجدارة
+        const grid = document.getElementById('stylesGrid');
+        for(let i=1; i<=15; i++) {
+            const item = document.createElement('div');
+            item.className = `style-item bar-${i}`;
+            if(i === 1) item.classList.add('active');
+            item.innerHTML = `طيف ${i}`;
+            item.onclick = () => {
+                document.querySelectorAll('.style-item').forEach(el => el.classList.remove('active'));
+                item.classList.add('active');
+                selectedStyle = `bar-${i}`;
+                updatePreview();
+            };
+            grid.appendChild(item);
+        }
+
+        function updatePreview() {
+            const preview = document.getElementById('livePreview');
+            const msg = document.getElementById('decreeMsg').value.trim();
+            preview.className = selectedStyle;
+            preview.textContent = msg || "اكتب مرسومك لـتراه هنا...";
+        }
+
+        async function launchGlobalDecree() {
+            const msg = document.getElementById('decreeMsg').value.trim();
+            if(!msg) return alert("يا ملك، الـمرسوم فارغ!");
+            if(userData.points < 50000) return alert("عملاتك لا تكفي لـهذا الـبث الـعالمي!");
+
+            if(confirm(`هل تـؤكد إطلاق هذا الـمرسوم لـكافة أرجاء المملكة مقابل 50,000 عملة؟`)) {
+                const uid = firebase.auth().currentUser.uid;
+                
+                try {
+                    // خصم الـمبلغ بجدارة
+                    await db.ref(`users/${uid}/points`).transaction(p => (p || 0) - 50000);
+
+                    // بث المرسوم العالمي
+                    const decreeRef = db.ref('globalDecrees').push();
+                    await decreeRef.set({
+                        senderName: userData.username,
+                        senderAv: userData.avatar || "",
+                        message: msg,
+                        style: selectedStyle,
+                        timestamp: firebase.database.ServerValue.TIMESTAMP
+                    });
+
+                    new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+                    alert("تـم إطلاق الـمرسوم الـعالمي! جاري التغطية الشاملة... 🚀✨");
+                    window.location.href = 'koml.html';
+
+                } catch (e) {
+                    alert("حدث خطأ فـي مراسم الـبث.");
+                }
+            }
+        }
+    </script>
+</body>
+</html>

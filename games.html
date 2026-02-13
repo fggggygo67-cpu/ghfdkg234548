@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مملكة ابن هادي - عالم المغامرات</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <style>
+        :root {
+            --primary: #FFD700;
+            --secondary: #b8860b;
+            --bg: #050505;
+            --card-bg: rgba(20, 20, 20, 0.8);
+            --accent: #ff4757;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background: #000;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 215, 0, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 215, 0, 0.05) 0%, transparent 40%);
+            color: #fff; 
+            font-family: 'Tajawal', sans-serif; 
+            margin: 0; 
+            min-height: 100vh;
+            padding-bottom: 100px;
+            overflow-x: hidden;
+        }
+
+        /* --- Header --- */
+        .top-nav {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,215,0,0.1);
+        }
+        .user-stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,215,0,0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--primary);
+        }
+        .points-val { color: var(--primary); font-weight: 900; }
+
+        /* --- Hero Section --- */
+        .hero {
+            padding: 30px 20px;
+            text-align: center;
+            animation: fadeInDown 0.8s ease-out;
+        }
+        .hero h1 {
+            font-size: 28px;
+            font-weight: 900;
+            margin: 0;
+            background: var(--royal-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 20px rgba(255,215,0,0.2);
+        }
+
+        /* --- Categories --- */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            padding: 0 20px 20px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .filter-bar::-webkit-scrollbar { display: none; }
+        .filter-chip {
+            padding: 8px 20px;
+            background: var(--glass);
+            border: 1px solid rgba(255,215,0,0.1);
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .filter-chip.active {
+            background: var(--primary);
+            color: #000;
+            border-color: #fff;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* --- Adventure Grid --- */
+        .adventures-container {
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+        }
+
+        .adv-card {
+            background: var(--card-bg);
+            border-radius: 25px;
+            border: 1px solid rgba(255,215,0,0.1);
+            overflow: hidden;
+            position: relative;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: fadeInUp 0.6s ease-out both;
+        }
+        .adv-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.8), 0 0 20px rgba(255,215,0,0.1);
+        }
+
+        .adv-img-wrap {
+            width: 100%;
+            height: 140px;
+            position: relative;
+            overflow: hidden;
+        }
+        .adv-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+        .adv-card:hover .adv-img { transform: scale(1.1); filter: brightness(0.6); }
+
+        .adv-content { padding: 15px; text-align: center; }
+        .adv-title { font-size: 15px; font-weight: 900; color: #fff; margin-bottom: 5px; }
+        .adv-tag { 
+            font-size: 10px; 
+            color: var(--primary); 
+            background: rgba(255,215,0,0.05); 
+            padding: 2px 8px; 
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .play-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.4);
+            opacity: 0;
+            transition: 0.3s;
+        }
+        .adv-card:hover .play-overlay { opacity: 1; }
+        .play-icon {
+            width: 50px; height: 50px;
+            background: var(--primary);
+            border-radius: 50%;
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        .badge-new {
+            position: absolute;
+            top: 10px; right: 10px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 9px;
+            font-weight: 900;
+            padding: 4px 10px;
+            border-radius: 10px;
+            z-index: 10;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        /* --- Bottom Nav --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            border-top: 1px solid rgba(255,215,0,0.2);
+            z-index: 2000;
+        }
+        .nav-item { color: #666; text-decoration: none; text-align: center; font-size: 10px; transition: 0.3s; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item i { font-size: 22px; display: block; margin-bottom: 5px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Notification */
+        .notify {
+            position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.9); padding: 12px 25px; border-radius: 15px;
+            border: 1px solid var(--primary); z-index: 10000; transition: 0.5s;
+        }
+        .notify.show { top: 80px; }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="rooms.html" style="color: #fff; text-decoration: none;"><i class="fas fa-chevron-right"></i></a>
+        <div class="user-stats">
+            <i class="fas fa-coins" style="color: var(--primary)"></i>
+            <span id="userPoints" class="points-val">0</span>
+        </div>
+    </div>
+
+    <div class="hero">
+        <h1>بوابة المغامرات الملكية</h1>
+        <p style="color: #888; font-size: 13px; margin-top: 10px;">اختر مـغامـرتـك وابـدأ التـحـدي الآن</p>
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-chip active">الكل</div>
+        <div class="filter-chip">تحدي الملوك</div>
+        <div class="filter-chip">ألعاب ذكاء</div>
+        <div class="filter-chip">مسابقات</div>
+    </div>
+
+    <div class="adventures-container" id="advList">
+        <!-- الألعاب -->
+        <div class="adv-card" onclick="enterGame('ludo')">
+            <span class="badge-new">جديد</span>
+            <div class="adv-img-wrap">
+                <img src="https://images.unsplash.com/photo-1611996575749-79a3a250f948?w=400" class="adv-img">
+                <div class="play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
+            </div>
+            <div class="adv-content">
+                <div class="adv-title">لودو الملوك</div>
+                <div class="adv-tag">متعدد اللاعبين</div>
+            </div>
+        </div>
+
+        <div class="adv-card" onclick="enterGame('quiz')" style="animation-delay: 0.1s;">
+            <div class="adv-img-wrap">
+                <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400" class="adv-img">
+                <div class="play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
+            </div>
+            <div class="adv-content">
+                <div class="adv-title">تحدي الثقافة</div>
+                <div class="adv-tag">اربح نقاط</div>
+            </div>
+        </div>
+
+        <div class="adv-card" onclick="enterGame('war')" style="animation-delay: 0.2s;">
+            <div class="adv-img-wrap">
+                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400" class="adv-img">
+                <div class="play-overlay"><div class="play-icon"><i class="fas fa-play"></i></div></div>
+            </div>
+            <div class="adv-content">
+                <div class="adv-title">صراع العروش</div>
+                <div class="adv-tag">استراتيجية</div>
+            </div>
+        </div>
+
+        <div class="adv-card" style="opacity: 0.6; filter: grayscale(1); animation-delay: 0.3s;">
+            <div class="adv-img-wrap">
+                <img src="https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=400" class="adv-img">
+            </div>
+            <div class="adv-content">
+                <div class="adv-title">الكنز المفقود</div>
+                <div class="adv-tag">قريباً جداً</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notify" class="notify"></div>
+
+    <nav class="bottom-nav">
+        <a href="rooms.html" class="nav-item"><i class="fas fa-door-open"></i><span>الغرف</span></a>
+        <a href="games.html" class="nav-item active"><i class="fas fa-sword"></i><span>المغامرات</span></a>
+        <a href="earn-points.html" class="nav-item"><i class="fas fa-coins"></i><span>اربح</span></a>
+        <a href="koml.html" class="nav-item"><i class="fas fa-comments"></i><span>الدردشة</span></a>
+    </nav>
+
+    <script>
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref('users/' + user.uid).on('value', snap => {
+                    const data = snap.val();
+                    if (data) {
+                        document.getElementById('userPoints').textContent = data.points || 0;
+                    }
+                });
+            } else { window.location.href = 'login.html'; }
+        });
+
+        function enterGame(gameId) {
+            const el = document.getElementById('notify');
+            el.textContent = "جاري تحضير ساحة المعركة... ⚔️";
+            el.classList.add('show');
+            setTimeout(() => {
+                window.location.href = 'koml.html?game=' + gameId;
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

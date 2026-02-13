@@ -1,0 +1,1448 @@
+/* ==================== */
+/* أنماط المتجر */
+/* ==================== */
+
+/* نافذة المتجر الرئيسية */
+.store-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.store-modal.active {
+    display: flex;
+}
+
+.store-container {
+    width: 90%;
+    max-width: 1200px;
+    height: 85vh;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* رأس المتجر */
+.store-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--owner-color));
+    padding: 20px 30px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid rgba(255, 255, 255, 0.1);
+}
+
+.store-title {
+    font-size: 24px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.store-title i {
+    font-size: 28px;
+    color: gold;
+}
+
+.store-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.store-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(90deg);
+}
+
+/* معلومات المستخدم في المتجر */
+.store-user-info {
+    padding: 15px 30px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.user-balance {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.balance-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.coins-icon {
+    color: gold;
+    font-size: 20px;
+}
+
+.diamonds-icon {
+    color: #00ffff;
+    font-size: 20px;
+}
+
+.balance-amount {
+    font-weight: 700;
+    font-size: 18px;
+    color: #333;
+}
+
+.balance-label {
+    font-size: 12px;
+    color: #666;
+    margin-top: 2px;
+}
+
+.store-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.action-btn {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary-color);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+}
+
+.action-btn:hover {
+    background: #00a3e6;
+    transform: translateY(-2px);
+}
+
+.action-btn.inventory {
+    background: var(--owner-color);
+}
+
+.action-btn.inventory:hover {
+    background: #8a00e6;
+}
+
+/* محتوى المتجر */
+.store-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* الشريط الجانبي للمتجر */
+.store-sidebar {
+    width: 250px;
+    background: #f5f5f5;
+    border-right: 1px solid #e0e0e0;
+    padding: 20px 0;
+    overflow-y: auto;
+}
+
+.store-category-title {
+    padding: 0 20px 10px;
+    font-size: 14px;
+    color: #666;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.store-categories {
+    list-style: none;
+}
+
+.store-category {
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-left: 4px solid transparent;
+}
+
+.store-category:hover {
+    background: rgba(0, 183, 255, 0.1);
+}
+
+.store-category.active {
+    background: white;
+    border-left-color: var(--primary-color);
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.store-category i {
+    width: 20px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.store-category.badges i { color: gold; }
+.store-category.themes i { color: var(--primary-color); }
+.store-category.emojis i { color: var(--vip-color); }
+.store-category.frames i { color: var(--owner-color); }
+.store-category.sounds i { color: var(--admin-color); }
+.store-category.fonts i { color: var(--moderator-color); }
+
+.store-category-badge {
+    margin-right: auto;
+    background: var(--primary-color);
+    color: white;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 10px;
+}
+
+/* منطقة عرض المنتجات */
+.store-products {
+    flex: 1;
+    padding: 20px 30px;
+    overflow-y: auto;
+}
+
+.products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.products-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+}
+
+.products-sort {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.sort-select {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-box input {
+    padding: 8px 12px 8px 35px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    width: 200px;
+    font-size: 14px;
+}
+
+.search-box i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+}
+
+/* شبكة المنتجات */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+/* بطاقة المنتج */
+.product-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s;
+    border: 1px solid #eee;
+    position: relative;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    border-color: var(--primary-color);
+}
+
+.product-card.featured {
+    border: 2px solid gold;
+}
+
+.product-card.new {
+    border: 2px solid var(--success-color);
+}
+
+.product-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 6px;
+    z-index: 2;
+}
+
+.badge-featured {
+    background: gold;
+    color: #333;
+}
+
+.badge-new {
+    background: var(--success-color);
+    color: white;
+}
+
+.badge-sale {
+    background: var(--danger-color);
+    color: white;
+}
+
+.product-image {
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+    position: relative;
+    overflow: hidden;
+}
+
+.product-image i {
+    font-size: 48px;
+    color: var(--primary-color);
+}
+
+.product-badge-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    background: gold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+    font-weight: bold;
+    font-size: 24px;
+}
+
+.product-theme-img {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, var(--primary-color), var(--owner-color));
+}
+
+.product-emoji-img {
+    font-size: 64px;
+}
+
+.product-frame-img {
+    width: 120px;
+    height: 120px;
+    border: 3px dashed var(--owner-color);
+    border-radius: 50%;
+    background: white;
+}
+
+.product-info {
+    padding: 15px;
+}
+
+.product-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.product-description {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 15px;
+    line-height: 1.4;
+}
+
+.product-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.product-price {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.price-amount {
+    font-size: 18px;
+    font-weight: 700;
+    color: #333;
+}
+
+.price-coins {
+    color: gold;
+    font-size: 16px;
+}
+
+.price-diamonds {
+    color: #00ffff;
+    font-size: 16px;
+}
+
+.original-price {
+    font-size: 14px;
+    color: #999;
+    text-decoration: line-through;
+    margin-right: 5px;
+}
+
+.product-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.buy-btn {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary-color);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 14px;
+}
+
+.buy-btn:hover {
+    background: #00a3e6;
+}
+
+.buy-btn.owned {
+    background: var(--success-color);
+    cursor: default;
+}
+
+.buy-btn.insufficient {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.buy-btn.equip {
+    background: var(--owner-color);
+}
+
+.buy-btn.equip:hover {
+    background: #8a00e6;
+}
+
+.preview-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #666;
+    transition: all 0.3s;
+}
+
+.preview-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* خيارات العرض */
+.view-options {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.view-btn {
+    padding: 8px 15px;
+    border: 1px solid #ddd;
+    background: white;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #666;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.view-btn.active {
+    border-color: var(--primary-color);
+    background: var(--primary-color);
+    color: white;
+}
+
+.view-btn:hover:not(.active) {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* نافذة معاينة المنتج */
+.product-preview-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1001;
+    align-items: center;
+    justify-content: center;
+}
+
+.product-preview-modal.active {
+    display: flex;
+}
+
+.preview-container {
+    width: 90%;
+    max-width: 800px;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    animation: scaleIn 0.3s ease;
+}
+
+@keyframes scaleIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.preview-header {
+    padding: 20px;
+    background: linear-gradient(135deg, var(--primary-color), var(--owner-color));
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.preview-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.preview-content {
+    padding: 30px;
+    display: flex;
+    gap: 30px;
+}
+
+.preview-image {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    background: #f5f5f5;
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.preview-image i {
+    font-size: 120px;
+    color: var(--primary-color);
+}
+
+.preview-details {
+    flex: 1;
+}
+
+.preview-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.preview-category {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #f0f0f0;
+    border-radius: 12px;
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.preview-description {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.preview-features {
+    margin-bottom: 25px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    color: #555;
+}
+
+.feature-item i {
+    color: var(--success-color);
+}
+
+.preview-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.preview-price {
+    font-size: 28px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+/* نافذة المخزن */
+.inventory-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1001;
+    align-items: center;
+    justify-content: center;
+}
+
+.inventory-modal.active {
+    display: flex;
+}
+
+.inventory-container {
+    width: 90%;
+    max-width: 1000px;
+    height: 80vh;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.inventory-header {
+    padding: 20px;
+    background: linear-gradient(135deg, var(--owner-color), var(--vip-color));
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.inventory-tabs {
+    display: flex;
+    background: #f5f5f5;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.inventory-tab {
+    padding: 15px 25px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    font-weight: 600;
+    color: #666;
+    transition: all 0.3s;
+}
+
+.inventory-tab.active {
+    border-bottom-color: var(--primary-color);
+    color: var(--primary-color);
+    background: white;
+}
+
+.inventory-tab:hover:not(.active) {
+    background: rgba(0, 183, 255, 0.1);
+}
+
+.inventory-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.inventory-item {
+    background: white;
+    border-radius: 12px;
+    padding: 15px;
+    border: 1px solid #eee;
+    transition: all 0.3s;
+    position: relative;
+}
+
+.inventory-item:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 3px 10px rgba(0, 183, 255, 0.1);
+}
+
+.inventory-item.equipped {
+    border-color: var(--success-color);
+    background: rgba(0, 255, 136, 0.05);
+}
+
+.inventory-item-image {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.inventory-item-image i {
+    font-size: 32px;
+    color: var(--primary-color);
+}
+
+.inventory-item-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    text-align: center;
+    color: #333;
+}
+
+.inventory-item-actions {
+    display: flex;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+.inventory-btn {
+    flex: 1;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.inventory-btn.equip {
+    background: var(--primary-color);
+    color: white;
+}
+
+.inventory-btn.equip:hover {
+    background: #00a3e6;
+}
+
+.inventory-btn.unequip {
+    background: var(--warning-color);
+    color: white;
+}
+
+.inventory-btn.unequip:hover {
+    background: #e69900;
+}
+
+.inventory-btn.preview {
+    background: white;
+    border: 1px solid #ddd;
+    color: #666;
+}
+
+.inventory-btn.preview:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* شارة الإشعارات */
+.inventory-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 24px;
+    height: 24px;
+    background: var(--danger-color);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.empty-inventory {
+    text-align: center;
+    padding: 40px 20px;
+    color: #999;
+}
+
+.empty-inventory i {
+    font-size: 48px;
+    margin-bottom: 15px;
+    color: #ddd;
+}
+
+/* ==================== */
+/* أنماط الإشعارات */
+/* ==================== */
+
+/* حاوية الإشعارات */
+.notifications-container {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    width: 350px;
+    max-height: 80vh;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+.notifications-container.active {
+    display: block;
+}
+
+/* بطاقة الإشعار */
+.notification-card {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid var(--primary-color);
+    overflow: hidden;
+    animation: slideInRight 0.3s ease;
+    transform-origin: top right;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%) scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+}
+
+/* أنواع الإشعارات */
+.notification-card.store {
+    border-left-color: var(--primary-color);
+}
+
+.notification-card.message {
+    border-left-color: var(--owner-color);
+}
+
+.notification-card.friend {
+    border-left-color: var(--success-color);
+}
+
+.notification-card.system {
+    border-left-color: var(--moderator-color);
+}
+
+.notification-card.achievement {
+    border-left-color: gold;
+}
+
+.notification-card.warning {
+    border-left-color: var(--warning-color);
+}
+
+.notification-card.error {
+    border-left-color: var(--danger-color);
+}
+
+/* رأس الإشعار */
+.notification-header {
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+}
+
+.notification-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    color: #333;
+}
+
+.notification-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: white;
+}
+
+.notification-icon.store { background: var(--primary-color); }
+.notification-icon.message { background: var(--owner-color); }
+.notification-icon.friend { background: var(--success-color); }
+.notification-icon.system { background: var(--moderator-color); }
+.notification-icon.achievement { background: gold; color: #333; }
+.notification-icon.warning { background: var(--warning-color); }
+.notification-icon.error { background: var(--danger-color); }
+
+.notification-time {
+    font-size: 12px;
+    color: #999;
+}
+
+.notification-close {
+    background: none;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 5px;
+    border-radius: 4px;
+    transition: all 0.3s;
+}
+
+.notification-close:hover {
+    background: rgba(0, 0, 0, 0.1);
+    color: #333;
+}
+
+/* محتوى الإشعار */
+.notification-body {
+    padding: 15px;
+}
+
+.notification-message {
+    color: #555;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.notification-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.notification-item-image {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    background: white;
+    border: 1px solid #eee;
+}
+
+.notification-item-info {
+    flex: 1;
+}
+
+.notification-item-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: #333;
+}
+
+.notification-item-price {
+    font-size: 12px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* أقدام الإشعار */
+.notification-footer {
+    padding: 10px 15px;
+    border-top: 1px solid #eee;
+    display: flex;
+    gap: 10px;
+}
+
+.notification-btn {
+    flex: 1;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 14px;
+}
+
+.notification-btn.primary {
+    background: var(--primary-color);
+    color: white;
+}
+
+.notification-btn.primary:hover {
+    background: #00a3e6;
+}
+
+.notification-btn.secondary {
+    background: #f0f0f0;
+    color: #666;
+    border: 1px solid #ddd;
+}
+
+.notification-btn.secondary:hover {
+    background: #e0e0e0;
+}
+
+.notification-btn.success {
+    background: var(--success-color);
+    color: white;
+}
+
+.notification-btn.success:hover {
+    background: #00e676;
+}
+
+/* شريط تقدم الإشعار */
+.notification-progress {
+    height: 4px;
+    background: rgba(0, 183, 255, 0.2);
+    overflow: hidden;
+    position: relative;
+}
+
+.notification-progress-bar {
+    height: 100%;
+    background: var(--primary-color);
+    width: 100%;
+    animation: progressShrink linear forwards;
+}
+
+@keyframes progressShrink {
+    from { width: 100%; }
+    to { width: 0%; }
+}
+
+/* مؤشر الإشعارات */
+.notification-indicator {
+    position: relative;
+}
+
+.notification-bubble {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    background: var(--danger-color);
+    color: white;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* قائمة الإشعارات */
+.notifications-list {
+    position: fixed;
+    top: 60px;
+    right: 20px;
+    width: 400px;
+    max-height: 500px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    z-index: 999;
+    display: none;
+}
+
+.notifications-list.active {
+    display: block;
+}
+
+.notifications-header {
+    padding: 15px 20px;
+    background: var(--primary-color);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notifications-count {
+    background: white;
+    color: var(--primary-color);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.notifications-clear {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.3s;
+}
+
+.notifications-clear:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.notifications-items {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item-list {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    gap: 15px;
+}
+
+.notification-item-list:hover {
+    background: #f8f9fa;
+}
+
+.notification-item-list.unread {
+    background: rgba(0, 183, 255, 0.05);
+}
+
+.notification-item-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: white;
+    flex-shrink: 0;
+}
+
+.notification-item-content {
+    flex: 1;
+}
+
+.notification-item-title {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.notification-item-text {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.notification-item-time {
+    font-size: 11px;
+    color: #999;
+}
+
+.notification-item-badge {
+    width: 8px;
+    height: 8px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+}
+
+.notifications-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: #999;
+}
+
+.notifications-empty i {
+    font-size: 48px;
+    margin-bottom: 15px;
+    color: #ddd;
+}
+
+/* إشعارات التصغير */
+.notification-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 300px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    z-index: 1000;
+    animation: slideUpToast 0.3s ease;
+    border-left: 4px solid var(--primary-color);
+}
+
+@keyframes slideUpToast {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.notification-toast-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: white;
+    background: var(--primary-color);
+}
+
+.notification-toast-content {
+    flex: 1;
+}
+
+.notification-toast-title {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.notification-toast-message {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.4;
+}
+
+.notification-toast-close {
+    background: none;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 5px;
+    border-radius: 4px;
+}
+
+.notification-toast-close:hover {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+/* تحسينات للشاشات الصغيرة */
+@media (max-width: 768px) {
+    .store-container {
+        width: 95%;
+        height: 90vh;
+    }
+    
+    .store-sidebar {
+        width: 200px;
+    }
+    
+    .products-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+    
+    .preview-content {
+        flex-direction: column;
+    }
+    
+    .notifications-container {
+        width: 90%;
+        right: 5%;
+    }
+    
+    .notifications-list {
+        width: 90%;
+        right: 5%;
+    }
+    
+    .notification-toast {
+        width: 90%;
+        right: 5%;
+    }
+}
+
+@media (max-width: 480px) {
+    .store-user-info {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+    
+    .store-actions {
+        width: 100%;
+    }
+    
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .inventory-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* تأثيرات خاصة للمتجر */
+.store-pulse {
+    animation: storePulse 2s infinite;
+}
+
+@keyframes storePulse {
+    0% { box-shadow: 0 0 0 0 rgba(0, 183, 255, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(0, 183, 255, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 183, 255, 0); }
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.05);
+    transition: transform 0.5s ease;
+}
+
+/* تأثيرات للإشعارات */
+.notification-shake {
+    animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+/* ألوان متنوعة للمنتجات */
+.product-color-1 { color: #FF6B6B; }
+.product-color-2 { color: #4ECDC4; }
+.product-color-3 { color: #FFD166; }
+.product-color-4 { color: #06D6A0; }
+.product-color-5 { color: #118AB2; }
+.product-color-6 { color: #073B4C; }
+.product-color-7 { color: #7209B7; }
+.product-color-8 { color: #F72585; }
+
+/* خلفيات متنوعة للمنتجات */
+.product-bg-1 { background: linear-gradient(135deg, #FF6B6B, #FF8E8E); }
+.product-bg-2 { background: linear-gradient(135deg, #4ECDC4, #95E1D3); }
+.product-bg-3 { background: linear-gradient(135deg, #FFD166, #FFE8A0); }
+.product-bg-4 { background: linear-gradient(135deg, #06D6A0, #83F9C0); }
+.product-bg-5 { background: linear-gradient(135deg, #118AB2, #83C5BE); }
+.product-bg-6 { background: linear-gradient(135deg, #073B4C, #1B4965); }
+.product-bg-7 { background: linear-gradient(135deg, #7209B7, #9D4EDD); }
+.product-bg-8 { background: linear-gradient(135deg, #F72585, #FF70A6); }

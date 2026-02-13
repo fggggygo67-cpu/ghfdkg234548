@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان النظام الإمبراطوري - ابن هادي</title>
+    <!-- روابط أيقونات عالمية موثقة لـتجاوز الحجب والقيود بجدارة -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --accent: #00f3ff; --bg: #050505; --glass: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background-color: var(--bg); color: #fff; min-height: 100vh; background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%); padding-bottom: 50px; }
+        #authGuard { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; align-items: center; justify-content: center; transition: 0.5s; }
+        .guard-box { text-align: center; padding: 40px; border: 2px solid var(--gold); border-radius: 40px; background: #0d0d0d; box-shadow: 0 0 50px gold; }
+        .pin-field { background: transparent; border: 2px solid var(--gold); border-radius: 50px; padding: 15px; color: gold; text-align: center; font-size: 24px; font-weight: 900; letter-spacing: 10px; outline: none; width: 200px; margin-top: 20px; transition: 0.3s; }
+        .pin-field:focus { box-shadow: 0 0 30px gold; }
+        .header { padding: 50px 20px; text-align: center; border-bottom: 2px solid var(--gold); background: linear-gradient(to bottom, rgba(255,215,0,0.1), transparent); }
+        .header h1 { font-family: 'Amiri', serif; font-size: 35px; color: var(--gold); text-shadow: 0 0 20px gold; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px; padding: 25px; max-width: 1500px; margin: 0 auto; visibility: hidden; opacity: 0; transition: 1s; }
+        .card-section { background: var(--glass); border: 1.5px solid rgba(255,215,0,0.1); border-radius: 35px; padding: 25px; backdrop-filter: blur(20px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); height: 600px; display: flex; flex-direction: column; }
+        .card-section h3 { color: var(--gold); margin-bottom: 20px; font-size: 18px; border-right: 4px solid var(--gold); padding-right: 15px; }
+        input, select, textarea { width: 100%; padding: 15px; background: rgba(0,0,0,0.5); border: 1px solid #333; border-radius: 12px; color: #fff; font-size: 14px; outline: none; margin-bottom: 15px; }
+        .btn-royal { width: 100%; padding: 15px; border-radius: 15px; border: none; font-weight: 900; cursor: pointer; transition: 0.3s; background: var(--gold); color: #000; }
+        .scroll-list { flex: 1; overflow-y: auto; scrollbar-width: none; }
+        .scroll-list::-webkit-scrollbar { display: none; }
+        .u-item { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 15px; border: 1px solid transparent; transition: 0.3s; cursor: pointer; }
+        .u-item:hover { border-color: var(--gold); }
+        .u-av { width: 45px; height: 45px; border-radius: 12px; border: 1px solid gold; object-fit: cover; }
+        .u-id { font-size: 9px; color: #888; font-family: monospace; }
+        .back-nav { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; z-index: 1000; border: 2px solid #fff; }
+    </style>
+</head>
+<body>
+    <div id="authGuard">
+        <div class="guard-box">
+            <i class="fas fa-microchip" style="font-size:60px; color:gold; margin-bottom:20px;"></i>
+            <h2 style="color:gold;">ديوان السيطرة</h2>
+            <input type="password" id="masterKey" class="pin-field" placeholder="****" oninput="checkSovereignPin(this.value)">
+            <p style="color:#555; margin-top:20px; font-size:11px;">ادخل الرمز لـفتح الـديوان فـوراً</p>
+        </div>
+    </div>
+    <div class="header"><h1>ديوان النظام والـسيطرة</h1><p style="color:#888;">إدارة الهويات، الرتب، والدستور العالمي ⚖️🛡️</p></div>
+    <div class="dashboard-grid" id="mainPanel">
+        <div class="card-section" style="grid-column: span 2;">
+            <h3><i class="fas fa-id-card-clip"></i> رادار الرعايا (UID)</h3>
+            <input type="text" id="userSearch" placeholder="ابحث بـالاسم أو الـ UID..." oninput="filterUsers()">
+            <div class="scroll-list" id="globalUsersList"></div>
+        </div>
+        <div class="card-section">
+            <h3><i class="fas fa-chess-castle"></i> تعيين سلطة الـغرف</h3>
+            <select id="roomSelector" onchange="loadRoomRanks()"><option value="">اختر الغرفة...</option></select>
+            <input type="text" id="userTargetId" placeholder="UID الرعية...">
+            <select id="rankToGive">
+                <option value="وزير">رتبة: وزير 🎖️</option>
+                <option value="سمو الأمير">رتبة: سمو الأمير 👑</option>
+                <option value="رعية">سحب السلطة</option>
+            </select>
+            <button class="btn-royal" onclick="assignRoomRank()">تثبيت الـرتبة ✨</button>
+            <div class="item-list" id="roomRanksList" style="margin-top:20px; height: 150px; overflow-y: auto;"></div>
+        </div>
+        <div class="card-section" style="height: auto;">
+            <h3><i class="fas fa-scroll"></i> دستور المملكة</h3>
+            <textarea id="constContent" rows="6" placeholder="اكتب بنود الدستور..."></textarea>
+            <button class="btn-royal" onclick="updateConstitution()">نشر وتـعميم الدستور 🚀</button>
+        </div>
+    </div>
+    <a href="koml.html" class="back-nav"><i class="fas fa-arrow-right"></i></a>
+    <script>
+        const MASTER_PIN = "12345"; 
+        let allUsers = [];
+        window.fixAvatar = (u) => (!u || u.length < 10 || u.includes('avatar.png')) ? "https://ui-avatars.com/api/?background=random&color=fff&name=User" : u;
+
+        function checkSovereignPin(val) {
+            if (val === MASTER_PIN) {
+                new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+                document.getElementById('authGuard').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('authGuard').style.display = 'none';
+                    const panel = document.getElementById('mainPanel');
+                    panel.style.visibility = 'visible';
+                    panel.style.opacity = '1';
+                    initPanel();
+                }, 500);
+            }
+        }
+
+        function initPanel() { loadAllRooms(); loadConstitution(); fetchAllUsers(); }
+
+        function fetchAllUsers() {
+            db.ref('users').on('value', snap => {
+                allUsers = [];
+                snap.forEach(child => { const u = child.val(); u.uid = child.key; allUsers.push(u); });
+                renderGlobalUsers(allUsers);
+            });
+        }
+
+        function renderGlobalUsers(users) {
+            const list = document.getElementById('globalUsersList'); list.innerHTML = '';
+            users.forEach(u => {
+                const div = document.createElement('div'); div.className = 'u-item';
+                div.onclick = () => { document.getElementById('userTargetId').value = u.uid; alert(`سحب هوية: ${u.username}`); };
+                div.innerHTML = `<img src="${window.fixAvatar(u.avatar)}" class="u-av"><div><div style="font-weight:900;">${u.username} <small style="color:gold;">[${u.rank || 'رعية'}]</small></div><div class="u-id">UID: ${u.uid}</div></div>`;
+                list.appendChild(div);
+            });
+        }
+
+        function filterUsers() {
+            const q = document.getElementById('userSearch').value.toLowerCase();
+            const f = allUsers.filter(u => (u.username && u.username.toLowerCase().includes(q)) || u.uid.toLowerCase().includes(q));
+            renderGlobalUsers(f);
+        }
+
+        function loadAllRooms() {
+            db.ref('rooms').on('value', snap => {
+                const s = document.getElementById('roomSelector'); s.innerHTML = '<option value="">اختر الغرفة...</option>';
+                snap.forEach(child => { s.innerHTML += `<option value="${child.key}">${child.val().name}</option>`; });
+            });
+        }
+
+        function loadRoomRanks() {
+            const rId = document.getElementById('roomSelector').value;
+            const list = document.getElementById('roomRanksList'); if(!rId) return list.innerHTML = '';
+            db.ref(`rooms/${rId}/authorities`).on('value', snap => {
+                list.innerHTML = '<h4 style="color:gold; margin-bottom:10px; font-size:12px;">أصحاب السلطة:</h4>';
+                snap.forEach(child => { list.innerHTML += `<div style="font-size:11px; margin-bottom:5px; background:rgba(255,255,255,0.05); padding:8px; border-radius:10px;">ID: ${child.key.substring(0,8)}.. <b style="color:gold;">${child.val()}</b></div>`; });
+            });
+        }
+
+        async function assignRoomRank() {
+            const rId = document.getElementById('roomSelector').value;
+            const uId = document.getElementById('userTargetId').value.trim();
+            const rank = document.getElementById('rankToGive').value;
+            if(!rId || !uId) return alert("أكمل البيانات!");
+            await db.ref(`rooms/${rId}/authorities/${uId}`).set(rank);
+            await db.ref(`users/${uId}/rank`).set(rank);
+            alert("تـم التعيين بـنجاح! ✨");
+        }
+
+        async function updateConstitution() {
+            const content = document.getElementById('constContent').value.trim();
+            if(content) { await db.ref('kingdomConstitution').set(content); alert("تـم نشر الدستور!"); }
+        }
+
+        function loadConstitution() {
+            db.ref('kingdomConstitution').once('value', snap => { if(snap.exists()) document.getElementById('constContent').value = snap.val(); });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان الألعاب والجوائز - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --game-blue: #00d2ff; --gold: #FFD700; --bg: #050505; --card: rgba(255,255,255,0.03); --border: rgba(0,210,255,0.2); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background: var(--bg); color: #fff; min-height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; }
+
+        /* قفل الألعاب */
+        #gameLock { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; align-items: center; justify-content: center; }
+        .lock-box { background: #0a0a0a; padding: 40px; border-radius: 40px; border: 2px solid var(--game-blue); text-align: center; width: 90%; max-width: 350px; box-shadow: 0 0 50px rgba(0,210,255,0.1); }
+        
+        .dashboard { display: none; padding: 25px; flex: 1; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+        
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .game-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 30px; padding: 25px; transition: 0.3s; position: relative; overflow: hidden; }
+        .game-card:hover { border-color: var(--game-blue); transform: translateY(-5px); }
+        .game-card i { font-size: 40px; color: var(--game-blue); margin-bottom: 15px; opacity: 0.8; }
+        
+        .action-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, var(--game-blue), #3a8dff); color: #fff; border: none; border-radius: 15px; font-weight: 900; cursor: pointer; margin-top: 15px; transition: 0.3s; }
+        .btn-gold { background: linear-gradient(135deg, var(--gold), #b8860b); color: #000; }
+        
+        input { width: 100%; background: #000; border: 1.5px solid #222; border-radius: 12px; padding: 12px; color: #fff; margin-top: 10px; outline: none; text-align: center; }
+        label { font-size: 11px; color: var(--game-blue); font-weight: 900; margin-top: 15px; display: block; }
+
+        .active-game-badge { position: absolute; top: 15px; left: 15px; background: #ff4757; color: #fff; padding: 4px 10px; border-radius: 10px; font-size: 10px; font-weight: 900; animation: pulse 1s infinite; display: none; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="gameLock">
+        <div class="lock-box">
+            <i class="fas fa-gamepad" style="font-size: 50px; color: var(--game-blue); margin-bottom: 20px;"></i>
+            <h2 style="color:var(--game-blue); margin-bottom:20px;">ديوان الألعاب والجوائز</h2>
+            <input type="password" id="gameKey" placeholder="رمز الدخول (GAME77)" style="border-color:var(--game-blue);">
+            <button class="action-btn" onclick="unlockGames()">فتح ديوان الترفيه</button>
+        </div>
+    </div>
+
+    <div class="dashboard" id="mainGames">
+        <div class="header">
+            <div>
+                <h1 style="font-weight:900; color:var(--game-blue);">مركز الفعاليات الملكية</h1>
+                <p style="font-size:10px; color:#888;">إدارة التحديات والجوائز الفورية</p>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="action-btn btn-gold" style="width:auto; padding:10px 20px; margin:0;" onclick="window.location.href='admin.html'">اللوحة 1</button>
+                <button class="action-btn" style="width:auto; padding:10px 20px; margin:0;" onclick="window.location.href='sovereign-panel.html'">اللوحة 2</button>
+            </div>
+        </div>
+
+        <div class="game-grid">
+            <!-- تحدي الرياضيات -->
+            <div class="game-card">
+                <div id="mathBadge" class="active-game-badge">نشط الآن</div>
+                <i class="fas fa-calculator"></i>
+                <h3>تحدي العبقري السريع 🧠</h3>
+                <p style="font-size:11px; color:#aaa;">سؤال رياضي آلي يظهر في كافة الغرف</p>
+                <label>قيمة الجائزة (نقاط)</label>
+                <input type="number" id="mathPrize" value="1000">
+                <button class="action-btn" onclick="launchMathChallenge()">إطلاق التحدي الرياضي 🚀</button>
+            </div>
+
+            <!-- تحدي التخمين -->
+            <div class="game-card">
+                <i class="fas fa-search-dollar"></i>
+                <h3>تحدي الرقم السري 🔢</h3>
+                <p style="font-size:11px; color:#aaa;">خمن الرقم بين 1 و 100 للفوز</p>
+                <label>الرقم الصحيح (اختياري)</label>
+                <input type="number" id="hiddenNumber" placeholder="اتركه للعشوائية">
+                <button class="action-btn" style="background:#8e44ad;" onclick="launchGuessGame()">بدء تحدي التخمين 🎲</button>
+            </div>
+
+            <!-- مطر الجوائز -->
+            <div class="game-card">
+                <i class="fas fa-cloud-sun-rain"></i>
+                <h3>مطر الجوائز الفاخرة 💎</h3>
+                <p style="font-size:11px; color:#aaa;">توزيع نقاط عشوائية (من 100 إلى 5000)</p>
+                <button class="action-btn btn-gold" onclick="startMegaRain()">إطلاق المطر الجوهري ✨</button>
+            </div>
+
+            <!-- صندوق الكنز -->
+            <div class="game-card">
+                <i class="fas fa-box-open"></i>
+                <h3>إسقاط صندوق الكنز 📦</h3>
+                <p style="font-size:11px; color:#aaa;">صندوق يظهر في الشات لأول من يضغط</p>
+                <input type="number" id="boxValue" placeholder="قيمة الصندوق">
+                <button class="action-btn" style="background:#27ae60;" onclick="dropTreasure()">إسقاط الصندوق 💰</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GAME_KEY = "GAME77";
+
+        function unlockGames() {
+            if (document.getElementById('gameKey').value === GAME_KEY) {
+                document.getElementById('gameLock').style.display = 'none';
+                document.getElementById('mainGames').style.display = 'block';
+            } else { alert("الرمز غير صحيح!"); }
+        }
+
+        // محرك تحدي الرياضيات بجدارة
+        async function launchMathChallenge() {
+            const prize = parseInt(document.getElementById('mathPrize').value);
+            const a = Math.floor(Math.random() * 50) + 1;
+            const b = Math.floor(Math.random() * 50) + 1;
+            const ans = a + b;
+
+            await db.ref('systemSettings/activeGame').set({
+                type: 'math',
+                question: `كم ناتج: ${a} + ${b} ؟`,
+                answer: ans.toString(),
+                prize: prize,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+
+            broadcastGameMsg(`🧠 تحدي عبقري جديد! أول من يكتب ناتج (${a} + ${b}) يربح ${prize} نقطة!`);
+            alert("تم إطلاق تحدي العباقرة! 🚀");
+        }
+
+        // محرك تحدي التخمين بجدارة
+        async function launchGuessGame() {
+            let num = document.getElementById('hiddenNumber').value;
+            if(!num) num = Math.floor(Math.random() * 100) + 1;
+            
+            await db.ref('systemSettings/activeGame').set({
+                type: 'guess',
+                answer: num.toString(),
+                prize: 2000,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+
+            broadcastGameMsg(`🎲 تحدي التخمين! خمن الرقم السري بين (1 و 100) لتربح 2000 نقطة!`);
+            alert("بدأ تحدي التخمين! 🎲");
+        }
+
+        function dropTreasure() {
+            const val = parseInt(document.getElementById('boxValue').value) || 500;
+            db.ref('systemSettings/luckyBox').set({
+                active: true,
+                value: val,
+                timestamp: Date.now()
+            }).then(() => alert("تم إسقاط صندوق الكنز في كافة الغرف! 📦"));
+        }
+
+        async function startMegaRain() {
+            const users = await db.ref('users').once('value');
+            users.forEach(u => {
+                const rand = Math.floor(Math.random() * 1000) + 100;
+                db.ref(`users/${u.key}/points`).transaction(p => (p||0) + rand);
+            });
+            broadcastGameMsg(`💎 لقد هطل مطر الجوائز الفاخرة على كافة رعايا المملكة! 💎`);
+            alert("تم توزيع المطر الجوهري! ✨");
+        }
+
+        async function broadcastGameMsg(msg) {
+            const rooms = await db.ref('rooms').once('value');
+            rooms.forEach(r => {
+                db.ref(`messages/${r.key}`).push().set({
+                    senderName: "🎮 ديوان الألعاب",
+                    content: `<div style="background:rgba(0,210,255,0.1); border:2px solid #00d2ff; padding:15px; border-radius:20px; text-align:center; box-shadow:0 0 20px rgba(0,210,255,0.3);">
+                                <i class="fas fa-gamepad" style="color:#00d2ff; font-size:24px;"></i><br>
+                                <b style="color:#fff;">${msg}</b>
+                              </div>`,
+                    isSystem: true, timestamp: firebase.database.ServerValue.TIMESTAMP
+                });
+            });
+        }
+    </script>
+</body>
+</html>

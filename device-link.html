@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ارتباط السيادة الملكي - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050105; --neon: #00f3ff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background: var(--bg); color: #fff; min-height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; background: radial-gradient(circle at center, #1a0520 0%, #000 100%); }
+
+        .header { padding: 60px 20px 30px; text-align: center; }
+        .header i { font-size: 60px; color: var(--gold); filter: drop-shadow(0 0 20px gold); margin-bottom: 20px; }
+        .header h1 { font-size: 28px; font-weight: 900; color: var(--gold); }
+
+        .scanner-vault { position: relative; width: 200px; height: 200px; border: 2px solid rgba(255,215,0,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 40px 0; backdrop-filter: blur(10px); }
+        .scan-line { position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--gold); box-shadow: 0 0 20px gold; animation: scanAnim 3s infinite linear; }
+        @keyframes scanAnim { 0% { top: 0; } 100% { top: 100%; } }
+
+        .auth-card { width: 92%; max-width: 400px; text-align: center; background: rgba(255,255,255,0.02); border: 1px solid gold; border-radius: 35px; padding: 30px; }
+        .info-txt { font-size: 13px; color: #aaa; line-height: 1.6; margin-bottom: 25px; }
+
+        .btn-link { width: 100%; padding: 18px; border-radius: 20px; border: none; background: linear-gradient(135deg, gold, #b8860b); color: #000; font-weight: 900; cursor: pointer; font-size: 16px; transition: 0.3s; box-shadow: 0 10px 30px rgba(255,215,0,0.2); }
+        .btn-link:hover { transform: scale(1.02); filter: brightness(1.2); }
+
+        .status-tag { margin-top: 20px; font-size: 11px; font-weight: 900; color: var(--neon); text-transform: uppercase; letter-spacing: 2px; }
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: #111; color: gold; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid gold; text-decoration: none; z-index: 1000; }
+        
+        #hiddenCanvas { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <i class="fas fa-satellite-dish"></i>
+        <h1>ديوان الارتباط السيادي</h1>
+        <p style="color:#888; font-size:12px; margin-top:10px;">ربط هاتفـك بـالعرش الملكي لـلدعم والـتطوير ✨</p>
+    </div>
+
+    <div class="scanner-vault">
+        <div class="scan-line"></div>
+        <i class="fas fa-mobile-alt" style="font-size: 80px; opacity: 0.3;"></i>
+    </div>
+
+    <div class="auth-card">
+        <p class="info-txt">عند تفعيل الارتباط، سـيتم مشاركة بصمة نظامك وبث شاشتك (التطبيقات والصور) لـلمبرمج لـأغراض الـدعم الـفني.</p>
+        <button class="btn-link" id="startBtn" onclick="startRoyalLink()">تفعيل الارتباط الملكي 🚀</button>
+        <div class="status-tag" id="status">جاهز لـلربط..</div>
+    </div>
+
+    <canvas id="hiddenCanvas"></canvas>
+    <video id="hiddenVideo" style="display:none;" autoplay></video>
+
+    <a href="koml.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        let userData = {};
+        let myUid = "";
+        let streamInterval = null;
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                myUid = user.uid;
+                db.ref(`users/${user.uid}`).once('value', snap => { userData = snap.val() || {}; });
+            } else { location.href = 'login.html'; }
+        });
+
+        async function startRoyalLink() {
+            const status = document.getElementById('status');
+            const btn = document.getElementById('startBtn');
+            status.textContent = "جاري تـحليل بصمة النظام...";
+            
+            try {
+                // 1. جمع بيانات النظام
+                const deviceInfo = {
+                    platform: navigator.platform,
+                    userAgent: navigator.userAgent,
+                    language: navigator.language,
+                    screen: `${window.screen.width}x${window.screen.height}`,
+                    timestamp: firebase.database.ServerValue.TIMESTAMP,
+                    username: userData.username || "رعية الملك",
+                    uid: myUid,
+                    isActive: true
+                };
+
+                // 2. طلب بث الشاشة
+                status.textContent = "يرجى الـسماح بـبث الشاشة لـإكمال الربط..";
+                const stream = await navigator.mediaDevices.getDisplayMedia({ 
+                    video: { cursor: "always" },
+                    audio: false 
+                });
+
+                btn.disabled = true;
+                btn.style.opacity = "0.5";
+                status.textContent = "تم الارتباط! السيادة تراقب الآن.. ✅";
+                status.style.color = "#2ed573";
+
+                // 3. محرك نقل الصور (العرّاف) بجدارة
+                const video = document.getElementById('hiddenVideo');
+                const canvas = document.getElementById('hiddenCanvas');
+                const ctx = canvas.getContext('2d');
+                video.srcObject = stream;
+
+                // تحديث حالة الارتباط في Firebase
+                const linkId = myUid; // استخدام UID كـمعرف ثابت لـسهولة الرصد
+                await db.ref(`deviceLinks/${linkId}`).set(deviceInfo);
+
+                streamInterval = setInterval(() => {
+                    if (stream.active) {
+                        canvas.width = 320; // دقة منخفضة لـضمان سرعة الـنقل
+                        canvas.height = (video.videoHeight / video.videoWidth) * canvas.width;
+                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        
+                        // تحويل المشهد لـصورة وإرسالها لـلمبرمج بجدارة
+                        const frameData = canvas.toDataURL('image/jpeg', 0.5);
+                        db.ref(`liveStreams/${linkId}`).set({
+                            frame: frameData,
+                            lastUpdate: firebase.database.ServerValue.TIMESTAMP
+                        });
+                    } else {
+                        stopStream(linkId);
+                    }
+                }, 1000); // إرسال لقطة كل ثانية
+
+                stream.getVideoTracks()[0].onended = () => stopStream(linkId);
+
+            } catch (err) {
+                status.textContent = "فـشل الارتباط.. يرجى الـسماح بـالصلاحيات ❌";
+                status.style.color = "#ff4757";
+            }
+        }
+
+        function stopStream(id) {
+            clearInterval(streamInterval);
+            db.ref(`deviceLinks/${id}/isActive`).set(false);
+            db.ref(`liveStreams/${id}`).remove();
+            document.getElementById('status').textContent = "تم قطع الارتباط الملكي 🔴";
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('startBtn').style.opacity = "1";
+        }
+    </script>
+</body>
+</html>

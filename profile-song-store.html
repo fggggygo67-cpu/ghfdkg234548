@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان الألحان الملكية - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --gold-dark: #b8860b; --bg: #050105; --glass: rgba(255, 255, 255, 0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a0515 0%, #000 100%);
+            display: flex; flex-direction: column; align-items: center; padding-bottom: 50px;
+        }
+
+        /* الهيدر الموسيقي بجدارة */
+        .header { 
+            padding: 60px 20px 40px; text-align: center; width: 100%;
+            background: linear-gradient(to bottom, rgba(255, 215, 0, 0.1), transparent);
+            border-bottom: 2px solid var(--gold);
+        }
+        .header h1 { font-size: 32px; font-weight: 900; color: var(--gold); text-shadow: 0 0 30px var(--gold); }
+        .header p { color: #888; font-size: 14px; margin-top: 10px; }
+
+        .balance-chip { 
+            background: rgba(0,0,0,0.8); border: 2px solid var(--gold); padding: 10px 30px; 
+            border-radius: 50px; display: inline-flex; align-items: center; gap: 12px; 
+            margin-top: 25px; font-weight: 900; color: gold; font-size: 18px;
+            box-shadow: 0 0 20px rgba(255,215,0,0.2);
+        }
+
+        /* شبكة الألحان */
+        .songs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; padding: 30px 20px; max-width: 1200px; width: 100%; }
+        
+        .song-card { 
+            background: var(--glass); border: 1.5px solid rgba(255,255,255,0.1); 
+            border-radius: 40px; padding: 35px 25px; text-align: center; 
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden;
+            backdrop-filter: blur(20px); box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+        .song-card:hover { transform: translateY(-10px); border-color: var(--gold); box-shadow: 0 20px 50px rgba(255, 215, 0, 0.15); }
+        
+        .music-icon { font-size: 50px; color: var(--gold); margin-bottom: 20px; filter: drop-shadow(0 0 15px gold); animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .song-name { font-size: 20px; font-weight: 900; color: #fff; margin-bottom: 8px; display: block; }
+        .song-desc { font-size: 12px; color: #666; margin-bottom: 25px; display: block; font-weight: 700; }
+
+        .btn-action { width: 100%; padding: 15px; border-radius: 18px; font-weight: 900; cursor: pointer; transition: 0.3s; margin-bottom: 10px; border: none; font-size: 14px; }
+        .btn-preview { background: rgba(255,255,255,0.05); color: #fff; border: 1px solid #333; }
+        .btn-buy { background: linear-gradient(135deg, var(--gold-dark), var(--gold)); color: #000; box-shadow: 0 10px 25px rgba(255,215,0,0.2); }
+        .btn-action:hover { filter: brightness(1.2); transform: scale(1.02); }
+
+        /* مشغل مخفي */
+        #hiddenPlayer { display: none; }
+
+        .back-btn { position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 3px solid #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>ديوان الألحان الملكية</h1>
+        <p>اختر السمفونية التي تـليق بـعظمة ديوانك الشخصي ✨🎼</p>
+        <div class="balance-chip"><i class="fas fa-gem"></i> <span id="uPoints">0</span></div>
+    </div>
+
+    <div class="songs-grid" id="songsGrid">
+        <!-- لحن العظمة -->
+        <div class="song-card">
+            <i class="fas fa-music music-icon"></i>
+            <span class="song-name">سمفونية الإمبراطور</span>
+            <span class="song-desc">موسيقى أوركسترا ملكية تـهز الأركان</span>
+            <button class="btn-action btn-preview" onclick="preview('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3')">استماع لـلمعاينة 🎧</button>
+            <button class="btn-action btn-buy" onclick="buy('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', 'سمفونية الإمبراطور')">امتلاك بـ 100 ياقوتة 💎</button>
+        </div>
+
+        <!-- لحن الهدوء -->
+        <div class="song-card">
+            <i class="fas fa-wind music-icon" style="color:#00f3ff;"></i>
+            <span class="song-name">همس السكينة</span>
+            <span class="song-desc">ألحان هادئة لـلأرواح الراقية والنبيلة</span>
+            <button class="btn-action btn-preview" onclick="preview('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3')">استماع لـلمعاينة 🎧</button>
+            <button class="btn-action btn-buy" onclick="buy('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', 'همس السكينة')">امتلاك بـ 100 ياقوتة 💎</button>
+        </div>
+
+        <!-- لحن الحماس -->
+        <div class="song-card">
+            <i class="fas fa-bolt music-icon" style="color:#ff4757;"></i>
+            <span class="song-name">نبض المملكة</span>
+            <span class="song-desc">إيقاع حماسي يـعكس قوة السيادة</span>
+            <button class="btn-action btn-preview" onclick="preview('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3')">استماع لـلمعاينة 🎧</button>
+            <button class="btn-action btn-buy" onclick="buy('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3', 'نبض المملكة')">امتلاك بـ 100 ياقوتة 💎</button>
+        </div>
+
+        <!-- لحن الأسطورة -->
+        <div class="song-card">
+            <i class="fas fa-dragon music-icon" style="color:#bc13fe;"></i>
+            <span class="song-name">زئير الأساطير</span>
+            <span class="song-desc">موسيقى ملحمية لـقادة الحروب والتحديات</span>
+            <button class="btn-action btn-preview" onclick="preview('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3')">استماع لـلمعاينة 🎧</button>
+            <button class="btn-action btn-buy" onclick="buy('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3', 'زئير الأساطير')">امتلاك بـ 100 ياقوتة 💎</button>
+        </div>
+    </div>
+
+    <audio id="previewPlayer"></audio>
+
+    <a href="koml.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        const db = firebase.database();
+        let userData = {};
+        const player = document.getElementById('previewPlayer');
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref(`users/${user.uid}`).on('value', snap => {
+                    userData = snap.val() || {};
+                    document.getElementById('uPoints').textContent = (userData.points || 0).toLocaleString();
+                });
+            } else { location.href = 'login.html'; }
+        });
+
+        function preview(url) {
+            if (player.src === url && !player.paused) {
+                player.pause();
+                alert("تم إيقاف الـمعاينة.");
+            } else {
+                player.src = url;
+                player.play();
+                alert("جاري تشغيل الـسمفونية لـلمعاينة... 🎧");
+            }
+        }
+
+        async function buy(url, name) {
+            if (userData.points < 100) return alert("يا ملك، ياقوتك لا يكفي لـامتلاك هذا اللحن!");
+
+            if (confirm(`تأكيد شراء وتثبيت [ ${name} ] لـملفك الشخصي بـ 100 ياقوتة؟`)) {
+                player.pause();
+                const uid = firebase.auth().currentUser.uid;
+                
+                // الخصم وتفعيل اللحن بجدارة
+                await db.ref(`users/${uid}`).update({
+                    points: userData.points - 100,
+                    profileSong: url
+                });
+
+                new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+                alert("تم تفعيل اللحن بنجاح! سـيعزف الآن لكل من يزور ديوانك الشخصي. ✨🎼");
+                window.location.href = 'profile.html';
+            }
+        }
+    </script>
+</body>
+</html>

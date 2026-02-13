@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي الدقيقة الملكية - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050105; --red: #ff4757; --neon-green: #2ed573; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; overflow: hidden; touch-action: none; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: radial-gradient(circle at center, #1a0a2e 0%, #000 100%);
+        }
+
+        #gameArena { 
+            position: relative; width: 95vw; max-width: 480px; 
+            background: rgba(255,255,255,0.01); border: 2px solid var(--gold); 
+            border-radius: 35px; box-shadow: 0 0 80px rgba(0,0,0,1);
+            backdrop-filter: blur(15px); padding: 15px; text-align: center;
+        }
+
+        /* واجهة الـمعلومات الـعلوية */
+        .game-hud { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 15px; }
+        .hud-pill { background: rgba(0,0,0,0.8); border: 1.5px solid var(--gold); padding: 8px 15px; border-radius: 50px; font-weight: 900; color: gold; font-size: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); min-width: 100px; }
+        .hud-pill.timer-low { border-color: var(--red); color: var(--red); animation: blink 0.5s infinite; }
+        @keyframes blink { 50% { opacity: 0.5; } }
+
+        /* شبكة المربعات الـصعبة بجدارة */
+        #grid {
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); /* 4 أعمدة */
+            grid-template-rows: repeat(6, 1fr);    /* 6 صفوف لـتصبح 24 قطعة */
+            gap: 8px; width: 100%; height: 60vh;
+        }
+
+        .card {
+            position: relative; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #111, #222);
+            border: 1.5px solid rgba(255,215,0,0.2);
+            border-radius: 10px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; transition: 0.2s;
+        }
+
+        .card .cover { display: block; font-size: 20px; color: var(--gold); opacity: 0.4; }
+        .card .icon { display: none; }
+
+        .card.flipped { background: #fff; border-color: var(--gold); transform: scale(1.02); }
+        .card.flipped .cover { display: none; }
+        .card.flipped .icon { display: block; }
+
+        .card.matched { 
+            border-color: var(--neon-green); 
+            background: rgba(46, 213, 115, 0.1); 
+            box-shadow: 0 0 15px var(--neon-green);
+            pointer-events: none;
+        }
+
+        .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 32px; padding: 25px; }
+        .btn-royal { padding: 15px 50px; background: linear-gradient(135deg, #b8860b, gold); color: #000; border: none; border-radius: 50px; font-weight: 900; font-size: 18px; cursor: pointer; transition: 0.3s; margin-top: 25px; }
+
+        .back-btn { position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px; background: rgba(0,0,0,0.5); border: 1.5px solid gold; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: gold; text-decoration: none; z-index: 2000; }
+        
+        #endBox { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 5000; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="gameArena">
+        <div class="game-hud">
+            <div class="hud-pill">الأطقم: <span id="matchCount">0</span>/12</div>
+            <div class="hud-pill" id="timerBox">الوقت: <span id="timer">60</span>s</div>
+            <div class="hud-pill">رصيدك: <span id="myGems">0</span> 💎</div>
+        </div>
+
+        <div id="menu" class="overlay">
+            <span style="font-size: 60px; margin-bottom: 15px;">⏱️🃏</span>
+            <h1 style="color:gold;">تحدي الـصرح الـمعقد</h1>
+            <p style="color:#888; font-size:13px; margin-top:10px;">لديك **60 ثانية** فقط لـمطابقة 24 مربعاً!<br><b style="color:#fff;">الجائزة: 25,000 عملة ذهبية ✨</b></p>
+            <button class="btn-royal" onclick="startGame()">بـدء الـتحدي الـمرعب 🚀</button>
+        </div>
+
+        <div id="grid"></div>
+    </div>
+
+    <div id="endBox">
+        <span id="endIcon" style="font-size: 80px; margin-bottom: 20px;"></span>
+        <h2 id="endTitle" style="color:gold; font-size:30px;"></h2>
+        <p id="endMsg" style="color:#fff; margin: 15px 0;"></p>
+        <button class="btn-royal" onclick="location.reload()">محاولة أخرى 🔄</button>
+    </div>
+
+    <a href="koml.html" class="back-btn"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        // استخدام التعريف العالمي لـ db من firebase-config.js
+        const grid = document.getElementById('grid');
+        const matchEl = document.getElementById('matchCount');
+        const timerEl = document.getElementById('timer');
+        const timerBox = document.getElementById('timerBox');
+        
+        let myUid = "", myPoints = 0;
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let timeLeft = 60;
+        let gameActive = false;
+        let timerInterval;
+
+        // 12 زوجاً (24 قطعة) بجدارة
+        const icons = ['🥦', '🥕', '🌽', '🍅', '😂', '😍', '😎', '🔥', '👑', '💎', '🛡️', '⚡'];
+        const fullDeck = [...icons, ...icons];
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                myUid = user.uid;
+                db.ref(`users/${myUid}`).on('value', s => { 
+                    const data = s.val() || {};
+                    myPoints = data.points || 0;
+                    document.getElementById('myGems').innerText = myPoints.toLocaleString();
+                });
+            } else { location.href = 'login.html'; }
+        });
+
+        window.startGame = function() {
+            document.getElementById('menu').style.display = 'none';
+            gameActive = true;
+            matchedPairs = 0;
+            timeLeft = 60;
+            matchEl.innerText = "0";
+            timerEl.innerText = "60";
+            
+            const shuffled = fullDeck.sort(() => Math.random() - 0.5);
+            createGrid(shuffled);
+            startTimer();
+        };
+
+        function createGrid(shuffled) {
+            grid.innerHTML = '';
+            shuffled.forEach((symbol) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.symbol = symbol;
+                card.innerHTML = `
+                    <div class="cover">⭐</div>
+                    <div class="icon">${symbol}</div>
+                `;
+                card.onclick = () => flipCard(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard(card) {
+            if (!gameActive || flippedCards.length === 2 || card.classList.contains('flipped')) return;
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                setTimeout(checkMatch, 500);
+            }
+        }
+
+        function checkMatch() {
+            const [c1, c2] = flippedCards;
+            if (c1.dataset.symbol === c2.dataset.symbol) {
+                matchedPairs++;
+                matchEl.innerText = matchedPairs;
+                c1.classList.add('matched');
+                c2.classList.add('matched');
+                flippedCards = [];
+                new Audio('https://www.soundjay.com/buttons/button-3.mp3').play().catch(()=>{});
+                if (matchedPairs === 12) endGame(true);
+            } else {
+                setTimeout(() => {
+                    c1.classList.remove('flipped');
+                    c2.classList.remove('flipped');
+                    flippedCards = [];
+                }, 300);
+            }
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = timeLeft;
+                if(timeLeft <= 10) timerBox.classList.add('timer-low');
+                if(timeLeft <= 0) { clearInterval(timerInterval); endGame(false); }
+            }, 1000);
+        }
+
+        async function endGame(isWin) {
+            gameActive = false;
+            clearInterval(timerInterval);
+            const box = document.getElementById('endBox');
+            const icon = document.getElementById('endIcon');
+            const title = document.getElementById('endTitle');
+            const msg = document.getElementById('endMsg');
+
+            if(isWin) {
+                icon.innerText = "👑";
+                title.innerText = "انـتصار إمبراطوري!";
+                msg.innerText = "لقد قـهرت الـوقت وثبتت ذاكرتك بـجدارة.\n+ 25,000 عملة لـرصيدك.";
+                await db.ref(`users/${myUid}/points`).transaction(p => (p || 0) + 25000);
+                new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+            } else {
+                icon.innerText = "⏳";
+                title.innerText = "سـقط الـعرش!";
+                msg.innerText = "انـتهى الـوقت قـبل إتمام الـمهمة.. حاول مـرة أخرى يا ملك.";
+                new Audio('https://www.soundjay.com/buttons/beep-01a.mp3').play().catch(()=>{});
+            }
+            box.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

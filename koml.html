@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مملكة ابن هادي - الدردشة والسيادة</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="backgrounds.css">
+    <link rel="stylesheet" href="notifications.css">
+    <link rel="stylesheet" href="gifts.css">
+    
+    <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.18.0.js"></script>
+
+    <style>
+        /* ========== تصميم المقاعد الصوتية - مصغرة ونظيفة ========== */
+        .voice-seats-bar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            background: linear-gradient(145deg, #0a0a0a, #1a1a1a);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid gold;
+            padding: 8px 12px;
+            display: flex;
+            overflow-x: auto;
+            gap: 8px;
+            z-index: 1500;
+            scrollbar-width: thin;
+            scrollbar-color: gold #1a1a1a;
+        }
+        
+        .voice-seats-bar::-webkit-scrollbar {
+            height: 4px;
+        }
+        
+        .voice-seats-bar::-webkit-scrollbar-thumb {
+            background: gold;
+            border-radius: 10px;
+        }
+        
+        /* مقعد أصغر حجماً */
+        .voice-seat {
+            width: 65px;
+            height: 75px;
+            background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            padding: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+        }
+        
+        .voice-seat:hover {
+            border-color: gold;
+            transform: translateY(-2px);
+        }
+        
+        .voice-seat.occupied {
+            border-color: #2ed573;
+            background: linear-gradient(145deg, #1a3a1a, #0a2a0a);
+        }
+        
+        .voice-seat.vacant {
+            border-color: #747d8c;
+            opacity: 0.8;
+        }
+        
+        /* رقم المقعد أصغر */
+        .seat-number {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: gold;
+            color: black;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 900;
+            border: 2px solid white;
+            z-index: 10;
+        }
+        
+        /* صورة المستخدم مصغرة */
+        .seat-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid gold;
+            margin-bottom: 3px;
+        }
+        
+        .occupied .seat-avatar {
+            border-color: #2ed573;
+        }
+        
+        /* اسم المستخدم مصغر */
+        .seat-name {
+            font-size: 9px;
+            color: white;
+            text-align: center;
+            padding: 2px 4px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 12px;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 700;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        
+        /* أيقونة الصوت - واضحة وجميلة */
+        .seat-status {
+            position: absolute;
+            bottom: 3px;
+            left: 3px;
+            font-size: 12px;
+            background: rgba(0,0,0,0.7);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid gold;
+        }
+        
+        .seat-status i {
+            filter: drop-shadow(0 0 3px currentColor);
+        }
+        
+        .seat-status.muted i {
+            color: #ff4757;
+        }
+        
+        .seat-status:not(.muted) i {
+            color: #2ed573;
+        }
+        
+        /* أزرار التحكم مصغرة */
+        .seat-controls {
+            position: absolute;
+            bottom: -12px;
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 20;
+        }
+        
+        .voice-seat:hover .seat-controls {
+            opacity: 1;
+        }
+        
+        .seat-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 10px;
+            transition: all 0.2s;
+            border: 1px solid gold;
+        }
+        
+        .seat-btn:hover {
+            background: gold;
+            color: black;
+            transform: scale(1.1);
+        }
+        
+        .join-btn {
+            background: #2ed573;
+        }
+        
+        .leave-btn {
+            background: #ff4757;
+        }
+        
+        .mute-btn {
+            background: #3742fa;
+        }
+        
+        /* زر التحكم الرئيسي مصغر */
+        .main-seat-control {
+            position: fixed;
+            bottom: 90px;
+            left: 15px;
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
+            border: 2.5px solid gold;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: gold;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 2000;
+            box-shadow: 0 3px 15px rgba(255,215,0,0.2);
+            transition: all 0.2s;
+        }
+        
+        .main-seat-control:hover {
+            transform: scale(1.1);
+            background: gold;
+            color: black;
+        }
+        
+        .main-seat-control.on-seat {
+            background: #2ed573;
+            color: white;
+            border-color: white;
+        }
+        
+        /* تعديل المساحات للمقاعد المصغرة */
+        .top-icons-bar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            background: rgba(10, 10, 10, 0.98);
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid gold;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2000;
+            height: 70px;
+        }
+        
+        .side-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,215,0,0.08);
+            border: 1.5px solid gold;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: gold;
+            font-size: 16px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+        
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            border: 1px solid white;
+        }
+        
+        .main-layout {
+            margin-top: 150px; /* 70px للأيقونات + 80px للمقاعد */
+            height: calc(100vh - 150px);
+        }
+        
+        @media (max-width: 768px) {
+            .voice-seats-bar {
+                top: 65px;
+                padding: 6px 10px;
+            }
+            .voice-seat {
+                width: 60px;
+                height: 70px;
+            }
+            .seat-avatar {
+                width: 32px;
+                height: 32px;
+            }
+            .main-layout {
+                margin-top: 145px;
+                height: calc(100vh - 145px);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .voice-seat {
+                width: 55px;
+                height: 65px;
+            }
+            .seat-avatar {
+                width: 30px;
+                height: 30px;
+            }
+            .seat-name {
+                font-size: 8px;
+            }
+        }
+
+        /* باقي الأنماط الأصلية */
+        #pkOverlay, .gift-radar-wrapper, .royal-sidebar, #voiceRecordPanel {
+            /* الأنماط الأصلية كما هي */
+            
+        }
+        /* ========== تنسيق القائمة الجانبية ========== */
+.royal-sidebar {
+    position: fixed;
+    top: 0;
+    left: -300px;
+    width: 280px;
+    height: 100%;
+    background: linear-gradient(145deg, #0a0a0a, #1a1a1a);
+    backdrop-filter: blur(15px);
+    border-right: 3px solid gold;
+    box-shadow: 10px 0 50px rgba(0,0,0,0.8);
+    z-index: 10000;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    padding: 25px 15px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.royal-sidebar.active {
+    left: 0;
+}
+
+.sidebar-user-section {
+    background: rgba(255,215,0,0.05);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid rgba(255,215,0,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#sideAv {
+    width: 90px;
+    height: 90px;
+    border-radius: 20px;
+    border: 3px solid gold;
+    object-fit: cover;
+    margin-bottom: 12px;
+    box-shadow: 0 5px 20px rgba(255,215,0,0.3);
+}
+
+#sideName {
+    font-size: 16px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 5px;
+    text-shadow: 0 0 10px rgba(255,215,0,0.5);
+}
+
+#sideRank {
+    font-size: 12px;
+    color: gold;
+    font-weight: 900;
+    background: rgba(0,0,0,0.5);
+    padding: 5px 15px;
+    border-radius: 20px;
+    border: 1px solid gold;
+    letter-spacing: 1px;
+}
+
+.sidebar-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.side-link {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 15px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 15px;
+    color: #ddd;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+    position: relative;
+}
+
+.side-link i {
+    width: 25px;
+    text-align: center;
+    font-size: 16px;
+    color: gold;
+    transition: all 0.3s;
+}
+
+.side-link:hover {
+    background: rgba(255,215,0,0.1);
+    border-color: gold;
+    transform: translateX(10px);
+    color: gold;
+}
+
+.side-link:hover i {
+    transform: scale(1.2);
+    color: #fff;
+}
+
+.locked-link {
+    opacity: 0.5;
+    pointer-events: none;
+    position: relative;
+    background: rgba(255,0,0,0.05);
+}
+
+.locked-link::after {
+    content: '\f023';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255,215,0,0.5);
+    font-size: 12px;
+}
+
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    display: none;
+    animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* تنسيق زر القائمة */
+.btn-menu {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
+    border: 2px solid gold;
+    border-radius: 12px;
+    color: gold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    z-index: 5000;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 5px 15px rgba(255,215,0,0.2);
+}
+
+.btn-menu:hover {
+    background: gold;
+    color: black;
+    transform: scale(1.1);
+}
+
+/* تنسيق شريط التمرير */
+.royal-sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.royal-sidebar::-webkit-scrollbar-track {
+    background: rgba(255,215,0,0.05);
+}
+
+.royal-sidebar::-webkit-scrollbar-thumb {
+    background: gold;
+    border-radius: 10px;
+}
+
+/* تنسيق للجوال */
+@media (max-width: 768px) {
+    .royal-sidebar {
+        width: 260px;
+        padding: 20px 12px;
+    }
+    
+    #sideAv {
+        width: 80px;
+        height: 80px;
+    }
+    
+    #sideName {
+        font-size: 15px;
+    }
+    
+    .side-link {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+}
+    </style>
+</head>
+<body id="mainBody" class="bg-default">
+
+<!-- ========== شريط المقاعد الصوتية - تحت الأيقونات مباشرة ========== -->
+<div class="voice-seats-bar" id="voiceSeatsBar"></div>
+
+<!-- زر التحكم الرئيسي بالمقاعد -->
+<div class="main-seat-control" id="mainSeatControl" onclick="window.toggleAutoSeat()">
+    <i class="fas fa-chair"></i>
+</div>
+
+<div id="globalDecreeOverlay"></div>
+<div id="giftRadar" class="gift-radar-wrapper"></div>
+<div id="giftAnimationContainer"></div>
+
+<!-- لوحة تسجيل البصمة الصوتية -->
+<div id="voiceRecordPanel">
+    <div class="record-timer" id="recTimer">00:00</div>
+    <div class="record-visualizer" id="recVis"></div>
+    <div class="record-btns">
+        <button class="r-btn btn-cancel" onclick="window.cancelRecording()"><i class="fas fa-times"></i></button>
+        <button class="r-btn btn-stop" id="btnStopRec" onclick="window.stopRecording()"><i class="fas fa-stop"></i></button>
+        <button class="r-btn btn-send-voice" id="btnSendVoice" onclick="window.finalizeVoiceSend()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<div class="btn-menu" onclick="toggleRoyalSidebar()"><i class="fas fa-bars"></i></div>
+<div id="sideOverlay" class="sidebar-overlay" onclick="toggleRoyalSidebar()"></div>
+
+<div id="royalSidebar" class="royal-sidebar">
+    <div class="sidebar-user-section" style="text-align:center; margin-bottom:30px;">
+        <img id="sideAv" src="" style="width:80px; height:80px; border-radius:20px; border:2px solid gold; object-fit:cover;">
+        <div id="sideName" style="font-weight:900; color:#fff; margin-top:10px;">...</div>
+        <div id="sideRank" style="font-size:10px; color:gold; font-weight:900; margin-top:5px;">رعية</div>
+    </div>
+    <div class="sidebar-links" id="sidebarLinks">
+        <a href="bank.html" class="side-link"><i class="fas fa-vault" style="color:gold;"></i> ديوان البنك والـخزائن</a>
+        <a href="nations.html" class="side-link"><i class="fas fa-flag"></i> ديوان الانتماء (حرب الدول)</a>
+        <a href="memberships.html" class="side-link"><i class="fas fa-gem"></i> ديوان العضويات</a>
+        <a href="love-calculator.html" class="side-link"><i class="fas fa-heart"></i> مقياس الـعشق</a>
+        <a href="personal-companion.html" class="side-link"><i class="fas fa-paw"></i> الرفيق الشخصي</a>
+        <a href="global-broadcast.html" class="side-link" data-rank="النخبة"><i class="fas fa-bullhorn"></i> إطلاق مرسوم ملكي</a>
+        <a href="magic-scrolls.html" class="side-link" data-rank="الذهبية"><i class="fas fa-scroll"></i> ديوان المخطوطات</a>
+        <a href="tiktok.html" class="side-link" data-rank="الذهبية"><i class="fab fa-tiktok"></i> ديوان التيك توك</a>
+        <a href="youtube.html" class="side-link" data-rank="الذهبية"><i class="fab fa-youtube"></i> ديوان اليوتيوب</a>
+        <a href="hall-of-fame.html" class="side-link"><i class="fas fa-trophy"></i> ديوان النخبة</a>
+        <a href="themes.html" class="side-link" data-rank="الذهبية"><i class="fas fa-palette"></i> أطياف المملكة</a>
+        <a href="msg-bars.html" class="side-link" data-rank="النخبة"><i class="fas fa-highlighter"></i> أطياف الرسائل</a>
+        <a href="royal-game.html" class="side-link" data-rank="النخبة"><i class="fas fa-hourglass-start"></i> تحدي الدقيقة</a>
+        <a href="royal-sfx.html" class="side-link" data-rank="الإمبراطورية"><i class="fas fa-volume-up"></i> ديوان الأصداء</a>
+        <a href="admin-center.html" class="side-link" data-rank="مبرمج المملكة"><i class="fas fa-satellite-dish"></i> رادار السيطرة</a>
+        <hr style="border:0; border-top:1px solid rgba(255,215,0,0.1); margin:10px 0;">
+        <a href="about.html" class="side-link"><i class="fas fa-crown"></i> عـنا والسيادة</a>
+        <a href="https://wa.me/9647714227079" target="_blank" class="side-link"><i class="fab fa-whatsapp"></i> مراسلة المبرمج</a>
+    </div>
+</div>
+
+<div class="top-icons-bar">
+    <div class="side-icon" id="btnToggleUsers" onclick="window.toggleUsersList()"><i class="fas fa-users"></i><div class="badge" id="onlineBadge">0</div></div>
+    <div class="side-icon" onclick="document.getElementById('friendRequestModal').style.display='flex'; if(window.listenForFriendRequests) window.listenForFriendRequests();"><i class="fas fa-user-plus"></i><div class="badge" id="friendBadge" style="display:none;">0</div></div>
+    <div class="side-icon" id="btnNotifications" onclick="window.openNotifications()"><i class="fas fa-bell"></i><div class="badge" id="notificationsBadge" style="display:none;">0</div></div>
+    <div class="side-icon" id="btnOpenPrivateInbox" onclick="document.getElementById('privateInboxModal').style.display='flex'"><i class="fas fa-envelope"></i><div class="badge" id="privateBadge" style="display:none;">0</div></div>
+    <div class="side-icon" onclick="window.location.href='profile.html'"><i class="fas fa-user-circle"></i></div>
+    <div class="side-icon" id="btnLeaderboard" onclick="window.loadLeaderboard()"><i class="fas fa-trophy"></i></div>
+    <div class="side-icon" id="btnRoomSettings" style="display:none;" onclick="document.getElementById('roomSettingsModal').style.display='flex'"><i class="fas fa-cog"></i></div>
+    <div class="side-icon" onclick="window.location.href='rooms.html'"><i class="fas fa-sign-out-alt"></i></div>
+</div>
+
+<div class="main-layout">
+    <div class="chat-area">
+        <div class="messages-container" id="messagesContainer"></div>
+        <div class="message-input-area">
+            <div class="grid-menu-container">
+                <button class="grid-btn" onclick="window.toggleQuickTools()"><i class="fas fa-plus"></i></button>
+                <div id="quickTools">
+                    <div id="toolClearChat" class="game-tool-item" style="display:none;" onclick="window.clearRoomMessages()"><i class="fas fa-broom" style="color:var(--gold)"></i><span>تطهير</span></div>
+                    <div class="game-tool-item" onclick="window.startVoiceNote()"><i class="fas fa-microphone" style="color:#ff4757"></i><span>بصمة صوت</span></div>
+                    <div class="game-tool-item" onclick="window.location.href='betting.html'"><i class="fas fa-trophy" style="color:var(--gold)"></i><span>المراهنة</span></div>
+                    <div class="game-tool-item" onclick="window.startChatGame('math')"><i class="fas fa-brain"></i><span>ذكاء</span></div>
+                </div>
+            </div>
+            <input type="text" class="message-input" id="messageInput" placeholder="اكتب هنا...">
+            <button class="send-btn" id="btnSend" onclick="window.sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+    <div class="users-sidebar" id="usersSidebar"><div class="sidebar-header"><span>المتواجدون</span><i class="fas fa-times" onclick="window.toggleUsersList()"></i></div><div class="sidebar-content"><div id="adminList"></div><div id="userList"></div></div></div>
+</div>
+
+<!-- النوافذ المنبثقة -->
+<div id="userOptionsModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal" id="userModalContent"></div></div>
+<div id="giftModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal"><h3>ديوان الهدايا</h3><div class="gifts-grid" id="giftsGrid"></div></div></div>
+<div id="leaderboardModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal"><h3>المتصدرون الملكيون</h3><div id="leaderboardList"></div></div></div>
+<div id="notificationsModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal"><h3>تنبيهات السيادة</h3><div id="notificationsList"></div></div></div>
+<div id="privateInboxModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal"><h3>الرسائل الخاصة</h3><div id="privateConversationsList"></div></div></div>
+<div id="friendRequestModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal"><h3>طلبات الصداقة 🤝</h3><div id="friendRequestList"></div></div></div>
+<div id="roomSettingsModal" class="modal-overlay" onclick="if(event.target==this) this.style.display='none'"><div class="user-modal"><h3>إعدادات الغرفة ⚙️</h3><div id="roomSettingsContent"></div></div></div>
+<div id="pkOverlay"></div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script src="firebase-config.js"></script>
+<script src="gifts.js"></script>
+<script src="notifications.js"></script>
+<script src="leaderboard.js"></script>
+<script src="friends-system.js"></script>
+<script src="pk-system.js"></script>
+<script src="chat-logic.js"></script>
+<script src="user-system.js"></script>
+<script src="app.js"></script>
+
+<script>
+// ================================================
+// محرك المقاعد الصوتية - مصغر ونظيف بدون أي بيانات وهمية
+// ================================================
+
+// إعدادات Agora
+window.AGORA_CONFIG = {
+    appId: "3abb1d2430924874aa0f3e18e71d6546",
+    channelName: "kkkk",
+    token: "007eJxTYHhSIZJxafamuuB9Cu8lVoj9vfRtysOOM2+mfbRkiA6SajJTYDBOTEoyTDEyMTawNDKxMDdJTDRIM041tEg1N0wxMzUxe3u6J7MhkJFh3sdHLIwMEAjiszBkAwEDAwD0CyI2",
+    uid: null,
+    client: null,
+    localTracks: null,
+    initialized: false
+};
+
+// تهيئة المقاعد الصوتية - مقاعد فارغة تماماً
+window.initVoiceSeats = function() {
+    console.log("🚀 تهيئة المقاعد الصوتية...");
+    
+    const seatsContainer = document.getElementById('voiceSeatsBar');
+    if (!seatsContainer) return;
+    
+    // إنشاء 6 مقاعد صوتية فارغة - بدون أي بيانات وهمية
+    seatsContainer.innerHTML = '';
+    for (let i = 1; i <= 6; i++) {
+        const seatDiv = document.createElement('div');
+        seatDiv.className = 'voice-seat vacant';
+        seatDiv.id = `voiceSeat${i}`;
+        seatDiv.setAttribute('onclick', `window.handleSeatClick(${i})`);
+        seatDiv.innerHTML = `
+            <div class="seat-number">${i}</div>
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="seat-avatar" id="seatAvatar${i}" alt="مقعد شاغر">
+            <div class="seat-name" id="seatName${i}">مقعد ${i}</div>
+            <div class="seat-status muted" id="seatStatus${i}"><i class="fas fa-volume-mute"></i></div>
+            <div class="seat-controls">
+                <button class="seat-btn join-btn" onclick="event.stopPropagation(); window.joinVoiceSeat(${i})"><i class="fas fa-microphone"></i></button>
+                <button class="seat-btn leave-btn" onclick="event.stopPropagation(); window.leaveVoiceSeat(${i})" style="display:none;"><i class="fas fa-sign-out-alt"></i></button>
+                <button class="seat-btn mute-btn" onclick="event.stopPropagation(); window.toggleMuteSeat(${i})" style="display:none;"><i class="fas fa-volume-mute"></i></button>
+            </div>
+        `;
+        seatsContainer.appendChild(seatDiv);
+    }
+    
+    // حذف أي مستخدمين وهميين من Firebase
+    if (window.roomId && window.db) {
+        db.ref(`rooms/${window.roomId}/voiceSeats`).remove();
+        
+        // الاستماع للتغييرات الحقيقية فقط
+        db.ref(`rooms/${window.roomId}/voiceSeats`).on('value', function(snap) {
+            window.updateVoiceSeatsFromFirebase(snap.val() || {});
+        });
+    }
+};
+
+// تحديث المقاعد من Firebase - بدون أي بيانات وهمية
+window.updateVoiceSeatsFromFirebase = function(seats) {
+    for (let i = 1; i <= 6; i++) {
+        const seat = document.getElementById(`voiceSeat${i}`);
+        if (!seat) continue;
+        
+        const data = seats[i];
+        
+        if (data && data.uid) {
+            // مقعد مشغول بمستخدم حقيقي
+            seat.classList.remove('vacant');
+            seat.classList.add('occupied');
+            
+            const avatar = document.getElementById(`seatAvatar${i}`);
+            const name = document.getElementById(`seatName${i}`);
+            const status = document.getElementById(`seatStatus${i}`);
+            const joinBtn = seat.querySelector('.join-btn');
+            const leaveBtn = seat.querySelector('.leave-btn');
+            const muteBtn = seat.querySelector('.mute-btn');
+            
+            // عرض صورة المستخدم الحقيقي
+            avatar.src = window.fixAvatar(data.avatar);
+            avatar.style.borderColor = '#2ed573';
+            
+            // عرض اسم المستخدم الحقيقي
+            name.textContent = data.username || 'مستخدم';
+            name.style.background = 'rgba(0, 100, 0, 0.7)';
+            
+            // أيقونة الصوت
+            if (data.muted) {
+                status.classList.add('muted');
+                status.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                seat.classList.add('muted-active');
+                muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+            } else {
+                status.classList.remove('muted');
+                status.innerHTML = '<i class="fas fa-volume-up"></i>';
+                seat.classList.remove('muted-active');
+                muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+            }
+            
+            // إذا كان المستخدم الحالي
+            if (window.currentUser && data.uid === window.currentUser.uid) {
+                joinBtn.style.display = 'none';
+                leaveBtn.style.display = 'flex';
+                muteBtn.style.display = 'flex';
+                window.currentMySeat = i;
+                
+                const mainBtn = document.getElementById('mainSeatControl');
+                mainBtn.classList.add('on-seat');
+                mainBtn.innerHTML = '<i class="fas fa-sign-out-alt"></i>';
+            } else {
+                joinBtn.style.display = 'flex';
+                joinBtn.style.background = '#2ed573';
+                joinBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                leaveBtn.style.display = 'none';
+                muteBtn.style.display = 'none';
+            }
+        } else {
+            // مقعد شاغر تماماً - بدون أي بيانات
+            seat.classList.add('vacant');
+            seat.classList.remove('occupied', 'muted-active');
+            
+            const avatar = document.getElementById(`seatAvatar${i}`);
+            const name = document.getElementById(`seatName${i}`);
+            const status = document.getElementById(`seatStatus${i}`);
+            const joinBtn = seat.querySelector('.join-btn');
+            const leaveBtn = seat.querySelector('.leave-btn');
+            const muteBtn = seat.querySelector('.mute-btn');
+            
+            avatar.src = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+            avatar.style.borderColor = 'gold';
+            name.textContent = `مقعد ${i}`;
+            name.style.background = 'rgba(0, 0, 0, 0.7)';
+            
+            status.classList.add('muted');
+            status.innerHTML = '<i class="fas fa-volume-mute"></i>';
+            
+            joinBtn.style.display = 'flex';
+            joinBtn.style.background = '#2ed573';
+            joinBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+            leaveBtn.style.display = 'none';
+            muteBtn.style.display = 'none';
+        }
+    }
+};
+
+// الانضمام إلى مقعد صوتي - فوري وحقيقي
+window.joinVoiceSeat = function(seatNumber) {
+    if (!window.currentUser || !window.userData) {
+        alert('❌ يجب تسجيل الدخول أولاً');
+        return;
+    }
+    
+    if (!window.roomId) {
+        alert('❌ لا توجد غرفة نشطة');
+        return;
+    }
+    
+    // عرض فوري للمستخدم الحقيقي
+    const seat = document.getElementById(`voiceSeat${seatNumber}`);
+    const avatar = document.getElementById(`seatAvatar${seatNumber}`);
+    const name = document.getElementById(`seatName${seatNumber}`);
+    const status = document.getElementById(`seatStatus${seatNumber}`);
+    const joinBtn = seat.querySelector('.join-btn');
+    const leaveBtn = seat.querySelector('.leave-btn');
+    const muteBtn = seat.querySelector('.mute-btn');
+    
+    seat.classList.remove('vacant');
+    seat.classList.add('occupied');
+    
+    // صورة المستخدم الحقيقي
+    avatar.src = window.fixAvatar(window.userData.avatar);
+    avatar.style.borderColor = '#2ed573';
+    
+    // اسم المستخدم الحقيقي
+    name.textContent = window.userData.username || 'مستخدم';
+    name.style.background = 'rgba(0, 100, 0, 0.7)';
+    
+    // أيقونة الصوت - نشط
+    status.classList.remove('muted');
+    status.innerHTML = '<i class="fas fa-volume-up"></i>';
+    
+    // أزرار التحكم
+    joinBtn.style.display = 'none';
+    leaveBtn.style.display = 'flex';
+    muteBtn.style.display = 'flex';
+    muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+    
+    window.currentMySeat = seatNumber;
+    
+    const mainBtn = document.getElementById('mainSeatControl');
+    mainBtn.classList.add('on-seat');
+    mainBtn.innerHTML = '<i class="fas fa-sign-out-alt"></i>';
+    
+    // حفظ في Firebase
+    const seatRef = db.ref(`rooms/${window.roomId}/voiceSeats/${seatNumber}`);
+    seatRef.set({
+        uid: window.currentUser.uid,
+        username: window.userData.username,
+        avatar: window.userData.avatar || '',
+        muted: false,
+        isSpeaking: false,
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+    
+    // تهيئة Agora
+    if (!window.AGORA_CONFIG.initialized) {
+        window.initAgora();
+    }
+};
+
+// مغادرة المقعد الصوتي
+window.leaveVoiceSeat = function(seatNumber) {
+    if (!window.currentUser || !window.roomId) return;
+    
+    // إزالة فورية من الواجهة
+    const seat = document.getElementById(`voiceSeat${seatNumber}`);
+    const avatar = document.getElementById(`seatAvatar${seatNumber}`);
+    const name = document.getElementById(`seatName${seatNumber}`);
+    const status = document.getElementById(`seatStatus${seatNumber}`);
+    const joinBtn = seat.querySelector('.join-btn');
+    const leaveBtn = seat.querySelector('.leave-btn');
+    const muteBtn = seat.querySelector('.mute-btn');
+    
+    seat.classList.add('vacant');
+    seat.classList.remove('occupied', 'muted-active');
+    
+    avatar.src = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+    avatar.style.borderColor = 'gold';
+    name.textContent = `مقعد ${seatNumber}`;
+    name.style.background = 'rgba(0, 0, 0, 0.7)';
+    
+    status.classList.add('muted');
+    status.innerHTML = '<i class="fas fa-volume-mute"></i>';
+    
+    joinBtn.style.display = 'flex';
+    joinBtn.style.background = '#2ed573';
+    joinBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+    leaveBtn.style.display = 'none';
+    muteBtn.style.display = 'none';
+    
+    window.currentMySeat = null;
+    
+    const mainBtn = document.getElementById('mainSeatControl');
+    mainBtn.classList.remove('on-seat');
+    mainBtn.innerHTML = '<i class="fas fa-chair"></i>';
+    
+    // حذف من Firebase
+    const seatRef = db.ref(`rooms/${window.roomId}/voiceSeats/${seatNumber}`);
+    seatRef.remove();
+};
+
+// تبديل كتم الصوت
+window.toggleMuteSeat = function(seatNumber) {
+    if (!window.currentUser || !window.roomId) return;
+    
+    const status = document.getElementById(`seatStatus${seatNumber}`);
+    const seat = document.getElementById(`voiceSeat${seatNumber}`);
+    const muteBtn = seat.querySelector('.mute-btn');
+    
+    // تبديل أيقونة الصوت فوراً
+    if (status.classList.contains('muted')) {
+        status.classList.remove('muted');
+        status.innerHTML = '<i class="fas fa-volume-up"></i>';
+        seat.classList.remove('muted-active');
+        muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+    } else {
+        status.classList.add('muted');
+        status.innerHTML = '<i class="fas fa-volume-mute"></i>';
+        seat.classList.add('muted-active');
+        muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+    }
+    
+    // تحديث Firebase
+    const seatRef = db.ref(`rooms/${window.roomId}/voiceSeats/${seatNumber}`);
+    seatRef.once('value').then((snap) => {
+        const data = snap.val();
+        if (data && data.uid === window.currentUser.uid) {
+            seatRef.update({
+                muted: !data.muted
+            });
+        }
+    });
+};
+
+// التبديل التلقائي للمقعد
+window.toggleAutoSeat = function() {
+    if (!window.currentUser) {
+        alert('❌ يجب تسجيل الدخول أولاً');
+        return;
+    }
+    
+    if (!window.roomId) {
+        alert('❌ لا توجد غرفة نشطة');
+        return;
+    }
+    
+    if (window.currentMySeat) {
+        window.leaveVoiceSeat(window.currentMySeat);
+    } else {
+        // البحث عن مقعد شاغر
+        for (let i = 1; i <= 6; i++) {
+            const seat = document.getElementById(`voiceSeat${i}`);
+            if (seat && seat.classList.contains('vacant')) {
+                window.joinVoiceSeat(i);
+                return;
+            }
+        }
+        alert('❌ جميع المقاعد مشغولة');
+    }
+};
+
+// التعامل مع النقر على المقعد
+window.handleSeatClick = function(index) {
+    if (!window.currentUser) {
+        alert('❌ يجب تسجيل الدخول أولاً');
+        return;
+    }
+    
+    if (!window.roomId) {
+        alert('❌ لا توجد غرفة نشطة');
+        return;
+    }
+    
+    const seat = document.getElementById(`voiceSeat${index}`);
+    
+    if (seat.classList.contains('occupied')) {
+        const leaveBtn = seat.querySelector('.leave-btn');
+        if (leaveBtn.style.display === 'flex') {
+            window.toggleMuteSeat(index);
+        }
+    } else {
+        window.joinVoiceSeat(index);
+    }
+};
+
+// تهيئة Agora
+window.initAgora = async function() {
+    if (!window.currentUser || window.AGORA_CONFIG.initialized) return;
+    
+    try {
+        window.AGORA_CONFIG.client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+        
+        window.AGORA_CONFIG.client.on('user-published', async (user, mediaType) => {
+            await window.AGORA_CONFIG.client.subscribe(user, mediaType);
+            if (mediaType === 'audio') {
+                user.audioTrack.play();
+            }
+        });
+        
+        window.AGORA_CONFIG.uid = await window.AGORA_CONFIG.client.join(
+            window.AGORA_CONFIG.appId,
+            window.AGORA_CONFIG.channelName,
+            window.AGORA_CONFIG.token,
+            null
+        );
+        
+        window.AGORA_CONFIG.localTracks = await AgoraRTC.createMicrophoneAudioTrack();
+        await window.AGORA_CONFIG.client.publish(window.AGORA_CONFIG.localTracks);
+        
+        window.AGORA_CONFIG.initialized = true;
+        console.log('✅ Agora جاهز');
+        
+    } catch (error) {
+        console.error('❌ خطأ في Agora:', error);
+    }
+};
+
+// تنظيف أي بيانات وهمية عند تحميل الصفحة
+document.addEventListener('DOMContentLoaded', function() {
+    console.log("🚀 بدء تشغيل النظام - بدون بيانات وهمية");
+    
+    // حذف أي مستخدمين وهميين
+    if (window.db && window.roomId) {
+        db.ref(`rooms/${window.roomId}/voiceSeats`).remove();
+    }
+    
+    window.initVoiceSeats();
+});
+
+// ================================================
+// الكود الأصلي - مع الحفاظ على جميع الوظائف
+// ================================================
+
+let mediaRecorder, audioChunks = [], recInterval, startTime;
+
+const vis = document.getElementById('recVis');
+if(vis) { for(let i=0; i<20; i++) vis.innerHTML += `<div class="v-bar"></div>`; }
+
+window.startVoiceNote = async function() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.start();
+        if(window.toggleQuickTools) window.toggleQuickTools();
+        document.getElementById('voiceRecordPanel').style.display = 'flex';
+        document.getElementById('btnStopRec').style.display = 'flex';
+        document.getElementById('btnSendVoice').style.display = 'none';
+        startTime = Date.now();
+        recInterval = setInterval(() => {
+            const diff = Date.now() - startTime;
+            const m = Math.floor(diff/60000), s = Math.floor((diff%60000)/1000);
+            document.getElementById('recTimer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+            document.querySelectorAll('.v-bar').forEach(b => b.style.height = (Math.random() * 40 + 5) + 'px');
+        }, 100);
+    } catch (e) { alert("يجب السماح لـلميكروفون!"); }
+};
+
+window.stopRecording = function() { 
+    if(mediaRecorder) mediaRecorder.stop(); 
+    clearInterval(recInterval); 
+    document.getElementById('btnStopRec').style.display = 'none'; 
+    document.getElementById('btnSendVoice').style.display = 'flex'; 
+};
+
+window.cancelRecording = function() { 
+    if(mediaRecorder) try { mediaRecorder.stop(); } catch(e){} 
+    clearInterval(recInterval); 
+    document.getElementById('voiceRecordPanel').style.display = 'none'; 
+};
+
+window.finalizeVoiceSend = function() {
+    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+    const reader = new FileReader(); 
+    reader.readAsDataURL(audioBlob);
+    reader.onloadend = async () => {
+        if (window.db && window.roomId) {
+            db.ref(`messages/${window.roomId}`).push({ 
+                senderId: window.currentUser?.uid, 
+                senderName: window.userData?.username, 
+                senderAvatar: window.userData?.avatar || "", 
+                voiceData: reader.result, 
+                type: 'voice-note', 
+                timestamp: firebase.database.ServerValue.TIMESTAMP 
+            });
+        }
+        window.cancelRecording();
+    };
+};
+
+window.clearRoomMessages = async function() {
+    if(confirm("تطهير كافة الرسائل؟") && window.db && window.roomId) { 
+        await db.ref(`messages/${window.roomId}`).remove(); 
+        alert("تـم التطهير!"); 
+    }
+};
+
+function toggleRoyalSidebar() {
+    const bar = document.getElementById('royalSidebar');
+    const overlay = document.getElementById('sideOverlay');
+    const isActive = bar.classList.toggle('active');
+    overlay.style.display = isActive ? 'block' : 'none';
+    if(isActive && window.userData) {
+        document.getElementById('sideAv').src = window.fixAvatar(window.userData.avatar);
+        document.getElementById('sideName').textContent = window.userData.username;
+        document.getElementById('sideRank').textContent = window.userData.rank || 'رعية';
+        applyRankRestrictions();
+    }
+}
+
+function applyRankRestrictions() {
+    if(!window.userData) return;
+    const userRank = window.userData.rank || 'رعية';
+    const weights = { 'رعية': 0, 'الذهبية': 1, 'النخبة': 2, 'الوزير': 20, 'سمو الأمير': 50, 'مبرمج المملكة': 100 };
+    const myWeight = weights[userRank] || 0;
+    
+    document.querySelectorAll('.side-link').forEach(link => {
+        const req = link.getAttribute('data-rank');
+        if (!req) return;
+        if (myWeight >= (weights[req] || 0)) {
+            link.classList.remove('locked-link');
+            link.onclick = null;
+        } else {
+            link.classList.add('locked-link');
+            link.onclick = (e) => { 
+                e.preventDefault(); 
+                alert(`هذا الديوان يـتطلب رتبة [ ${req} ] فـما فوق لـفتحه! 💎`); 
+            };
+        }
+    });
+
+    const settingsBtn = document.getElementById('btnRoomSettings');
+    const toolClear = document.getElementById('toolClearChat');
+    if (window.db && window.roomId) {
+        db.ref(`rooms/${window.roomId}`).once('value', snap => {
+            const roomData = snap.val() || {};
+            const isMeProgrammer = (userRank === 'مبرمج المملكة');
+            const isMePrince = (userRank === 'سمو الأمير' && roomData.ownerId === window.currentUser?.uid);
+            const isMeMinister = (userRank === 'الوزير');
+            if(isMeProgrammer || isMePrince) settingsBtn.style.display = 'flex';
+            if(isMeProgrammer || isMePrince || isMeMinister) toolClear.style.display = 'flex';
+        });
+    }
+}
+
+// التحقق من Firebase
+const checkFirebase = setInterval(() => { 
+    if(window.userData && window.roomId && window.db) { 
+        applyRankRestrictions(); 
+        clearInterval(checkFirebase); 
+    } 
+}, 1000);
+
+// مرسوم عالمي
+function initGlobalDecreeReceiver() {
+    if (!window.db) return;
+    const overlay = document.getElementById('globalDecreeOverlay');
+    db.ref('globalDecrees').limitToLast(1).on('child_added', snap => {
+        const decree = snap.val();
+        if(!decree || (Date.now() - decree.timestamp > 15000)) return;
+        overlay.innerHTML = `<div class="decree-bar ${decree.style}"><div style="font-size:10px; opacity:0.8; margin-bottom:5px;">📢 مرسوم عالمي مـن [ ${decree.senderName} ]</div><div>${decree.message}</div></div>`;
+        overlay.style.display = 'flex';
+        new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+        setTimeout(() => { overlay.style.display = 'none'; }, 10000);
+    });
+}
+setTimeout(initGlobalDecreeReceiver, 3000);
+
+// رادار الهدايا
+function initGiftRadar() {
+    if (!window.db) return;
+    const radar = document.getElementById('giftRadar');
+    db.ref('giftLogs').limitToLast(5).on('value', snap => {
+        if(!radar) return;
+        radar.innerHTML = '';
+        snap.forEach(child => {
+            const log = child.val();
+            radar.innerHTML = `<div class="gift-radar-card"><img src="${log.giftIcon}" class="gift-radar-img"><span class="gift-radar-txt"><b>${log.senderName}</b> ➔ <b>${log.receiverName}</b></span></div>` + radar.innerHTML;
+        });
+    });
+}
+setTimeout(initGiftRadar, 2000);
+</script>
+
+</body>
+</html>

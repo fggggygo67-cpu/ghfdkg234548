@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ديوان المخطوطات العثماني - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --emerald: #50C878; --bg: #050505; --ruby: #ff4757; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            display: flex; flex-direction: column; align-items: center; padding: 20px;
+        }
+
+        .header { padding: 30px 20px; text-align: center; width: 100%; }
+        .header h1 { font-family: 'Aref Ruqaa', serif; font-size: 40px; color: var(--gold); text-shadow: 0 0 25px rgba(255,215,0,0.5); }
+
+        /* أنميشن الرفرفة الملكية بجدارة */
+        @keyframes waveScroll {
+            0% { transform: perspective(1000px) rotateX(2deg) rotateY(-1deg) translateY(0); }
+            50% { transform: perspective(1000px) rotateX(-2deg) rotateY(1deg) translateY(-5px); }
+            100% { transform: perspective(1000px) rotateX(2deg) rotateY(-1deg) translateY(0); }
+        }
+
+        .ottoman-card { 
+            width: 100%; max-width: 520px; background: rgba(255,255,255,0.02); 
+            backdrop-filter: blur(25px); border: 2px solid var(--emerald); 
+            border-radius: 45px; padding: 30px; text-align: center; box-shadow: 0 40px 100px rgba(0,0,0,1);
+            position: relative; overflow: hidden;
+            animation: waveScroll 4s ease-in-out infinite; /* تفعيل الرفرفة */
+        }
+
+        .preview-box { 
+            width: 100%; background: #000; border-radius: 20px; 
+            margin-bottom: 25px; overflow: hidden; border: 2px solid var(--gold);
+            position: relative; aspect-ratio: 1.2; box-shadow: inset 0 0 30px #000;
+        }
+        canvas { width: 100%; height: 100%; object-fit: contain; }
+
+        textarea { 
+            width: 100%; padding: 18px; background: rgba(0,0,0,0.6); 
+            border: 1.5px solid var(--emerald); border-radius: 20px; color: #fff; 
+            font-size: 17px; font-weight: 700; outline: none; margin-bottom: 20px; 
+            resize: none; text-align: center; font-family: 'Amiri', serif; transition: 0.3s;
+        }
+        textarea:focus { border-color: var(--gold); box-shadow: 0 0 20px var(--emerald); }
+
+        .btn-launch { 
+            width: 100%; padding: 20px; border-radius: 30px; border: none; 
+            background: linear-gradient(135deg, #600, var(--ruby)); color: #fff; 
+            font-weight: 900; font-size: 19px; cursor: pointer; transition: 0.4s;
+            box-shadow: 0 10px 30px rgba(255,0,0,0.3); letter-spacing: 1px;
+        }
+        .btn-launch:hover { transform: translateY(-5px); filter: brightness(1.2); box-shadow: 0 15px 40px var(--ruby); }
+
+        .back-nav { position: fixed; bottom: 25px; right: 25px; width: 60px; height: 60px; background: var(--emerald); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>ديوان الـسيوف والـمخطوطات</h1>
+        <p style="color:var(--emerald); font-weight:900; letter-spacing:2px;">نـقش الـقوة فـي صـفحات الـمجـد ✨⚔️</p>
+    </div>
+
+    <div class="ottoman-card">
+        <div class="preview-box">
+            <canvas id="scrollCanvas"></canvas>
+        </div>
+
+        <textarea id="scrollText" rows="3" maxlength="100" placeholder="اكتب مـرسومك الـحربي هنا..." oninput="drawWarScroll()"></textarea>
+
+        <button class="btn-launch" onclick="sendWarScroll()">خـتـم وإرسـال الـمرسوم 🚀</button>
+    </div>
+
+    <a href="koml.html" class="back-nav"><i class="fas fa-arrow-right"></i></a>
+
+    <script>
+        const canvas = document.getElementById('scrollCanvas');
+        const ctx = canvas.getContext('2d');
+        let userData = {};
+        const roomId = new URLSearchParams(window.location.search).get('roomId') || 'general';
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref(`users/${user.uid}`).once('value', snap => { userData = snap.val() || {}; drawWarScroll(); });
+            } else { location.href = 'login.html'; }
+        });
+
+        function drawWarScroll() {
+            const text = document.getElementById('scrollText').value || "اكتب كلماتك لـتحولها إـلى مرسوم سيادي حربي...";
+            canvas.width = 600;
+            canvas.height = 500;
+
+            const grad = ctx.createRadialGradient(300, 250, 50, 300, 250, 450);
+            grad.addColorStop(0, '#fdf5e6');
+            grad.addColorStop(1, '#d4bc8d');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#2c1810';
+            ctx.lineWidth = 25;
+            ctx.strokeRect(10, 10, canvas.width-20, canvas.height-20);
+            
+            ctx.strokeStyle = '#ffd700';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(30, 30, canvas.width-60, canvas.height-60);
+
+            ctx.fillStyle = 'rgba(0,0,0,0.05)';
+            ctx.font = '250px serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('⚔️', 300, 320);
+
+            ctx.fillStyle = '#1a1a1a';
+            ctx.font = 'bold 34px "Amiri", serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const words = text.split(' ');
+            let line = '';
+            let y = 200;
+            for(let n = 0; words[n]; n++) {
+                let testLine = line + words[n] + ' ';
+                if (ctx.measureText(testLine).width > 440 && n > 0) {
+                    ctx.fillText(line, 300, y);
+                    line = words[n] + ' ';
+                    y += 55;
+                } else { line = testLine; }
+            }
+            ctx.fillText(line, 300, y);
+
+            const sealX = 480, sealY = 380;
+            ctx.shadowBlur = 15; ctx.shadowColor = "rgba(0,0,0,0.5)";
+            ctx.beginPath();
+            ctx.arc(sealX, sealY, 55, 0, Math.PI * 2);
+            ctx.fillStyle = '#8b0000';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.strokeStyle = '#ffd700';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            
+            ctx.fillStyle = '#ffd700';
+            ctx.font = 'bold 30px serif';
+            ctx.fillText('👑', sealX, sealY-5);
+            ctx.font = 'bold 12px "Tajawal"';
+            ctx.fillText('ابن هادي', sealX, sealY+25);
+
+            ctx.font = '25px serif';
+            ctx.fillText('⚜️', 60, 65); ctx.fillText('⚜️', 540, 65);
+            ctx.fillText('🔥', 60, 440); ctx.fillText('🔥', 540, 440);
+        }
+
+        async function sendWarScroll() {
+            try {
+                const imageData = canvas.toDataURL('image/png');
+                const user = firebase.auth().currentUser;
+
+                if (confirm("هل تـؤكد خـتم وإرسال هذا الـمرسوم الـحربي لـلشات؟")) {
+                    await db.ref(`messages/${roomId}`).push({
+                        senderId: user.uid,
+                        senderName: userData.username,
+                        senderAvatar: userData.avatar || "",
+                        content: "⚔️ [ أرسل مـرسوماً سيادياً مـرفرفاً ]",
+                        imageUrl: imageData,
+                        type: 'magic-scroll',
+                        timestamp: firebase.database.ServerValue.TIMESTAMP
+                    });
+                    alert("تـم إرسال الأثر الـحربي بـنجاح! ⚔️📜");
+                    window.location.href = `koml.html?roomId=${roomId}`;
+                }
+            } catch (e) { alert("خطأ فـي خـتم المرسوم."); }
+        }
+    </script>
+</body>
+</html>

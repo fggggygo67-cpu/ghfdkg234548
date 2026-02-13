@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المملكة - ساحة المغامرات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+   <script src="firebase-config.js"></script>
+    <style>
+        :root { --primary: #FFD700; --bg: #050505; --card: rgba(20, 20, 20, 0.9); --glass: rgba(255, 255, 255, 0.03); }
+         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: #000; background-image: radial-gradient(circle at center, #1a1a1a 0%, #000 100%); color: #fff; font-family: 'Tajawal', sans-serif; margin: 0; min-height: 100vh; padding: 20px; }
+        
+        .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; border-bottom: 1px solid var(--glass); padding-bottom: 15px; }
+        .back-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--glass); border: 1px solid var(--primary); color: var(--primary); display: flex; align-items: center; justify-content: center; text-decoration: none; }
+        
+        .user-balance { background: rgba(255,215,0,0.1); padding: 8px 20px; border-radius: 20px; border: 1px solid var(--primary); display: flex; align-items: center; gap: 8px; font-weight: 900; }
+
+        .adventure-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        .game-card { background: var(--card); border: 1px solid rgba(255,215,0,0.1); border-radius: 25px; padding: 20px; text-align: center; position: relative; overflow: hidden; transition: 0.3s; }
+        .game-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        
+        .game-icon { font-size: 40px; color: var(--primary); margin-bottom: 15px; display: block; }
+        .game-title { font-size: 18px; font-weight: 900; margin-bottom: 10px; }
+        .game-desc { font-size: 13px; color: #aaa; margin-bottom: 20px; }
+        
+        .play-btn { background: var(--primary); color: #000; border: none; padding: 12px 30px; border-radius: 15px; font-weight: 900; cursor: pointer; transition: 0.3s; width: 100%; }
+        .play-btn:disabled { background: #333; color: #888; cursor: not-allowed; }
+
+        .game-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .game-box { background: #111; border: 2px solid var(--primary); border-radius: 30px; width: 100%; max-width: 400px; padding: 30px; text-align: center; }
+        
+        .treasure-box { font-size: 60px; cursor: pointer; transition: 0.3s; display: inline-block; margin: 10px; }
+        .treasure-box:hover { transform: scale(1.2); }
+        
+        .clicker-circle { width: 100px; height: 100px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 20px auto; cursor: pointer; font-size: 30px; color: #000; box-shadow: 0 0 20px var(--primary); }
+        .timer-bar { width: 100%; height: 6px; background: #222; border-radius: 10px; margin-top: 20px; overflow: hidden; }
+        .timer-fill { width: 100%; height: 100%; background: #ff4757; transition: 0.1s linear; }
+
+        .math-q { font-size: 30px; font-weight: 900; margin: 20px 0; color: var(--primary); }
+        .math-input { width: 100px; background: #222; border: 1px solid var(--primary); color: #fff; padding: 10px; border-radius: 10px; text-align: center; font-size: 20px; }
+
+        #notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 15px 30px; border-radius: 20px; border: 2px solid var(--primary); z-index: 20000; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="rooms.html" class="back-btn"><i class="fas fa-chevron-right"></i></a>
+        <div class="user-balance">
+            <i class="fas fa-coins"></i>
+            <span id="balDisplay">0</span>
+        </div>
+    </div>
+
+    <h2 style="margin-bottom: 25px; text-align: center;">مغامرات كسب النقاط ⚔️</h2>
+
+    <div class="adventure-grid">
+        <div class="game-card">
+            <span class="game-icon">🎁</span>
+            <div class="game-title">صندوق الكنز اليومي</div>
+            <div class="game-desc">اختر صندوقاً واحداً؛ هل ستجد الكنز العظيم؟</div>
+            <button class="play-btn" id="btnTreasure" onclick="openGame('treasure')">ابدأ المغامرة</button>
+        </div>
+
+        <div class="game-card">
+            <span class="game-icon">⚡</span>
+            <div class="game-title">تحدي النقرات السريعة</div>
+            <div class="game-desc">اضغط على الجوهرة 30 مرة في أقل من 10 ثوانٍ!</div>
+            <button class="play-btn" onclick="openGame('clicker')">اختبر سرعتك</button>
+        </div>
+
+        <div class="game-card">
+            <span class="game-icon">🧩</span>
+            <div class="game-title">برق الحساب</div>
+            <div class="game-desc">حل المسألة الرياضية بسرعة لتحصل على جائزتك.</div>
+            <button class="play-btn" onclick="openGame('math')">بدء التحدي</button>
+        </div>
+    </div>
+
+    <div id="gameOverlay" class="game-overlay">
+        <div id="gameContent" class="game-box"></div>
+        <button onclick="closeGame()" style="margin-top: 20px; color: #aaa; background: none; border: none; cursor: pointer;">إلغاء المغامرة ✖</button>
+    </div>
+
+    <div id="notification"></div>
+
+    <script>
+        let currentPoints = 0;
+        let lastTreasureTime = 0;
+
+        function showNotify(msg) {
+            const el = document.getElementById('notification');
+            el.textContent = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 3000);
+        }
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref('users/' + user.uid).on('value', snap => {
+                    const data = snap.val();
+                    if (data) {
+                        currentPoints = parseInt(data.points) || 0;
+                        document.getElementById('balDisplay').textContent = currentPoints;
+                        lastTreasureTime = data.lastTreasure || 0;
+                        checkCooldowns();
+                    }
+                });
+            } else { window.location.href = 'login.html'; }
+        });
+
+        function checkCooldowns() {
+            const now = Date.now();
+            const btn = document.getElementById('btnTreasure');
+            if (now - lastTreasureTime < 24 * 60 * 60 * 1000) {
+                btn.disabled = true;
+                btn.textContent = "انتظر للمرة القادمة";
+            }
+        }
+
+        function openGame(type) {
+            const overlay = document.getElementById('gameOverlay');
+            const content = document.getElementById('gameContent');
+            overlay.style.display = 'flex';
+            
+            if (type === 'treasure') {
+                content.innerHTML = `<h3>اختر صندوق الحظ</h3><div style="display:flex; justify-content:center;"><span class="treasure-box" onclick="finishTreasure()">📦</span><span class="treasure-box" onclick="finishTreasure()">📦</span><span class="treasure-box" onclick="finishTreasure()">📦</span></div>`;
+            } else if (type === 'clicker') {
+                content.innerHTML = `<h3>اضغط بسرعة!</h3><p>الهدف: 30 نقرة</p><div id="clickCount" style="font-size:24px; font-weight:900;">0</div><div class="clicker-circle" onclick="handlePulseLocal()">💎</div><div class="timer-bar"><div id="timerFill" class="timer-fill"></div></div>`;
+                startClickerGame();
+            } else if (type === 'math') {
+                const n1 = Math.floor(Math.random() * 20);
+                const n2 = Math.floor(Math.random() * 20);
+                content.innerHTML = `<h3>لغز الأرقام</h3><p>ما هو ناتج العملية التالية؟</p><div class="math-q">${n1} + ${n2} = ?</div><input type="number" id="mathAns" class="math-input"><br><br><button class="play-btn" onclick="checkMath(${n1 + n2})">إرسال الجواب</button>`;
+            }
+        }
+
+        function finishTreasure() {
+            const win = Math.random() > 0.5 ? 150 : 20;
+            updatePoints(win);
+            db.ref('users/' + firebase.auth().currentUser.uid).update({ lastTreasure: Date.now() });
+            showNotify(`فتحت الصندوق ووجدت ${win} نقطة! 🎊`);
+            closeGame();
+        }
+
+        let clickInterval;
+        function startClickerGame() {
+            let clicks = 0;
+            let time = 100;
+            clickInterval = setInterval(() => {
+                time -= 1;
+                const fill = document.getElementById('timerFill');
+                if (fill) fill.style.width = time + "%";
+                if (time <= 0) {
+                    clearInterval(clickInterval);
+                    showNotify("انتهى الوقت! حاول مرة أخرى ⏰");
+                    closeGame();
+                }
+            }, 100);
+
+            window.handlePulseLocal = () => {
+                clicks++;
+                const countEl = document.getElementById('clickCount');
+                if (countEl) countEl.textContent = clicks;
+                if (clicks >= 30) {
+                    clearInterval(clickInterval);
+                    updatePoints(100);
+                    showNotify("يا لك من سريع! ربحت 100 نقطة ⚡");
+                    closeGame();
+                }
+            };
+        }
+
+        function checkMath(correct) {
+            const userAns = parseInt(document.getElementById('mathAns').value);
+            if (userAns === correct) {
+                updatePoints(50);
+                showNotify("إجابة صحيحة! ربحت 50 نقطة 🧠");
+                closeGame();
+            } else { showNotify("إجابة خاطئة، ركز أكثر!"); }
+        }
+
+        function updatePoints(amount) {
+            const val = parseInt(amount);
+            if (isNaN(val)) return;
+            const user = firebase.auth().currentUser;
+            db.ref('users/' + user.uid + '/points').transaction(c => (parseInt(c) || 0) + val);
+        }
+
+        function closeGame() {
+            if (clickInterval) clearInterval(clickInterval);
+            document.getElementById('gameOverlay').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

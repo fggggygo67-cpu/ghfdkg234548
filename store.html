@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>سوق العرش الكوني - ابن هادي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="firebase-config.js"></script>
+    <style>
+        :root { --gold: #FFD700; --bg: #050505; --card: rgba(255,255,255,0.03); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg); color: #fff; min-height: 100vh;
+            background: radial-gradient(circle at top, #1a0a2e 0%, #000 100%);
+            overflow-x: hidden; padding-bottom: 50px;
+        }
+
+        /* رأس المتجر المطور لـلهواتف بجدارة */
+        .store-header { padding: 40px 20px; text-align: center; border-bottom: 1.5px solid rgba(255,215,0,0.2); position: sticky; top: 0; background: rgba(5,5,5,0.9); backdrop-filter: blur(15px); z-index: 100; }
+        .store-header h1 { font-size: 24px; font-weight: 900; color: var(--gold); text-shadow: 0 0 20px gold; }
+        .balance-box { display: inline-flex; align-items: center; gap: 10px; background: #000; border: 1.5px solid var(--gold); padding: 8px 25px; border-radius: 50px; margin-top: 15px; font-weight: 900; color: gold; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+
+        /* التبويبات المريحة لـلمس */
+        .store-tabs { display: flex; overflow-x: auto; gap: 10px; padding: 20px; scrollbar-width: none; }
+        .store-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn { flex-shrink: 0; padding: 12px 25px; border-radius: 20px; border: 1px solid #333; background: var(--card); color: #888; font-weight: 900; font-size: 13px; cursor: pointer; transition: 0.3s; }
+        .tab-btn.active { background: var(--gold); color: #000; border-color: #fff; transform: scale(1.05); }
+
+        /* شبكة المقتنيات لـلهواتف */
+        .items-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 15px 30px; }
+        @media (min-width: 600px) { .items-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
+
+        .item-card { 
+            background: var(--card); border: 1px solid rgba(255,255,255,0.05); border-radius: 25px;
+            padding: 20px 10px; text-align: center; position: relative; overflow: hidden;
+            transition: 0.3s; backdrop-filter: blur(10px);
+        }
+        .item-card:active { transform: scale(0.95); background: rgba(255,215,0,0.05); }
+
+        .item-media { width: 80px; height: 80px; object-fit: contain; margin-bottom: 15px; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5)); }
+        .item-title { font-size: 12px; font-weight: 900; color: #fff; margin-bottom: 10px; display: block; height: 35px; overflow: hidden; }
+        .item-price { font-size: 13px; color: var(--gold); font-weight: 900; margin-bottom: 15px; display: block; }
+
+        .btn-buy { width: 90%; padding: 12px; border-radius: 15px; border: none; background: #111; color: #fff; font-weight: 900; font-size: 11px; cursor: pointer; border: 1px solid #333; }
+        .item-card:hover .btn-buy { background: var(--gold); color: #000; }
+        .btn-buy:disabled { opacity: 0.2; }
+
+        .back-btn { position: fixed; bottom: 25px; right: 25px; width: 60px; height: 60px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid #fff; }
+
+        /* نافذة النجاح الملكية */
+        #successPop { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 10000; display: none; align-items: center; justify-content: center; text-align: center; backdrop-filter: blur(10px); animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="store-header">
+        <h1>سوق العرش الـملكـي</h1>
+        <div class="balance-box"><i class="fas fa-gem"></i> <span id="userPoints">0</span></div>
+    </div>
+
+    <div class="store-tabs">
+        <button class="tab-btn active" onclick="switchTab('frames', this)">الأجنحة الملكية 🔥</button>
+        <button class="tab-btn" onclick="switchTab('entries', this)">بوابات العبور 🏛️</button>
+        <button class="tab-btn" onclick="switchTab('ranks', this)">الرتب السيادية 👑</button>
+    </div>
+
+    <div class="items-grid" id="storeGrid">
+        <!-- جلب العناصر برمجياً بجدارة -->
+    </div>
+
+    <div id="successPop" onclick="this.style.display='none'">
+        <div style="padding:40px; background:#0d0d0d; border:2px solid gold; border-radius:40px; box-shadow:0 0 50px gold;">
+            <i class="fas fa-crown" style="font-size:70px; color:gold; margin-bottom:20px;"></i>
+            <h2 style="color:white; font-weight:900;">مبارك التملك والأرشفة! ✨</h2>
+            <p style="color:gold; margin-top:10px;">تمت إضافة المقتنى لـخزانتك وتفعيله</p>
+        </div>
+    </div>
+
+    <a href="rooms.html" class="back-btn"><i class="fas fa-home"></i></a>
+
+    <script>
+        let userData = {};
+        let currentTab = 'frames';
+
+        const CATALOG = {
+            frames: [
+                { id: 'f1', name: 'أجنحة العظمة', url: 'اطارات/04ca48e9-62e0-4d8b-8a87-93f5121bd4ca.png', price: 50000 },
+                { id: 'f2', name: 'أجنحة التميز', url: 'اطارات/dd61583b-cdac-4591-ad2a-5d01fe86028b.png', price: 60000 },
+                { id: 'f3', name: 'أجنحة الفخامة', url: 'اطارات/a4ac11e6-f873-4dbd-afb4-4e355371553d.png', price: 75000 }
+            ],
+            entries: [
+                { id: 'e1', name: 'ديوان السيادة', url: 'صوت دخوليات/lv_7497700218545261885_٢٠٢٦٠١١٨٢٣٢٢٣٩.mp4', price: 150000 },
+                { id: 'e2', name: 'وهج العرش', url: 'صوت دخوليات/lv_7523801735765200181_٢٠٢٦٠١١٨٠٠٣٦١٤.mp4', price: 200000 }
+            ],
+            ranks: [
+                { id: 'r1', name: 'رتبة الـوزير الموقر 🎖️', rankName: 'وزير', price: 300000 },
+                { id: 'r2', name: 'رتبة سـمو الأمـير 👑', rankName: 'سمو الأمير', price: 500000 }
+            ]
+        };
+
+        firebase.auth().onAuthStateChanged(user => {
+            if (user) {
+                db.ref(`users/${user.uid}`).on('value', snap => {
+                    userData = snap.val() || {};
+                    document.getElementById('userPoints').textContent = (userData.points || 0).toLocaleString();
+                    renderStore();
+                });
+            } else { location.href = 'login.html'; }
+        });
+
+        function switchTab(tab, btn) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderStore();
+        }
+
+        function renderStore() {
+            const grid = document.getElementById('storeGrid');
+            grid.innerHTML = '';
+            CATALOG[currentTab].forEach(item => {
+                // فحص الامتلاك لـلإطارات والدخوليات فقط
+                const isOwned = (currentTab !== 'ranks') && userData.inventory && userData.inventory[currentTab] && userData.inventory[currentTab].some(i => i.id === item.id);
+                
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                
+                let media = `<img src="${item.url || 'https://cdn-icons-png.flaticon.com/512/610/610120.png'}" class="item-media">`;
+                if(currentTab === 'entries') media = `<i class="fas fa-play-circle" style="font-size:50px; color:gold; margin-bottom:20px;"></i>`;
+                if(currentTab === 'ranks') media = `<i class="fas fa-medal" style="font-size:50px; color:gold; margin-bottom:20px;"></i>`;
+
+                card.innerHTML = `
+                    ${media}
+                    <span class="item-title">${item.name}</span>
+                    <span class="item-price">🪙 ${item.price.toLocaleString()}</span>
+                    <button class="btn-buy" onclick="purchase('${item.id}')" ${isOwned ? 'disabled' : ''}>
+                        ${isOwned ? 'مقتنى ملكـي ✨' : 'امتلاك وتـفعيل'}
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function purchase(itemId) {
+            const item = CATALOG[currentTab].find(i => i.id === itemId);
+            if (userData.points < item.price) return alert("يا ملك، نقاطك لا تكفي لـهذه السطوة!");
+
+            if(confirm(`تأكيد امتلاك [ ${item.name} ] مقابل ${item.price.toLocaleString()} 🪙؟`)) {
+                const uid = firebase.auth().currentUser.uid;
+                const updates = { points: userData.points - item.price };
+
+                if (currentTab === 'frames') updates.activeFrame = item.url;
+                if (currentTab === 'entries') updates.entryVideo = item.url;
+                if (currentTab === 'ranks') updates.rank = item.rankName;
+
+                await db.ref(`users/${uid}`).update(updates);
+
+                // الأرشفة فـي الـحقيبة (Inventory)
+                if(currentTab !== 'ranks') {
+                    const invRef = db.ref(`users/${uid}/inventory/${currentTab}`);
+                    const snap = await invRef.once('value');
+                    const inv = snap.val() || [];
+                    inv.push({ id: item.id, name: item.name, url: item.url });
+                    await invRef.set(inv);
+                }
+
+                new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3').play().catch(()=>{});
+                document.getElementById('successPop').style.display = 'flex';
+            }
+        }
+
+        window.fixAvatar = function(u) { return (!u || u.length < 10) ? "https://ui-avatars.com/api/?background=random&color=fff&name=User" : u; };
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+/* ===== مكتبة الخلفيات الملكية المستقلة - دردشات ابن هادي ===== */
+
+/* الخلفية الافتراضية */
+body.bg-default { 
+    background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%) !important; 
+}
+
+/* الخلفيات المحلية الـ 14 من المجلد */
+body.bg-local-1 { background-image: url('خلفيات/images.jfif') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-2 { background-image: url('خلفيات/images (1).jfif') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-3 { background-image: url('خلفيات/خلفيات-بنات-كول-300x293.jpg') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-4 { background-image: url('خلفيات/خلفيات-بنات-كول-2-300x300.jpg') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-5 { background-image: url('خلفيات/خلفيات-بنات-كول-3-240x300.jpg') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-6 { background-image: url('خلفيات/خلفيات-بنات-كول-4-564x470.jpg') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-7 { background-image: url('خلفيات/خلفيات-بنات-فخمة-1-200x300.jpg') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-8 { background-image: url('خلفيات/تنزيل.jfif') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-9 { background-image: url('خلفيات/images (2).jfif') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-10 { background-image: url('خلفيات/images (3).jfif') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-11 { background-image: url('خلفيات/images (4).jfif') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-12 { background-image: url('خلفيات/images (5).jfif') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-13 { background-image: url('خلفيات/images (6).jfif') !important; background-size: cover !important; background-attachment: fixed !important; }
+body.bg-local-14 { background-image: url('خلفيات/images (7).jfif') !important; background-size: cover !important; background-attachment: fixed !important; }
